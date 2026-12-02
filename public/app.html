@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shree Smart Library — Platform Super Admin</title>
+  <title>Shree Smart Library — SaaS &amp; Owner Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,27 +14,32 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
-  <!-- Top Header Bar (Logo Top-Left + Name + Status) -->
+  <!-- Top Header Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
           ☰
         </button>
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+        <img id="hdrLogoImg" src="" alt="Logo" class="hidden w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
+        <div id="hdrLogoFallback" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
           SL
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Shree Smart Library</h1>
-          <p class="text-[11px] text-slate-500">Platform Super Admin Console</p>
+        <div class="min-w-0">
+          <h1 id="hdrTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Shree Smart Library</h1>
+          <p id="hdrSubtitle" class="text-[11px] text-slate-500 truncate">Platform Super Admin Console</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <span id="sbBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="portalSwitch" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none">
+          <option value="super">Super Admin</option>
+          <option value="owner">Library Owner Portal</option>
+        </select>
+        <span id="sbBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
           Connecting...
         </span>
-        <button id="resetBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+        <button id="resetBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition">
           Reset
         </button>
       </div>
@@ -45,58 +50,89 @@
     <!-- Left Sidebar Menu -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-16 lg:top-0 z-20 w-64 bg-white border-r border-slate-200 p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between">
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Super Admin Menu</p>
-        <nav id="sideNav" class="space-y-1">
-          <button type="button" data-section="overview" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
-            📊 Dashboard &amp; Status
-          </button>
-          <button type="button" data-section="libraries" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            🏢 Library Clients
-          </button>
-          <button type="button" data-section="plans" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            💳 SaaS Plans &amp; Pricing
-          </button>
-          <button type="button" data-section="roadmap" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            🧩 Next Steps (2–4)
-          </button>
-        </nav>
+        <!-- Super Admin Menu -->
+        <div id="superMenuWrap">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Super Admin Menu</p>
+          <nav class="space-y-1">
+            <button type="button" data-sec="overview" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+              📊 Dashboard &amp; Status
+            </button>
+            <button type="button" data-sec="libraries" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🏢 Library Clients
+            </button>
+            <button type="button" data-sec="saas-plans" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              💳 SaaS Plans &amp; Pricing
+            </button>
+          </nav>
+        </div>
+
+        <!-- Library Owner Menu -->
+        <div id="ownerMenuWrap" class="hidden">
+          <div class="px-1 mb-3">
+            <label for="activeLibSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Active Library</label>
+            <select id="activeLibSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50"></select>
+          </div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Owner Setup Menu</p>
+          <nav class="space-y-1">
+            <button type="button" data-sec="owner-overview" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+              📊 Owner Overview
+            </button>
+            <button type="button" data-sec="owner-profile" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🎨 Profile, Logo &amp; Theme
+            </button>
+            <button type="button" data-sec="owner-branches" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              📍 Branches (Geo-Fencing)
+            </button>
+            <button type="button" data-sec="owner-zones" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🏢 Floors &amp; Zones
+            </button>
+            <button type="button" data-sec="owner-plans" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              ⏰ Slots &amp; Plans
+            </button>
+            <button type="button" data-sec="owner-staff" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              👥 Branch Roles &amp; Staff
+            </button>
+            <button type="button" data-sec="owner-discounts" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🎟️ Discount Codes
+            </button>
+          </nav>
+        </div>
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500">
-        <p class="font-semibold text-slate-700">Step 1 Active</p>
-        <p class="mt-0.5">Multi-Tenant SaaS Master</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Step 2 Active</p>
+        <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
 
     <!-- Main Working & Status Area -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full space-y-6">
-      <!-- Status KPIs (Always visible at top of main area) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Total Libraries</p>
-          <p id="kpiLibraries" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-          <p class="text-xs font-medium text-emerald-600">Active Subscriptions</p>
-          <p id="kpiActive" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-          <p class="text-xs font-medium text-indigo-600">Monthly SaaS MRR</p>
-          <p id="kpiMrr" class="text-2xl font-bold text-indigo-700 mt-1">₹0</p>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-          <p class="text-xs font-medium text-amber-600">SaaS Plans</p>
-          <p id="kpiPlans" class="text-2xl font-bold text-amber-700 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- SECTION: OVERVIEW -->
+      <!-- SUPER ADMIN: OVERVIEW -->
       <section id="sec-overview" class="main-section space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Total Libraries</p>
+            <p id="kpiLibraries" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-emerald-600">Active Subscriptions</p>
+            <p id="kpiActive" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-indigo-600">Monthly SaaS MRR</p>
+            <p id="kpiMrr" class="text-2xl font-bold text-indigo-700 mt-1">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-amber-600">SaaS Plans</p>
+            <p id="kpiPlans" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+          </div>
+        </div>
+
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
-              <p class="text-xs text-slate-500">Quick status of Shree Smart Library and onboarded client libraries.</p>
+              <p class="text-xs text-slate-500">Click "Open Owner Setup" on any library to configure its branches, zones &amp; plans.</p>
             </div>
             <button type="button" data-jump="libraries" class="jump-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">
               + Onboard New Library &rarr;
@@ -106,24 +142,23 @@
         </div>
       </section>
 
-      <!-- SECTION: LIBRARY CLIENTS -->
+      <!-- SUPER ADMIN: LIBRARY CLIENTS -->
       <section id="sec-libraries" class="main-section hidden space-y-6">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h2 class="text-base font-semibold text-slate-900">Onboard New Library</h2>
           <p class="text-xs text-slate-500 mb-4">Assign an Owner, SaaS Plan, and Predefined Theme.</p>
-
           <form id="libraryForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-4">
               <label for="libNameInput" class="block text-xs font-medium text-slate-600 mb-1">Library Brand Name</label>
-              <input id="libNameInput" type="text" required placeholder="e.g. Sankalp Study Zone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="libNameInput" type="text" required placeholder="e.g. Sankalp Study Zone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-4">
               <label for="ownerNameInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Name</label>
-              <input id="ownerNameInput" type="text" required placeholder="e.g. Amit Verma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="ownerNameInput" type="text" required placeholder="e.g. Amit Verma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-4">
               <label for="ownerMobileInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
-              <input id="ownerMobileInput" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="ownerMobileInput" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-4">
               <label for="libSaasPlanSelect" class="block text-xs font-medium text-slate-600 mb-1">SaaS Plan</label>
@@ -143,9 +178,7 @@
               <input id="libExpiryInput" type="date" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
-              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
-                + Onboard
-              </button>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">+ Onboard</button>
             </div>
           </form>
         </div>
@@ -153,18 +186,17 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 class="text-base font-semibold text-slate-900">All Library Clients</h2>
-            <input id="libSearchInput" type="text" placeholder="Search library or owner..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="libSearchInput" type="text" placeholder="Search library or owner..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
           </div>
           <div id="librariesList" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- SECTION: SAAS PLANS -->
-      <section id="sec-plans" class="main-section hidden">
+      <!-- SUPER ADMIN: SAAS PLANS -->
+      <section id="sec-saas-plans" class="main-section hidden">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h2 class="text-base font-semibold text-slate-900">SaaS Subscription Plans</h2>
           <p class="text-xs text-slate-500 mb-4">Packages you sell to library owners.</p>
-
           <form id="saasPlanForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-5">
             <div class="sm:col-span-3">
               <label for="spNameInput" class="block text-xs font-medium text-slate-600 mb-1">Plan Name</label>
@@ -183,31 +215,311 @@
               <input id="spSeatsInput" type="number" min="10" required value="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-3">
-              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
-                + Add SaaS Plan
-              </button>
+              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">+ Add SaaS Plan</button>
             </div>
           </form>
-
           <div id="saasPlansList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         </div>
       </section>
 
-      <!-- SECTION: NEXT STEPS -->
-      <section id="sec-roadmap" class="main-section hidden">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-semibold text-slate-900">Build Roadmap (AgraSetu Style)</h2>
-          <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3.5 text-xs">
-            <strong class="text-emerald-800">Step 1 (Active): Platform Super Admin</strong> — SaaS Plans, Onboard Libraries, Subscription Control.
+      <!-- OWNER: OVERVIEW -->
+      <section id="sec-owner-overview" class="main-section hidden space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Branches</p>
+            <p id="ownKpiBranches" class="text-2xl font-bold text-slate-900 mt-1">0</p>
           </div>
-          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
-            <strong class="text-slate-800">Step 2 (Next): Library Owner Portal</strong> — 6-Step Library Setup (Logo Upload/Create, 24h Nature, Socials, Branches + GPS Geo-Fencing, Floors, Zones, Slots, Plans) + Predefined Themes + Branch Admin/Staff Roles.
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-indigo-600">Zones</p>
+            <p id="ownKpiZones" class="text-2xl font-bold text-indigo-700 mt-1">0</p>
           </div>
-          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
-            <strong class="text-slate-800">Step 3: Branch Admin / Staff Portal</strong> — Seat Map, Admissions, Cash/UPI Fees, Geo-Fenced Staff Attendance.
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-emerald-600">Total Seats</p>
+            <p id="ownKpiSeats" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
           </div>
-          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
-            <strong class="text-slate-800">Step 4: Student Mobile App (PWA)</strong> — Self-Registration, Discount Codes, Digital ID Pass, Renewals &amp; Google Drive KYC.
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-amber-600">Branch Staff</p>
+            <p id="ownKpiStaff" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900 mb-2">Library Summary</h2>
+          <p id="ownSummaryText" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+      </section>
+
+      <!-- OWNER: PROFILE, LOGO & THEME -->
+      <section id="sec-owner-profile" class="main-section hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Library Profile, Logo, 24h Nature &amp; Predefined Theme</h2>
+          <p class="text-xs text-slate-500 mb-4">Customize this library's branding, contact channels, and theme.</p>
+
+          <form id="ownerProfileForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="opName" class="block text-xs font-medium text-slate-600 mb-1">Library Name</label>
+                <input id="opName" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opOwnerName" class="block text-xs font-medium text-slate-600 mb-1">Owner Name</label>
+                <input id="opOwnerName" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opOwnerMobile" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
+                <input id="opOwnerMobile" type="tel" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="opAddress" class="block text-xs font-medium text-slate-600 mb-1">Head Office / Main Address</label>
+                <input id="opAddress" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opMapsUrl" class="block text-xs font-medium text-slate-600 mb-1">Google Map Location Link</label>
+                <div class="flex gap-2">
+                  <input id="opMapsUrl" type="url" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <button id="opAutoMapBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Auto</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                <label for="opIs24" class="block text-xs font-semibold text-slate-800 mb-1.5">Library Nature (24 Hours Available?)</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="opIs24" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white font-medium">
+                    <option value="yes">Yes — 24 Hours Open</option>
+                    <option value="no">No — Fixed Hours</option>
+                  </select>
+                  <div id="opHoursWrap" class="hidden flex items-center gap-1.5">
+                    <input id="opOpenTime" type="time" value="06:00" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white" />
+                    <span class="text-xs text-slate-500">to</span>
+                    <input id="opCloseTime" type="time" value="22:00" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                <label for="opTheme" class="block text-xs font-semibold text-slate-800 mb-1.5">Predefined Theme &amp; Layout</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="opTheme" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium">
+                    <option value="Indigo Focus">Indigo Focus</option>
+                    <option value="Emerald Calm">Emerald Calm</option>
+                    <option value="Warm Saffron">Warm Saffron</option>
+                    <option value="Dark Slate">Dark Slate</option>
+                  </select>
+                  <select id="opLayout" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium">
+                    <option value="Classic Sidebar">Classic Sidebar</option>
+                    <option value="Mobile Cards">Mobile Cards</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+              <p class="text-xs font-semibold text-slate-800 mb-2">Library Logo (Upload or Create Logo)</p>
+              <div class="flex flex-wrap items-center gap-3">
+                <input id="opLogoFile" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
+                <button id="opCreateLogoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Create Logo (Auto Badge)</button>
+                <button id="opClearLogoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:text-rose-600 text-xs font-medium">Remove</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
+                <input id="opWhatsapp" type="tel" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opInstagram" class="block text-xs font-medium text-slate-600 mb-1">Instagram ID / Link</label>
+                <input id="opInstagram" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opFacebook" class="block text-xs font-medium text-slate-600 mb-1">Facebook ID / Link</label>
+                <input id="opFacebook" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels</label>
+                <input id="opOtherSocial" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save Profile &amp; Theme</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- OWNER: BRANCHES (GPS GEO-FENCING) -->
+      <section id="sec-owner-branches" class="main-section hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Branches &amp; GPS Geo-Fencing</h2>
+          <p class="text-xs text-slate-500 mb-4">Add branches with exact GPS coordinates and radius (for anti-proxy staff attendance).</p>
+
+          <form id="ownerBranchForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-5">
+            <div class="sm:col-span-3">
+              <label for="obName" class="block text-xs font-medium text-slate-600 mb-1">Branch Name</label>
+              <input id="obName" type="text" required placeholder="e.g. Ratu Road Branch" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="obAddr" class="block text-xs font-medium text-slate-600 mb-1">Address</label>
+              <input id="obAddr" type="text" placeholder="Main Road, Ranchi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="obLat" class="block text-xs font-medium text-slate-600 mb-1">Latitude</label>
+              <input id="obLat" type="text" value="23.3441" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="obLng" class="block text-xs font-medium text-slate-600 mb-1">Longitude</label>
+              <input id="obLng" type="text" value="85.3096" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="obRadius" class="block text-xs font-medium text-slate-600 mb-1">Radius (m)</label>
+              <input id="obRadius" type="number" min="10" value="50" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-12 flex flex-wrap justify-end gap-2">
+              <button id="useGpsBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">📍 Use Current GPS</button>
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Branch</button>
+            </div>
+          </form>
+
+          <div id="ownerBranchesList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- OWNER: FLOORS & ZONES -->
+      <section id="sec-owner-zones" class="main-section hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Floors per Branch</h2>
+          <form id="ownerFloorForm" class="flex flex-wrap gap-2 mt-3 mb-4">
+            <select id="ofBranchSelect" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select>
+            <input id="ofName" type="text" required placeholder="Floor Name (e.g. 1st Floor)" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Floor</button>
+          </form>
+          <div id="ownerFloorsList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Zones per Floor (AC, Girls Only, Purpose &amp; Seats)</h2>
+          <form id="ownerZoneForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3 mb-4">
+            <select id="ozFloorSelect" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            <input id="ozName" type="text" required placeholder="Zone (e.g. Kailasha)" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <input id="ozSeats" type="number" min="1" value="60" required class="sm:col-span-1 rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+            <select id="ozCooling" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+              <option value="AC">AC</option>
+              <option value="Non-AC">Non-AC</option>
+            </select>
+            <select id="ozGender" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+              <option value="All">All (Co-Ed)</option>
+              <option value="Girls Only">Girls Only</option>
+              <option value="Boys Only">Boys Only</option>
+            </select>
+            <input id="ozPurpose" type="text" placeholder="Purpose (Silent Study)" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <div class="sm:col-span-12 flex justify-end">
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Zone</button>
+            </div>
+          </form>
+          <div id="ownerZonesList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- OWNER: SLOTS & PLANS -->
+      <section id="sec-owner-plans" class="main-section hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Daily Time Slots</h2>
+          <form id="ownerSlotForm" class="flex flex-wrap gap-2 mt-3 mb-4">
+            <input id="osName" type="text" required placeholder="Slot Name (e.g. 1st Shift)" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            <input id="osStart" type="time" required value="07:00" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <input id="osEnd" type="time" required value="14:00" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Slot</button>
+          </form>
+          <div id="ownerSlotsList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Plans, Applicable Slots, Registration Fee &amp; Pricing</h2>
+          <form id="ownerPlanForm" class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3 mt-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="oplName" type="text" required placeholder="Plan Name (e.g. Full Day)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <input id="oplPrice" type="number" min="0" required value="700" placeholder="Monthly Price (₹)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <input id="oplRegFee" type="number" min="0" required value="100" placeholder="Reg Fee (₹)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-2">
+                <input id="oplDiscAllowed" type="checkbox" checked class="rounded text-indigo-600" /> Allow Discount Codes
+              </label>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Applicable Slots:</p>
+              <div id="ownerPlanSlotsChecks" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Save Plan</button>
+            </div>
+          </form>
+          <div id="ownerPlansList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- OWNER: BRANCH ROLES & STAFF -->
+      <section id="sec-owner-staff" class="main-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="text-base font-semibold text-slate-900">Create Branch Role</h2>
+            <form id="ownerRoleForm" class="flex gap-2 mt-3 mb-4">
+              <input id="orName" type="text" required placeholder="e.g. Branch Admin" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">+ Add</button>
+            </form>
+            <div id="ownerRolesList" class="space-y-2"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-semibold text-slate-900">Role Permissions (Write / Read / View Only)</h2>
+              <select id="orPermSelect" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"></select>
+            </div>
+            <div id="orPermMatrix" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900 mb-3">Assign Branch Admins &amp; Staff Users</h2>
+          <form id="ownerStaffForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end mb-4">
+            <input id="osStaffName" type="text" required placeholder="Staff Name" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            <input id="osStaffMobile" type="tel" required placeholder="Mobile" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            <select id="osStaffRole" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            <select id="osStaffBranch" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            <button type="submit" class="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg">+ Add User</button>
+          </form>
+          <div id="ownerStaffList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- OWNER: DISCOUNT CODES -->
+      <section id="sec-owner-discounts" class="main-section hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="text-base font-semibold text-slate-900">Generate Discount Code</h2>
+            <form id="ownerDiscForm" class="space-y-3 mt-3">
+              <div class="flex gap-2">
+                <input id="odCode" type="text" required placeholder="e.g. SHREE50" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <button id="odRandBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Random</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="odType" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+                  <option value="flat">Flat ₹ Off</option>
+                  <option value="percent">% Off</option>
+                </select>
+                <input id="odVal" type="number" min="1" value="50" required class="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <input id="odExp" type="datetime-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publish Code</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="text-base font-semibold text-slate-900 mb-3">Discount Codes</h2>
+            <div id="ownerDiscountsList" class="space-y-2"></div>
           </div>
         </div>
       </section>
@@ -218,13 +530,78 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = 'shree_smart_library_saas_step1_v1';
+    const STORAGE_KEY = 'shree_smart_library_saas_step2_v1';
     const SB_URL = 'https://roaafosuzotovuokbcbp.supabase.co';
     const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvYWFmb3N1em90b3Z1b2tiY2JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDQ5NDYsImV4cCI6MjExMTcyMDk0Nn0.uavF2K6FHu3bH99GqVQE_JqCFsPLn1Ye36ZQK3K6raQ';
     let sbClient = null;
 
+    const OWNER_MODULES = [
+      { key: 'seats_map', label: 'Seat Map & Daily Operations' },
+      { key: 'admissions', label: 'Student Admissions & KYC' },
+      { key: 'fees', label: 'Cash/UPI Fee Collection & Renewals' },
+      { key: 'attendance', label: 'Geo-Fenced Staff Attendance' },
+      { key: 'discounts', label: 'Discount Codes & Promos' }
+    ];
+
     function futureDate(days) {
       return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+    }
+
+    function futureDateTime(days) {
+      const d = new Date(Date.now() + days * 86400000);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function defaultWorkspace(name, ownerName, ownerMobile, theme) {
+      return {
+        profile: {
+          name,
+          ownerName,
+          ownerMobile,
+          address: 'Kailasha Complex, Main Road, Ranchi',
+          mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`,
+          is24Hours: true,
+          openTime: '06:00',
+          closeTime: '22:00',
+          theme: theme || 'Indigo Focus',
+          layout: 'Classic Sidebar',
+          logoDataUrl: '',
+          whatsapp: '+91 ' + ownerMobile,
+          instagram: '',
+          facebook: '',
+          otherSocial: ''
+        },
+        branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 50 }],
+        floors: [{ id: 'f1', branchId: 'b1', name: '1st Floor' }],
+        zones: [{ id: 'z1', floorId: 'f1', name: 'Kailasha', seats: 60, cooling: 'AC', gender: 'All', purpose: 'Silent Study' }],
+        slots: [
+          { id: 'sl1', name: '1st Shift / Morning', start: '07:00', end: '14:00' },
+          { id: 'sl2', name: '2nd Shift / Evening', start: '14:00', end: '21:30' },
+          { id: 'sl3', name: 'Only Night', start: '22:00', end: '06:00' }
+        ],
+        plans: [
+          { id: 'pl1', name: '24/7 Full Access', price: 1000, regFee: 100, discountAllowed: true, slotIds: ['sl1', 'sl2', 'sl3'] },
+          { id: 'pl2', name: 'Full Day', price: 700, regFee: 100, discountAllowed: true, slotIds: ['sl1', 'sl2'] },
+          { id: 'pl3', name: '1st Shift', price: 600, regFee: 100, discountAllowed: true, slotIds: ['sl1'] },
+          { id: 'pl4', name: '2nd Shift', price: 600, regFee: 100, discountAllowed: true, slotIds: ['sl2'] },
+          { id: 'pl5', name: 'Only Night', price: 600, regFee: 100, discountAllowed: false, slotIds: ['sl3'] }
+        ],
+        roles: [
+          { id: 'br_admin', name: 'Branch Admin' },
+          { id: 'br_staff', name: 'Front Desk Staff' }
+        ],
+        permissions: {
+          br_admin: { seats_map: 'write', admissions: 'write', fees: 'write', attendance: 'write', discounts: 'read' },
+          br_staff: { seats_map: 'write', admissions: 'write', fees: 'write', attendance: 'view_only', discounts: 'none' }
+        },
+        staff: [
+          { id: 'st1', name: 'Amit Tiwari', mobile: '9876511111', roleId: 'br_admin', branchId: 'b1' }
+        ],
+        discounts: [
+          { id: 'dc1', code: 'SHREE50', type: 'flat', value: 50, expiresAt: futureDateTime(7) }
+        ]
+      };
     }
 
     function createInitialState() {
@@ -257,7 +634,11 @@
             status: 'active',
             isFlagship: false
           }
-        ]
+        ],
+        workspaces: {
+          lib_shree: defaultWorkspace('Shree Smart Library', 'Gaurav', '9876543210', 'Indigo Focus'),
+          lib_demo: defaultWorkspace('Vidya Study Hub', 'Rohit Kumar', '9876501234', 'Emerald Calm')
+        }
       };
     }
 
@@ -266,19 +647,21 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.saasPlans && parsed.libraries) return parsed;
+          if (parsed && parsed.saasPlans && parsed.libraries && parsed.workspaces) return parsed;
         }
       } catch (e) {}
       return createInitialState();
     }
 
     let state = loadLocal();
+    let activePortal = 'super';
+    let activeLibId = state.libraries[0].id;
     let toastTimer = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (sbClient) {
-        sbClient.from('app_state').upsert({ id: 'saas_platform_v1', payload: state, updated_at: new Date().toISOString() })
+        sbClient.from('app_state').upsert({ id: 'saas_platform_v2', payload: state, updated_at: new Date().toISOString() })
           .then(({ error }) => { if (error) console.warn('Supabase sync:', error.message); });
       }
     }
@@ -287,21 +670,21 @@
       const badge = document.getElementById('sbBadge');
       try {
         sbClient = window.supabase.createClient(SB_URL, SB_KEY);
-        const { data, error } = await sbClient.from('app_state').select('payload').eq('id', 'saas_platform_v1').maybeSingle();
+        const { data, error } = await sbClient.from('app_state').select('payload').eq('id', 'saas_platform_v2').maybeSingle();
         if (error) throw error;
         if (data && data.payload) {
           state = data.payload;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
         } else {
-          await sbClient.from('app_state').upsert({ id: 'saas_platform_v1', payload: state, updated_at: new Date().toISOString() });
+          await sbClient.from('app_state').upsert({ id: 'saas_platform_v2', payload: state, updated_at: new Date().toISOString() });
         }
         badge.textContent = 'Supabase Connected';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } catch (e) {
         sbClient = null;
         badge.textContent = 'Local Mode';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
       }
     }
 
@@ -320,9 +703,54 @@
       return d.innerHTML;
     }
 
+    function getWorkspace() {
+      if (!state.workspaces[activeLibId]) {
+        const lib = state.libraries.find((l) => l.id === activeLibId) || state.libraries[0];
+        state.workspaces[activeLibId] = defaultWorkspace(lib.name, lib.ownerName, lib.ownerMobile, lib.theme);
+      }
+      return state.workspaces[activeLibId];
+    }
+
+    function applyThemeHeader() {
+      const logoImg = document.getElementById('hdrLogoImg');
+      const logoFallback = document.getElementById('hdrLogoFallback');
+      const titleEl = document.getElementById('hdrTitle');
+      const subEl = document.getElementById('hdrSubtitle');
+
+      if (activePortal === 'super') {
+        logoImg.classList.add('hidden');
+        logoFallback.className = 'w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0';
+        logoFallback.textContent = 'SL';
+        titleEl.textContent = 'Shree Smart Library';
+        subEl.textContent = 'Platform Super Admin Console';
+      } else {
+        const ws = getWorkspace();
+        const themeColors = {
+          'Indigo Focus': 'bg-indigo-600',
+          'Emerald Calm': 'bg-emerald-600',
+          'Warm Saffron': 'bg-amber-600',
+          'Dark Slate': 'bg-slate-900'
+        };
+        const bgClass = themeColors[ws.profile.theme] || 'bg-indigo-600';
+        titleEl.textContent = ws.profile.name;
+        subEl.textContent = `Owner Portal • ${ws.profile.theme} • ${ws.profile.is24Hours ? '24h Open' : ws.profile.openTime + '–' + ws.profile.closeTime}`;
+        if (ws.profile.logoDataUrl) {
+          logoImg.src = ws.profile.logoDataUrl;
+          logoImg.classList.remove('hidden');
+          logoFallback.classList.add('hidden');
+        } else {
+          logoImg.classList.add('hidden');
+          logoFallback.classList.remove('hidden');
+          const initials = ws.profile.name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'SL';
+          logoFallback.className = `w-10 h-10 rounded-xl ${bgClass} text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0`;
+          logoFallback.textContent = initials;
+        }
+      }
+    }
+
     function switchSection(sec) {
       document.querySelectorAll('.side-btn').forEach((el) => {
-        const act = el.getAttribute('data-section') === sec;
+        const act = el.getAttribute('data-sec') === sec;
         el.className = act
           ? 'side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition'
           : 'side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
@@ -331,7 +759,7 @@
       document.getElementById('sidebar').classList.add('-translate-x-full');
     }
 
-    function renderKPIs() {
+    function renderSuperAdmin() {
       const total = state.libraries.length;
       const activeLibs = state.libraries.filter((l) => l.status === 'active');
       const mrr = activeLibs.reduce((sum, l) => {
@@ -344,9 +772,7 @@
       document.getElementById('kpiActive').textContent = activeLibs.length;
       document.getElementById('kpiMrr').textContent = `₹${mrr.toLocaleString('en-IN')}`;
       document.getElementById('kpiPlans').textContent = state.saasPlans.length;
-    }
 
-    function renderSaasPlans() {
       document.getElementById('libSaasPlanSelect').innerHTML = state.saasPlans.map(
         (p) => `<option value="${esc(p.id)}">${esc(p.name)} (₹${p.price}/mo)</option>`
       ).join('');
@@ -365,69 +791,232 @@
           </div>
         </div>
       `).join('');
-    }
 
-    function renderLibraryCards(list) {
-      return list.map((l) => {
+      const q = document.getElementById('libSearchInput').value.trim().toLowerCase();
+      const filtered = state.libraries.filter((l) => `${l.name} ${l.ownerName} ${l.ownerMobile}`.toLowerCase().includes(q));
+      const renderCards = (list) => list.map((l) => {
         const plan = state.saasPlans.find((p) => p.id === l.saasPlanId);
         const active = l.status === 'active';
-        const statusBadge = active
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Paused</span>';
-        const flagshipTag = l.isFlagship
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Flagship</span>'
-          : '';
-
         return `
           <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-sm font-bold text-slate-900">${esc(l.name)}</span>
-                ${statusBadge}
-                ${flagshipTag}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${active ? 'Active' : 'Paused'}</span>
+                ${l.isFlagship ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Flagship</span>' : ''}
               </div>
               <p class="text-xs text-slate-600 mt-0.5">Owner: <strong>${esc(l.ownerName)}</strong> (${esc(l.ownerMobile)}) &bull; Plan: ${esc(plan ? plan.name : 'Custom')}</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Theme: ${esc(l.theme)} &bull; Valid till: ${esc(l.validTill)}</p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-toggle-lib="${esc(l.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium ${active ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'} transition">
-                ${active ? 'Pause' : 'Activate'}
-              </button>
+              <button type="button" data-open-owner="${esc(l.id)}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">Open Owner Setup</button>
+              <button type="button" data-toggle-lib="${esc(l.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium ${active ? 'bg-amber-100 text-amber-800' : 'bg-emerald-600 text-white'}">${active ? 'Pause' : 'Activate'}</button>
               ${l.isFlagship ? '' : `<button type="button" data-del-lib="${esc(l.id)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-500 hover:text-rose-600">Remove</button>`}
             </div>
           </div>
         `;
       }).join('');
+
+      document.getElementById('overviewLibrariesList').innerHTML = renderCards(state.libraries);
+      document.getElementById('librariesList').innerHTML = filtered.length ? renderCards(filtered) : '<p class="text-xs text-slate-400 py-4 text-center">No libraries found.</p>';
     }
 
-    function renderLibraries() {
-      const q = document.getElementById('libSearchInput').value.trim().toLowerCase();
-      const filtered = state.libraries.filter((l) => `${l.name} ${l.ownerName} ${l.ownerMobile}`.toLowerCase().includes(q));
-      document.getElementById('librariesList').innerHTML = filtered.length
-        ? renderLibraryCards(filtered)
-        : '<p class="text-xs text-slate-400 py-6 text-center">No matching libraries found.</p>';
-      document.getElementById('overviewLibrariesList').innerHTML = renderLibraryCards(state.libraries);
+    function renderOwnerPortal() {
+      document.getElementById('activeLibSelect').innerHTML = state.libraries.map(
+        (l) => `<option value="${esc(l.id)}" ${l.id === activeLibId ? 'selected' : ''}>${esc(l.name)}</option>`
+      ).join('');
+
+      const ws = getWorkspace();
+      const totalSeats = ws.zones.reduce((sum, z) => sum + Number(z.seats || 0), 0);
+      document.getElementById('ownKpiBranches').textContent = ws.branches.length;
+      document.getElementById('ownKpiZones').textContent = ws.zones.length;
+      document.getElementById('ownKpiSeats').textContent = totalSeats;
+      document.getElementById('ownKpiStaff').textContent = ws.staff.length;
+      document.getElementById('ownSummaryText').textContent =
+        `${ws.profile.name} (${ws.profile.address}) is configured with ${ws.branches.length} branch(es), ${ws.floors.length} floor(s), ${ws.zones.length} zone(s), ${totalSeats} total seats, ${ws.slots.length} slots, and ${ws.plans.length} pricing plans.`;
+
+      // Profile form
+      const p = ws.profile;
+      document.getElementById('opName').value = p.name;
+      document.getElementById('opOwnerName').value = p.ownerName;
+      document.getElementById('opOwnerMobile').value = p.ownerMobile;
+      document.getElementById('opAddress').value = p.address;
+      document.getElementById('opMapsUrl').value = p.mapsUrl;
+      document.getElementById('opIs24').value = p.is24Hours ? 'yes' : 'no';
+      document.getElementById('opHoursWrap').classList.toggle('hidden', p.is24Hours);
+      document.getElementById('opOpenTime').value = p.openTime || '06:00';
+      document.getElementById('opCloseTime').value = p.closeTime || '22:00';
+      document.getElementById('opTheme').value = p.theme || 'Indigo Focus';
+      document.getElementById('opLayout').value = p.layout || 'Classic Sidebar';
+      document.getElementById('opWhatsapp').value = p.whatsapp || '';
+      document.getElementById('opInstagram').value = p.instagram || '';
+      document.getElementById('opFacebook').value = p.facebook || '';
+      document.getElementById('opOtherSocial').value = p.otherSocial || '';
+
+      // Branches
+      document.getElementById('ownerBranchesList').innerHTML = ws.branches.map((b) => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold text-slate-900">${esc(b.name)}</p>
+            <p class="text-[11px] text-slate-500">${esc(b.address)} &bull; 📍 GPS: ${esc(b.lat)}, ${esc(b.lng)} (${b.radius}m radius)</p>
+          </div>
+          <button type="button" data-del-ob="${esc(b.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+        </div>
+      `).join('');
+
+      // Floors & Zones
+      document.getElementById('ofBranchSelect').innerHTML = ws.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+      document.getElementById('ownerFloorsList').innerHTML = ws.floors.map((f) => {
+        const br = ws.branches.find((b) => b.id === f.branchId);
+        return `
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">${esc(br ? br.name : 'Branch')} &rarr; ${esc(f.name)}</span>
+            <button type="button" data-del-of="${esc(f.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('ozFloorSelect').innerHTML = ws.floors.map((f) => {
+        const br = ws.branches.find((b) => b.id === f.branchId);
+        return `<option value="${esc(f.id)}">${esc(br ? br.name : '')} &rarr; ${esc(f.name)}</option>`;
+      }).join('');
+
+      document.getElementById('ownerZonesList').innerHTML = ws.zones.map((z) => {
+        const fl = ws.floors.find((f) => f.id === z.floorId);
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-900">${esc(fl ? fl.name : '')} &rarr; ${esc(z.name)} (${z.seats} seats)</p>
+              <p class="text-[11px] text-slate-500">${esc(z.cooling)} &bull; ${esc(z.gender)} &bull; ${esc(z.purpose)}</p>
+            </div>
+            <button type="button" data-del-oz="${esc(z.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          </div>
+        `;
+      }).join('');
+
+      // Slots & Plans
+      document.getElementById('ownerSlotsList').innerHTML = ws.slots.map((sl) => `
+        <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-800">${esc(sl.name)} (${esc(sl.start)} – ${esc(sl.end)})</span>
+          <button type="button" data-del-osl="${esc(sl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+        </div>
+      `).join('');
+
+      document.getElementById('ownerPlanSlotsChecks').innerHTML = ws.slots.map((sl) => `
+        <label class="inline-flex items-center gap-1.5 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+          <input type="checkbox" name="oplSlotChk" value="${esc(sl.id)}" class="rounded text-indigo-600" />
+          ${esc(sl.name)}
+        </label>
+      `).join('');
+
+      document.getElementById('ownerPlansList').innerHTML = ws.plans.map((pl) => {
+        const sNames = (pl.slotIds || []).map((id) => ws.slots.find((s) => s.id === id)?.name).filter(Boolean).join(', ');
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-900">${esc(pl.name)} &bull; ₹${pl.price}/mo <span class="font-normal text-slate-500">(Reg: ₹${pl.regFee})</span></p>
+              <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; Discount: ${pl.discountAllowed ? 'Allowed' : 'No'}</p>
+            </div>
+            <button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          </div>
+        `;
+      }).join('');
+
+      // Branch Roles & Staff
+      document.getElementById('ownerRolesList').innerHTML = ws.roles.map((r) => `
+        <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-800">${esc(r.name)}</span>
+          <button type="button" data-del-or="${esc(r.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+        </div>
+      `).join('');
+
+      const permSel = document.getElementById('orPermSelect');
+      const curRole = permSel.value && ws.roles.some((r) => r.id === permSel.value) ? permSel.value : (ws.roles[0]?.id || '');
+      permSel.innerHTML = ws.roles.map((r) => `<option value="${esc(r.id)}" ${r.id === curRole ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+      const perms = ws.permissions[curRole] || {};
+      document.getElementById('orPermMatrix').innerHTML = OWNER_MODULES.map((m) => {
+        const v = perms[m.key] || 'none';
+        return `
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-800">${esc(m.label)}</span>
+            <select data-or-perm="${esc(m.key)}" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
+              <option value="write" ${v === 'write' ? 'selected' : ''}>Write</option>
+              <option value="read" ${v === 'read' ? 'selected' : ''}>Read</option>
+              <option value="view_only" ${v === 'view_only' ? 'selected' : ''}>View Only</option>
+              <option value="none" ${v === 'none' ? 'selected' : ''}>No Access</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('osStaffRole').innerHTML = ws.roles.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+      document.getElementById('osStaffBranch').innerHTML = ws.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+      document.getElementById('ownerStaffList').innerHTML = ws.staff.map((st) => {
+        const r = ws.roles.find((rl) => rl.id === st.roleId);
+        const b = ws.branches.find((br) => br.id === st.branchId);
+        return `
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-900">${esc(st.name)} (${esc(st.mobile)})</p>
+              <p class="text-[11px] text-slate-500">${esc(r ? r.name : '')} &bull; ${esc(b ? b.name : '')}</p>
+            </div>
+            <button type="button" data-del-ost="${esc(st.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Remove</button>
+          </div>
+        `;
+      }).join('');
+
+      // Discounts
+      document.getElementById('ownerDiscountsList').innerHTML = ws.discounts.map((d) => {
+        const act = new Date(d.expiresAt).getTime() > Date.now();
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-slate-900">${esc(d.code)}</span>
+              <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${act ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${act ? 'Active' : 'Expired'}</span>
+              <span class="ml-2 text-xs font-semibold text-indigo-700">${d.type === 'flat' ? '₹' + d.value : d.value + '%'} OFF</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">Expires: ${esc(new Date(d.expiresAt).toLocaleString())}</p>
+            </div>
+            <button type="button" data-del-odc="${esc(d.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderAll() {
-      renderKPIs();
-      renderSaasPlans();
-      renderLibraries();
+      applyThemeHeader();
+      renderSuperAdmin();
+      renderOwnerPortal();
     }
 
+    function setPortal(portal) {
+      activePortal = portal;
+      document.getElementById('portalSwitch').value = portal;
+      document.getElementById('superMenuWrap').classList.toggle('hidden', portal !== 'super');
+      document.getElementById('ownerMenuWrap').classList.toggle('hidden', portal !== 'owner');
+      switchSection(portal === 'super' ? 'overview' : 'owner-overview');
+      renderAll();
+    }
+
+    // Navigation & Switchers
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('-translate-x-full');
     });
 
-    document.getElementById('sideNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-section]');
-      if (btn) switchSection(btn.getAttribute('data-section'));
+    document.getElementById('portalSwitch').addEventListener('change', (e) => setPortal(e.target.value));
+    document.getElementById('activeLibSelect').addEventListener('change', (e) => {
+      activeLibId = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('sidebar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sec]');
+      if (btn) switchSection(btn.getAttribute('data-sec'));
     });
 
     document.querySelectorAll('.jump-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchSection(btn.getAttribute('data-jump')));
     });
 
+    // Super Admin Actions
     document.getElementById('libraryForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('libNameInput').value.trim();
@@ -438,17 +1027,9 @@
       const validTill = document.getElementById('libExpiryInput').value;
       if (!name || !ownerName || !ownerMobile) return;
 
-      state.libraries.unshift({
-        id: 'lib_' + Date.now(),
-        name,
-        ownerName,
-        ownerMobile,
-        saasPlanId,
-        theme,
-        validTill,
-        status: 'active',
-        isFlagship: false
-      });
+      const id = 'lib_' + Date.now();
+      state.libraries.unshift({ id, name, ownerName, ownerMobile, saasPlanId, theme, validTill, status: 'active', isFlagship: false });
+      state.workspaces[id] = defaultWorkspace(name, ownerName, ownerMobile, theme);
       saveState();
       renderAll();
       e.target.reset();
@@ -456,30 +1037,34 @@
       showToast(`Onboarded "${name}"`);
     });
 
-    document.getElementById('libSearchInput').addEventListener('input', renderLibraries);
+    document.getElementById('libSearchInput').addEventListener('input', renderSuperAdmin);
 
-    function handleLibActions(e) {
+    function handleLibListClick(e) {
+      const openBtn = e.target.closest('button[data-open-owner]');
       const toggleBtn = e.target.closest('button[data-toggle-lib]');
       const delBtn = e.target.closest('button[data-del-lib]');
-      if (toggleBtn) {
+      if (openBtn) {
+        activeLibId = openBtn.getAttribute('data-open-owner');
+        setPortal('owner');
+      } else if (toggleBtn) {
         const lib = state.libraries.find((l) => l.id === toggleBtn.getAttribute('data-toggle-lib'));
         if (lib) {
           lib.status = lib.status === 'active' ? 'paused' : 'active';
           saveState();
           renderAll();
-          showToast(`${lib.name}: ${lib.status === 'active' ? 'Activated' : 'Paused'}`);
+          showToast(`${lib.name}: ${lib.status}`);
         }
       } else if (delBtn) {
         const id = delBtn.getAttribute('data-del-lib');
         state.libraries = state.libraries.filter((l) => l.id !== id);
+        delete state.workspaces[id];
         saveState();
         renderAll();
-        showToast('Library removed');
       }
     }
 
-    document.getElementById('librariesList').addEventListener('click', handleLibActions);
-    document.getElementById('overviewLibrariesList').addEventListener('click', handleLibActions);
+    document.getElementById('overviewLibrariesList').addEventListener('click', handleLibListClick);
+    document.getElementById('librariesList').addEventListener('click', handleLibListClick);
 
     document.getElementById('saasPlanForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -488,7 +1073,6 @@
       const maxBranches = Number(document.getElementById('spBranchesInput').value) || 1;
       const maxSeats = Number(document.getElementById('spSeatsInput').value) || 60;
       if (!name) return;
-
       state.saasPlans.push({ id: 'sp_' + Date.now(), name, price, maxBranches, maxSeats });
       saveState();
       renderAll();
@@ -498,26 +1082,329 @@
 
     document.getElementById('saasPlansList').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-del-sp]');
-      if (!btn) return;
-      if (state.saasPlans.length <= 1) {
-        showToast('At least one SaaS plan must remain');
-        return;
-      }
-      const id = btn.getAttribute('data-del-sp');
-      state.saasPlans = state.saasPlans.filter((p) => p.id !== id);
+      if (!btn || state.saasPlans.length <= 1) return;
+      state.saasPlans = state.saasPlans.filter((p) => p.id !== btn.getAttribute('data-del-sp'));
       saveState();
       renderAll();
-      showToast('SaaS plan deleted');
+    });
+
+    // Owner Profile Actions
+    document.getElementById('opIs24').addEventListener('change', (e) => {
+      document.getElementById('opHoursWrap').classList.toggle('hidden', e.target.value === 'yes');
+    });
+
+    document.getElementById('opAutoMapBtn').addEventListener('click', () => {
+      const q = encodeURIComponent(`${document.getElementById('opName').value} ${document.getElementById('opAddress').value}`.trim());
+      document.getElementById('opMapsUrl').value = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      showToast('Google Maps link generated');
+    });
+
+    document.getElementById('opLogoFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        getWorkspace().profile.logoDataUrl = reader.result;
+        saveState();
+        applyThemeHeader();
+        showToast('Logo uploaded');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('opCreateLogoBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const name = (document.getElementById('opName').value || ws.profile.name).trim();
+      const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'SL';
+      const canvas = document.createElement('canvas');
+      canvas.width = 128; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#4f46e5';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 52px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, 64, 68);
+      ws.profile.logoDataUrl = canvas.toDataURL('image/png');
+      saveState();
+      applyThemeHeader();
+      showToast(`Created "${initials}" logo`);
+    });
+
+    document.getElementById('opClearLogoBtn').addEventListener('click', () => {
+      getWorkspace().profile.logoDataUrl = '';
+      document.getElementById('opLogoFile').value = '';
+      saveState();
+      applyThemeHeader();
+      showToast('Logo removed');
+    });
+
+    document.getElementById('ownerProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.profile = {
+        ...ws.profile,
+        name: document.getElementById('opName').value.trim(),
+        ownerName: document.getElementById('opOwnerName').value.trim(),
+        ownerMobile: document.getElementById('opOwnerMobile').value.trim(),
+        address: document.getElementById('opAddress').value.trim(),
+        mapsUrl: document.getElementById('opMapsUrl').value.trim(),
+        is24Hours: document.getElementById('opIs24').value === 'yes',
+        openTime: document.getElementById('opOpenTime').value,
+        closeTime: document.getElementById('opCloseTime').value,
+        theme: document.getElementById('opTheme').value,
+        layout: document.getElementById('opLayout').value,
+        whatsapp: document.getElementById('opWhatsapp').value.trim(),
+        instagram: document.getElementById('opInstagram').value.trim(),
+        facebook: document.getElementById('opFacebook').value.trim(),
+        otherSocial: document.getElementById('opOtherSocial').value.trim()
+      };
+      const lib = state.libraries.find((l) => l.id === activeLibId);
+      if (lib) { lib.name = ws.profile.name; lib.theme = ws.profile.theme; }
+      saveState();
+      renderAll();
+      showToast('Profile & theme saved!');
+    });
+
+    // Owner Branches, Floors, Zones
+    document.getElementById('useGpsBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) { showToast('GPS not supported in this browser'); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('obLat').value = pos.coords.latitude.toFixed(5);
+          document.getElementById('obLng').value = pos.coords.longitude.toFixed(5);
+          showToast('GPS coordinates captured!');
+        },
+        () => showToast('Could not read GPS location')
+      );
+    });
+
+    document.getElementById('ownerBranchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.branches.push({
+        id: 'b_' + Date.now(),
+        name: document.getElementById('obName').value.trim(),
+        address: document.getElementById('obAddr').value.trim(),
+        lat: document.getElementById('obLat').value.trim(),
+        lng: document.getElementById('obLng').value.trim(),
+        radius: Number(document.getElementById('obRadius').value) || 50
+      });
+      saveState();
+      renderAll();
+      e.target.reset();
+      showToast('Branch added');
+    });
+
+    document.getElementById('ownerBranchesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-ob]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.branches = ws.branches.filter((b) => b.id !== btn.getAttribute('data-del-ob'));
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('ownerFloorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.floors.push({ id: 'f_' + Date.now(), branchId: document.getElementById('ofBranchSelect').value, name: document.getElementById('ofName').value.trim() });
+      saveState();
+      renderAll();
+      e.target.reset();
+      showToast('Floor added');
+    });
+
+    document.getElementById('ownerFloorsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-of]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.floors = ws.floors.filter((f) => f.id !== btn.getAttribute('data-del-of'));
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('ownerZoneForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.zones.push({
+        id: 'z_' + Date.now(),
+        floorId: document.getElementById('ozFloorSelect').value,
+        name: document.getElementById('ozName').value.trim(),
+        seats: Number(document.getElementById('ozSeats').value) || 60,
+        cooling: document.getElementById('ozCooling').value,
+        gender: document.getElementById('ozGender').value,
+        purpose: document.getElementById('ozPurpose').value.trim() || 'Silent Study'
+      });
+      saveState();
+      renderAll();
+      e.target.reset();
+      showToast('Zone added');
+    });
+
+    document.getElementById('ownerZonesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-oz]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.zones = ws.zones.filter((z) => z.id !== btn.getAttribute('data-del-oz'));
+      saveState();
+      renderAll();
+    });
+
+    // Slots & Plans
+    document.getElementById('ownerSlotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.slots.push({
+        id: 'sl_' + Date.now(),
+        name: document.getElementById('osName').value.trim(),
+        start: document.getElementById('osStart').value,
+        end: document.getElementById('osEnd').value
+      });
+      saveState();
+      renderOwnerPortal();
+      e.target.reset();
+      showToast('Slot added');
+    });
+
+    document.getElementById('ownerSlotsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-osl]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.slots = ws.slots.filter((s) => s.id !== btn.getAttribute('data-del-osl'));
+      saveState();
+      renderOwnerPortal();
+    });
+
+    document.getElementById('ownerPlanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      const slotIds = [...document.querySelectorAll('input[name="oplSlotChk"]:checked')].map((c) => c.value);
+      ws.plans.push({
+        id: 'pl_' + Date.now(),
+        name: document.getElementById('oplName').value.trim(),
+        price: Number(document.getElementById('oplPrice').value) || 0,
+        regFee: Number(document.getElementById('oplRegFee').value) || 0,
+        discountAllowed: document.getElementById('oplDiscAllowed').checked,
+        slotIds
+      });
+      saveState();
+      renderOwnerPortal();
+      e.target.reset();
+      showToast('Plan saved');
+    });
+
+    document.getElementById('ownerPlansList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-opl]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.plans = ws.plans.filter((p) => p.id !== btn.getAttribute('data-del-opl'));
+      saveState();
+      renderOwnerPortal();
+    });
+
+    // Branch Roles & Staff
+    document.getElementById('ownerRoleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      const id = 'br_' + Date.now();
+      ws.roles.push({ id, name: document.getElementById('orName').value.trim() });
+      ws.permissions[id] = { seats_map: 'read', admissions: 'read', fees: 'view_only', attendance: 'none', discounts: 'none' };
+      saveState();
+      renderOwnerPortal();
+      e.target.reset();
+      showToast('Role created');
+    });
+
+    document.getElementById('ownerRolesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-or]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.roles = ws.roles.filter((r) => r.id !== btn.getAttribute('data-del-or'));
+      saveState();
+      renderOwnerPortal();
+    });
+
+    document.getElementById('orPermSelect').addEventListener('change', renderOwnerPortal);
+    document.getElementById('orPermMatrix').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-or-perm]');
+      if (!sel) return;
+      const ws = getWorkspace();
+      const roleId = document.getElementById('orPermSelect').value;
+      if (!ws.permissions[roleId]) ws.permissions[roleId] = {};
+      ws.permissions[roleId][sel.getAttribute('data-or-perm')] = sel.value;
+      saveState();
+      showToast('Permission updated');
+    });
+
+    document.getElementById('ownerStaffForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.staff.push({
+        id: 'st_' + Date.now(),
+        name: document.getElementById('osStaffName').value.trim(),
+        mobile: document.getElementById('osStaffMobile').value.trim(),
+        roleId: document.getElementById('osStaffRole').value,
+        branchId: document.getElementById('osStaffBranch').value
+      });
+      saveState();
+      renderOwnerPortal();
+      e.target.reset();
+      showToast('Staff user added');
+    });
+
+    document.getElementById('ownerStaffList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-ost]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.staff = ws.staff.filter((s) => s.id !== btn.getAttribute('data-del-ost'));
+      saveState();
+      renderOwnerPortal();
+    });
+
+    // Discounts
+    document.getElementById('odRandBtn').addEventListener('click', () => {
+      const words = ['SHREE', 'STUDY', 'KAILASHA', 'SMART'];
+      document.getElementById('odCode').value = words[Math.floor(Math.random() * words.length)] + Math.floor(10 + Math.random() * 89);
+    });
+
+    document.getElementById('ownerDiscForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.discounts.unshift({
+        id: 'dc_' + Date.now(),
+        code: document.getElementById('odCode').value.trim().toUpperCase(),
+        type: document.getElementById('odType').value,
+        value: Number(document.getElementById('odVal').value) || 50,
+        expiresAt: document.getElementById('odExp').value
+      });
+      saveState();
+      renderOwnerPortal();
+      e.target.reset();
+      document.getElementById('odExp').value = futureDateTime(7);
+      showToast('Discount code published');
+    });
+
+    document.getElementById('ownerDiscountsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-odc]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.discounts = ws.discounts.filter((d) => d.id !== btn.getAttribute('data-del-odc'));
+      saveState();
+      renderOwnerPortal();
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       state = createInitialState();
+      activeLibId = state.libraries[0].id;
       saveState();
       renderAll();
       showToast('Sample data restored');
     });
 
     document.getElementById('libExpiryInput').value = futureDate(30);
+    document.getElementById('odExp').value = futureDateTime(7);
     renderAll();
     initSupabase();
   </script>
