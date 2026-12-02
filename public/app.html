@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shree Smart Library — Platform Super Admin</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
+  <!-- Top Header Bar (Logo Top-Left + Name + Status) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+          ☰
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+          SL
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Shree Smart Library</h1>
+          <p class="text-[11px] text-slate-500">Platform Super Admin Console</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="sbBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+          Connecting...
+        </span>
+        <button id="resetBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 relative">
+    <!-- Left Sidebar Menu -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-16 lg:top-0 z-20 w-64 bg-white border-r border-slate-200 p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Super Admin Menu</p>
+        <nav id="sideNav" class="space-y-1">
+          <button type="button" data-section="overview" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+            📊 Dashboard &amp; Status
+          </button>
+          <button type="button" data-section="libraries" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            🏢 Library Clients
+          </button>
+          <button type="button" data-section="plans" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            💳 SaaS Plans &amp; Pricing
+          </button>
+          <button type="button" data-section="roadmap" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            🧩 Next Steps (2–4)
+          </button>
+        </nav>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500">
+        <p class="font-semibold text-slate-700">Step 1 Active</p>
+        <p class="mt-0.5">Multi-Tenant SaaS Master</p>
+      </div>
+    </aside>
+
+    <!-- Main Working & Status Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full space-y-6">
+      <!-- Status KPIs (Always visible at top of main area) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Libraries</p>
+          <p id="kpiLibraries" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-emerald-600">Active Subscriptions</p>
+          <p id="kpiActive" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-indigo-600">Monthly SaaS MRR</p>
+          <p id="kpiMrr" class="text-2xl font-bold text-indigo-700 mt-1">₹0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-amber-600">SaaS Plans</p>
+          <p id="kpiPlans" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- SECTION: OVERVIEW -->
+      <section id="sec-overview" class="main-section space-y-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
+              <p class="text-xs text-slate-500">Quick status of Shree Smart Library and onboarded client libraries.</p>
+            </div>
+            <button type="button" data-jump="libraries" class="jump-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+              + Onboard New Library &rarr;
+            </button>
+          </div>
+          <div id="overviewLibrariesList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: LIBRARY CLIENTS -->
+      <section id="sec-libraries" class="main-section hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Onboard New Library</h2>
+          <p class="text-xs text-slate-500 mb-4">Assign an Owner, SaaS Plan, and Predefined Theme.</p>
+
+          <form id="libraryForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4">
+              <label for="libNameInput" class="block text-xs font-medium text-slate-600 mb-1">Library Brand Name</label>
+              <input id="libNameInput" type="text" required placeholder="e.g. Sankalp Study Zone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="ownerNameInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Name</label>
+              <input id="ownerNameInput" type="text" required placeholder="e.g. Amit Verma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="ownerMobileInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
+              <input id="ownerMobileInput" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="libSaasPlanSelect" class="block text-xs font-medium text-slate-600 mb-1">SaaS Plan</label>
+              <select id="libSaasPlanSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="libThemeSelect" class="block text-xs font-medium text-slate-600 mb-1">Predefined Theme</label>
+              <select id="libThemeSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="Indigo Focus">Indigo Focus</option>
+                <option value="Emerald Calm">Emerald Calm</option>
+                <option value="Warm Saffron">Warm Saffron</option>
+                <option value="Dark Slate">Dark Slate</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="libExpiryInput" class="block text-xs font-medium text-slate-600 mb-1">Valid Till</label>
+              <input id="libExpiryInput" type="date" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
+                + Onboard
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-semibold text-slate-900">All Library Clients</h2>
+            <input id="libSearchInput" type="text" placeholder="Search library or owner..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="librariesList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: SAAS PLANS -->
+      <section id="sec-plans" class="main-section hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">SaaS Subscription Plans</h2>
+          <p class="text-xs text-slate-500 mb-4">Packages you sell to library owners.</p>
+
+          <form id="saasPlanForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-5">
+            <div class="sm:col-span-3">
+              <label for="spNameInput" class="block text-xs font-medium text-slate-600 mb-1">Plan Name</label>
+              <input id="spNameInput" type="text" required placeholder="e.g. Pro Multi-Branch" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="spPriceInput" class="block text-xs font-medium text-slate-600 mb-1">Price / Mo (₹)</label>
+              <input id="spPriceInput" type="number" min="0" required value="1499" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="spBranchesInput" class="block text-xs font-medium text-slate-600 mb-1">Max Branches</label>
+              <input id="spBranchesInput" type="number" min="1" required value="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="spSeatsInput" class="block text-xs font-medium text-slate-600 mb-1">Max Seats</label>
+              <input id="spSeatsInput" type="number" min="10" required value="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
+                + Add SaaS Plan
+              </button>
+            </div>
+          </form>
+
+          <div id="saasPlansList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: NEXT STEPS -->
+      <section id="sec-roadmap" class="main-section hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-semibold text-slate-900">Build Roadmap (AgraSetu Style)</h2>
+          <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3.5 text-xs">
+            <strong class="text-emerald-800">Step 1 (Active): Platform Super Admin</strong> — SaaS Plans, Onboard Libraries, Subscription Control.
+          </div>
+          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
+            <strong class="text-slate-800">Step 2 (Next): Library Owner Portal</strong> — 6-Step Library Setup (Logo Upload/Create, 24h Nature, Socials, Branches + GPS Geo-Fencing, Floors, Zones, Slots, Plans) + Predefined Themes + Branch Admin/Staff Roles.
+          </div>
+          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
+            <strong class="text-slate-800">Step 3: Branch Admin / Staff Portal</strong> — Seat Map, Admissions, Cash/UPI Fees, Geo-Fenced Staff Attendance.
+          </div>
+          <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
+            <strong class="text-slate-800">Step 4: Student Mobile App (PWA)</strong> — Self-Registration, Discount Codes, Digital ID Pass, Renewals &amp; Google Drive KYC.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'shree_smart_library_saas_step1_v1';
+    const SB_URL = 'https://roaafosuzotovuokbcbp.supabase.co';
+    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvYWFmb3N1em90b3Z1b2tiY2JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDQ5NDYsImV4cCI6MjExMTcyMDk0Nn0.uavF2K6FHu3bH99GqVQE_JqCFsPLn1Ye36ZQK3K6raQ';
+    let sbClient = null;
+
+    function futureDate(days) {
+      return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+    }
+
+    function createInitialState() {
+      return {
+        saasPlans: [
+          { id: 'sp_starter', name: 'Starter', price: 999, maxBranches: 1, maxSeats: 60 },
+          { id: 'sp_growth', name: 'Growth', price: 1999, maxBranches: 3, maxSeats: 200 },
+          { id: 'sp_flagship', name: 'Enterprise / Flagship', price: 3999, maxBranches: 10, maxSeats: 1000 }
+        ],
+        libraries: [
+          {
+            id: 'lib_shree',
+            name: 'Shree Smart Library',
+            ownerName: 'Gaurav',
+            ownerMobile: '9876543210',
+            saasPlanId: 'sp_flagship',
+            theme: 'Indigo Focus',
+            validTill: futureDate(365),
+            status: 'active',
+            isFlagship: true
+          },
+          {
+            id: 'lib_demo',
+            name: 'Vidya Study Hub',
+            ownerName: 'Rohit Kumar',
+            ownerMobile: '9876501234',
+            saasPlanId: 'sp_starter',
+            theme: 'Emerald Calm',
+            validTill: futureDate(30),
+            status: 'active',
+            isFlagship: false
+          }
+        ]
+      };
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.saasPlans && parsed.libraries) return parsed;
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    let state = loadLocal();
+    let toastTimer = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (sbClient) {
+        sbClient.from('app_state').upsert({ id: 'saas_platform_v1', payload: state, updated_at: new Date().toISOString() })
+          .then(({ error }) => { if (error) console.warn('Supabase sync:', error.message); });
+      }
+    }
+
+    async function initSupabase() {
+      const badge = document.getElementById('sbBadge');
+      try {
+        sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+        const { data, error } = await sbClient.from('app_state').select('payload').eq('id', 'saas_platform_v1').maybeSingle();
+        if (error) throw error;
+        if (data && data.payload) {
+          state = data.payload;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else {
+          await sbClient.from('app_state').upsert({ id: 'saas_platform_v1', payload: state, updated_at: new Date().toISOString() });
+        }
+        badge.textContent = 'Supabase Connected';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } catch (e) {
+        sbClient = null;
+        badge.textContent = 'Local Mode';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2200);
+    }
+
+    function esc(t) {
+      const d = document.createElement('div');
+      d.textContent = String(t ?? '');
+      return d.innerHTML;
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll('.side-btn').forEach((el) => {
+        const act = el.getAttribute('data-section') === sec;
+        el.className = act
+          ? 'side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition'
+          : 'side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
+      });
+      document.querySelectorAll('.main-section').forEach((p) => p.classList.toggle('hidden', p.id !== `sec-${sec}`));
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+    }
+
+    function renderKPIs() {
+      const total = state.libraries.length;
+      const activeLibs = state.libraries.filter((l) => l.status === 'active');
+      const mrr = activeLibs.reduce((sum, l) => {
+        if (l.isFlagship) return sum;
+        const plan = state.saasPlans.find((p) => p.id === l.saasPlanId);
+        return sum + (plan ? plan.price : 0);
+      }, 0);
+
+      document.getElementById('kpiLibraries').textContent = total;
+      document.getElementById('kpiActive').textContent = activeLibs.length;
+      document.getElementById('kpiMrr').textContent = `₹${mrr.toLocaleString('en-IN')}`;
+      document.getElementById('kpiPlans').textContent = state.saasPlans.length;
+    }
+
+    function renderSaasPlans() {
+      document.getElementById('libSaasPlanSelect').innerHTML = state.saasPlans.map(
+        (p) => `<option value="${esc(p.id)}">${esc(p.name)} (₹${p.price}/mo)</option>`
+      ).join('');
+
+      document.getElementById('saasPlansList').innerHTML = state.saasPlans.map((p) => `
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">${esc(p.name)}</h3>
+              <span class="text-sm font-bold text-indigo-700">₹${p.price}/mo</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Up to <strong>${p.maxBranches}</strong> Branch(es) &bull; <strong>${p.maxSeats}</strong> Seats</p>
+          </div>
+          <div class="flex justify-end mt-2">
+            <button type="button" data-del-sp="${esc(p.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded bg-white border border-slate-200">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLibraryCards(list) {
+      return list.map((l) => {
+        const plan = state.saasPlans.find((p) => p.id === l.saasPlanId);
+        const active = l.status === 'active';
+        const statusBadge = active
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Paused</span>';
+        const flagshipTag = l.isFlagship
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Flagship</span>'
+          : '';
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">${esc(l.name)}</span>
+                ${statusBadge}
+                ${flagshipTag}
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">Owner: <strong>${esc(l.ownerName)}</strong> (${esc(l.ownerMobile)}) &bull; Plan: ${esc(plan ? plan.name : 'Custom')}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Theme: ${esc(l.theme)} &bull; Valid till: ${esc(l.validTill)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-toggle-lib="${esc(l.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium ${active ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'} transition">
+                ${active ? 'Pause' : 'Activate'}
+              </button>
+              ${l.isFlagship ? '' : `<button type="button" data-del-lib="${esc(l.id)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-500 hover:text-rose-600">Remove</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLibraries() {
+      const q = document.getElementById('libSearchInput').value.trim().toLowerCase();
+      const filtered = state.libraries.filter((l) => `${l.name} ${l.ownerName} ${l.ownerMobile}`.toLowerCase().includes(q));
+      document.getElementById('librariesList').innerHTML = filtered.length
+        ? renderLibraryCards(filtered)
+        : '<p class="text-xs text-slate-400 py-6 text-center">No matching libraries found.</p>';
+      document.getElementById('overviewLibrariesList').innerHTML = renderLibraryCards(state.libraries);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderSaasPlans();
+      renderLibraries();
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    });
+
+    document.getElementById('sideNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-section]');
+      if (btn) switchSection(btn.getAttribute('data-section'));
+    });
+
+    document.querySelectorAll('.jump-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchSection(btn.getAttribute('data-jump')));
+    });
+
+    document.getElementById('libraryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('libNameInput').value.trim();
+      const ownerName = document.getElementById('ownerNameInput').value.trim();
+      const ownerMobile = document.getElementById('ownerMobileInput').value.trim();
+      const saasPlanId = document.getElementById('libSaasPlanSelect').value;
+      const theme = document.getElementById('libThemeSelect').value;
+      const validTill = document.getElementById('libExpiryInput').value;
+      if (!name || !ownerName || !ownerMobile) return;
+
+      state.libraries.unshift({
+        id: 'lib_' + Date.now(),
+        name,
+        ownerName,
+        ownerMobile,
+        saasPlanId,
+        theme,
+        validTill,
+        status: 'active',
+        isFlagship: false
+      });
+      saveState();
+      renderAll();
+      e.target.reset();
+      document.getElementById('libExpiryInput').value = futureDate(30);
+      showToast(`Onboarded "${name}"`);
+    });
+
+    document.getElementById('libSearchInput').addEventListener('input', renderLibraries);
+
+    function handleLibActions(e) {
+      const toggleBtn = e.target.closest('button[data-toggle-lib]');
+      const delBtn = e.target.closest('button[data-del-lib]');
+      if (toggleBtn) {
+        const lib = state.libraries.find((l) => l.id === toggleBtn.getAttribute('data-toggle-lib'));
+        if (lib) {
+          lib.status = lib.status === 'active' ? 'paused' : 'active';
+          saveState();
+          renderAll();
+          showToast(`${lib.name}: ${lib.status === 'active' ? 'Activated' : 'Paused'}`);
+        }
+      } else if (delBtn) {
+        const id = delBtn.getAttribute('data-del-lib');
+        state.libraries = state.libraries.filter((l) => l.id !== id);
+        saveState();
+        renderAll();
+        showToast('Library removed');
+      }
+    }
+
+    document.getElementById('librariesList').addEventListener('click', handleLibActions);
+    document.getElementById('overviewLibrariesList').addEventListener('click', handleLibActions);
+
+    document.getElementById('saasPlanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('spNameInput').value.trim();
+      const price = Number(document.getElementById('spPriceInput').value) || 0;
+      const maxBranches = Number(document.getElementById('spBranchesInput').value) || 1;
+      const maxSeats = Number(document.getElementById('spSeatsInput').value) || 60;
+      if (!name) return;
+
+      state.saasPlans.push({ id: 'sp_' + Date.now(), name, price, maxBranches, maxSeats });
+      saveState();
+      renderAll();
+      e.target.reset();
+      showToast(`SaaS Plan "${name}" added`);
+    });
+
+    document.getElementById('saasPlansList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-sp]');
+      if (!btn) return;
+      if (state.saasPlans.length <= 1) {
+        showToast('At least one SaaS plan must remain');
+        return;
+      }
+      const id = btn.getAttribute('data-del-sp');
+      state.saasPlans = state.saasPlans.filter((p) => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('SaaS plan deleted');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = createInitialState();
+      saveState();
+      renderAll();
+      showToast('Sample data restored');
+    });
+
+    document.getElementById('libExpiryInput').value = futureDate(30);
+    renderAll();
+    initSupabase();
+  </script>
+</body>
+</html>

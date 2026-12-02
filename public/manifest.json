@@ -1,0 +1,9 @@
+{
+  "name": "Shree Smart Library",
+  "short_name": "Smart Library",
+  "description": "Kailasha Zone seat booking, plans, renewals & automated updates",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5"
+}
