@@ -72,41 +72,59 @@
             <label for="activeLibSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Active Library</label>
             <select id="activeLibSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50"></select>
           </div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Owner Setup Menu</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Owner Menu</p>
           <nav class="space-y-1">
             <button type="button" data-sec="owner-overview" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
               📊 Owner Overview
             </button>
-            <button type="button" data-sec="owner-profile" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              🎨 Profile, Logo &amp; Theme
-            </button>
-            <button type="button" data-sec="owner-branches" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              📍 Branches (Geo-Fencing)
-            </button>
-            <button type="button" data-sec="owner-zones" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              🏢 Floors &amp; Zones
-            </button>
-            <button type="button" data-sec="owner-plans" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              ⏰ Slots &amp; Plans
-            </button>
-            <button type="button" data-sec="owner-staff" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              👥 Branch Roles &amp; Staff
-            </button>
-            <button type="button" data-sec="owner-discounts" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-              🎟️ Discount Codes
-            </button>
+            <div class="pt-1">
+              <button id="configToggleBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                <span>⚙️ Configuration</span>
+                <span id="configChevron" class="text-[10px] text-slate-400">▼</span>
+              </button>
+              <div id="configSubmenu" class="mt-1 ml-3 pl-2.5 border-l border-slate-200 space-y-1">
+                <button type="button" data-sec="owner-profile" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  🎨 Profile, Logo &amp; Theme
+                </button>
+                <button type="button" data-sec="owner-branches" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  📍 Branches (Geo-Fencing)
+                </button>
+                <button type="button" data-sec="owner-zones" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  🏢 Floors &amp; Zones
+                </button>
+                <button type="button" data-sec="owner-plans" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  ⏰ Slots &amp; Plans
+                </button>
+                <button type="button" data-sec="owner-staff" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  👥 Branch Roles &amp; Staff
+                </button>
+                <button type="button" data-sec="owner-discounts" class="side-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  🎟️ Discount Codes
+                </button>
+              </div>
+            </div>
           </nav>
         </div>
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Step 2 Active</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.1</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
 
     <!-- Main Working & Status Area -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full space-y-6">
+      <!-- Setup Completion % Bar (Owner Portal) -->
+      <div id="ownerProgressBar" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold text-slate-800">Library Setup Progress</span>
+          <span id="setupPctLabel" class="text-xs font-bold text-indigo-700">0% Complete</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="setupPctFill" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
       <!-- SUPER ADMIN: OVERVIEW -->
       <section id="sec-overview" class="main-section space-y-6">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -224,6 +242,16 @@
 
       <!-- OWNER: OVERVIEW -->
       <section id="sec-owner-overview" class="main-section hidden space-y-6">
+        <div id="getStartedCard" class="bg-indigo-600 text-white rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded mb-1.5">First-Time Setup</span>
+            <h2 class="text-lg font-bold">Welcome! Let&apos;s set up your library</h2>
+            <p class="text-xs text-indigo-100 mt-0.5">Complete your Profile, Branches, Floors &amp; Zones, Slots &amp; Plans, Staff, and Discount Codes step by step.</p>
+          </div>
+          <button id="getStartedBtn" type="button" class="bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+            Get Started &rarr;
+          </button>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Branches</p>
@@ -330,24 +358,36 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
-                <input id="opWhatsapp" type="tel" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <input id="opWhatsapp" type="tel" placeholder="+91 9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opEmail" class="block text-xs font-medium text-slate-600 mb-1">Library Email</label>
+                <input id="opEmail" type="email" placeholder="shreesmartlibrary@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opTelegram" class="block text-xs font-medium text-slate-600 mb-1">Telegram Channel / ID</label>
+                <input id="opTelegram" type="text" placeholder="https://t.me/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opLinkedin" class="block text-xs font-medium text-slate-600 mb-1">LinkedIn Page / ID</label>
+                <input id="opLinkedin" type="text" placeholder="linkedin.com/company/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
               <div>
                 <label for="opInstagram" class="block text-xs font-medium text-slate-600 mb-1">Instagram ID / Link</label>
-                <input id="opInstagram" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <input id="opInstagram" type="text" placeholder="@shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
               <div>
                 <label for="opFacebook" class="block text-xs font-medium text-slate-600 mb-1">Facebook ID / Link</label>
-                <input id="opFacebook" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <input id="opFacebook" type="text" placeholder="fb.com/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
-              <div>
-                <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels</label>
-                <input id="opOtherSocial" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <div class="sm:col-span-2">
+                <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels (YouTube / Website)</label>
+                <input id="opOtherSocial" type="text" placeholder="youtube.com/@..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
 
-            <div class="flex justify-end">
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save Profile &amp; Theme</button>
+            <div class="flex items-center justify-end gap-3">
+              <button id="saveProfileBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save Profile &amp; Theme &rarr;</button>
             </div>
           </form>
         </div>
@@ -568,9 +608,13 @@
           layout: 'Classic Sidebar',
           logoDataUrl: '',
           whatsapp: '+91 ' + ownerMobile,
+          email: '',
+          telegram: '',
+          linkedin: '',
           instagram: '',
           facebook: '',
-          otherSocial: ''
+          otherSocial: '',
+          profileSaved: false
         },
         branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 50 }],
         floors: [{ id: 'f1', branchId: 'b1', name: '1st Floor' }],
@@ -848,9 +892,25 @@
       document.getElementById('opTheme').value = p.theme || 'Indigo Focus';
       document.getElementById('opLayout').value = p.layout || 'Classic Sidebar';
       document.getElementById('opWhatsapp').value = p.whatsapp || '';
+      document.getElementById('opEmail').value = p.email || '';
+      document.getElementById('opTelegram').value = p.telegram || '';
+      document.getElementById('opLinkedin').value = p.linkedin || '';
       document.getElementById('opInstagram').value = p.instagram || '';
       document.getElementById('opFacebook').value = p.facebook || '';
       document.getElementById('opOtherSocial').value = p.otherSocial || '';
+
+      // Setup Completion %
+      let doneSteps = 0;
+      if (ws.profile.profileSaved) doneSteps++;
+      if (ws.branches.length > 0) doneSteps++;
+      if (ws.floors.length > 0 && ws.zones.length > 0) doneSteps++;
+      if (ws.slots.length > 0 && ws.plans.length > 0) doneSteps++;
+      if (ws.roles.length > 0 && ws.staff.length > 0) doneSteps++;
+      if (ws.discounts.length > 0) doneSteps++;
+      const pct = Math.round((doneSteps / 6) * 100);
+      document.getElementById('setupPctLabel').textContent = `${pct}% Complete (${doneSteps}/6 Steps)`;
+      document.getElementById('setupPctFill').style.width = `${pct}%`;
+      document.getElementById('getStartedCard').classList.toggle('hidden', pct === 100);
 
       // Branches
       document.getElementById('ownerBranchesList').innerHTML = ws.branches.map((b) => `
@@ -992,7 +1052,13 @@
       document.getElementById('portalSwitch').value = portal;
       document.getElementById('superMenuWrap').classList.toggle('hidden', portal !== 'super');
       document.getElementById('ownerMenuWrap').classList.toggle('hidden', portal !== 'owner');
-      switchSection(portal === 'super' ? 'overview' : 'owner-overview');
+      document.getElementById('ownerProgressBar').classList.toggle('hidden', portal !== 'owner');
+      if (portal === 'owner') {
+        const ws = getWorkspace();
+        switchSection(ws.profile.profileSaved ? 'owner-overview' : 'owner-overview');
+      } else {
+        switchSection('overview');
+      }
       renderAll();
     }
 
@@ -1140,8 +1206,24 @@
       showToast('Logo removed');
     });
 
+    document.getElementById('configToggleBtn').addEventListener('click', () => {
+      const sub = document.getElementById('configSubmenu');
+      const chev = document.getElementById('configChevron');
+      const hidden = sub.classList.toggle('hidden');
+      chev.textContent = hidden ? '▶' : '▼';
+    });
+
+    document.getElementById('getStartedBtn').addEventListener('click', () => {
+      switchSection('owner-profile');
+    });
+
     document.getElementById('ownerProfileForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const btn = document.getElementById('saveProfileBtn');
+      const origText = btn.textContent;
+      btn.textContent = 'Saving...';
+      btn.disabled = true;
+
       const ws = getWorkspace();
       ws.profile = {
         ...ws.profile,
@@ -1156,15 +1238,25 @@
         theme: document.getElementById('opTheme').value,
         layout: document.getElementById('opLayout').value,
         whatsapp: document.getElementById('opWhatsapp').value.trim(),
+        email: document.getElementById('opEmail').value.trim(),
+        telegram: document.getElementById('opTelegram').value.trim(),
+        linkedin: document.getElementById('opLinkedin').value.trim(),
         instagram: document.getElementById('opInstagram').value.trim(),
         facebook: document.getElementById('opFacebook').value.trim(),
-        otherSocial: document.getElementById('opOtherSocial').value.trim()
+        otherSocial: document.getElementById('opOtherSocial').value.trim(),
+        profileSaved: true
       };
       const lib = state.libraries.find((l) => l.id === activeLibId);
       if (lib) { lib.name = ws.profile.name; lib.theme = ws.profile.theme; }
       saveState();
       renderAll();
-      showToast('Profile & theme saved!');
+
+      setTimeout(() => {
+        btn.textContent = origText;
+        btn.disabled = false;
+        showToast('Profile saved! Moving to Branches...');
+        switchSection('owner-branches');
+      }, 450);
     });
 
     // Owner Branches, Floors, Zones
