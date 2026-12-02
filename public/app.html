@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -35,7 +36,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <select id="portalSwitch" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none">
+        <select id="portalSwitch" class="max-w-[140px] sm:max-w-none truncate rounded-lg border border-slate-300 px-2 sm:px-2.5 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none">
           <option value="super">Super Admin</option>
           <option value="owner">Library Owner (Default Admin)</option>
           <option value="branch">Admin / Staff Mobile PWA</option>
@@ -179,7 +180,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.2</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.8</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -506,6 +507,98 @@
                 <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels (YouTube / Website)</label>
                 <input id="opOtherSocial" type="text" placeholder="youtube.com/@..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
+              <div>
+                <h3 class="text-xs font-bold text-slate-900">Payment Gateway Integration (Auto-Approve UPI)</h3>
+                <p class="text-[11px] text-slate-500">Connect any Payment Gateway (PhonePe PG, Razorpay, Cashfree, PayU) for instant automated UPI verification.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="opPgProvider" class="block text-[11px] font-medium text-slate-600 mb-1">Gateway Provider</label>
+                  <select id="opPgProvider" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="none">Static UPI QR Only</option>
+                    <option value="phonepe">PhonePe PG</option>
+                    <option value="razorpay">Razorpay</option>
+                    <option value="cashfree">Cashfree</option>
+                    <option value="payu">PayU</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="opPgMode" class="block text-[11px] font-medium text-slate-600 mb-1">Mode</label>
+                  <select id="opPgMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="sandbox">Sandbox / Test</option>
+                    <option value="live">Live Production</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="opPgKeyId" class="block text-[11px] font-medium text-slate-600 mb-1">Merchant / Client ID</label>
+                  <input id="opPgKeyId" type="text" placeholder="Merchant / Key ID" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                </div>
+                <div>
+                  <label for="opPgSecret" class="block text-[11px] font-medium text-slate-600 mb-1">Secret / Salt Key</label>
+                  <input id="opPgSecret" type="password" placeholder="Secret / Salt Key" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
+              <div>
+                <h3 class="text-xs font-bold text-slate-900">Library Policies &amp; Contact Confirmation (/privacy, /terms, /refund, /contact)</h3>
+                <p class="text-[11px] text-slate-500">Review, customize, and confirm your library&apos;s official policies and contact details for students and payment gateway verification.</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="border border-slate-200 rounded-xl p-3 space-y-1.5 bg-slate-50/50">
+                  <div class="flex items-center justify-between">
+                    <label for="opPrivacyText" class="text-[11px] font-semibold text-slate-700">Privacy Policy (/privacy)</label>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                      <input id="opPrivacyConfirmed" type="checkbox" class="rounded text-emerald-600" /> Owner Confirmed
+                    </label>
+                  </div>
+                  <textarea id="opPrivacyText" rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3 space-y-1.5 bg-slate-50/50">
+                  <div class="flex items-center justify-between">
+                    <label for="opTermsText" class="text-[11px] font-semibold text-slate-700">Terms &amp; Conditions (/terms)</label>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                      <input id="opTermsConfirmed" type="checkbox" class="rounded text-emerald-600" /> Owner Confirmed
+                    </label>
+                  </div>
+                  <textarea id="opTermsText" rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3 space-y-1.5 bg-slate-50/50">
+                  <div class="flex items-center justify-between">
+                    <label for="opRefundText" class="text-[11px] font-semibold text-slate-700">Refund &amp; Cancellation (/refund)</label>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                      <input id="opRefundConfirmed" type="checkbox" class="rounded text-emerald-600" /> Owner Confirmed
+                    </label>
+                  </div>
+                  <textarea id="opRefundText" rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3 space-y-1.5 bg-slate-50/50">
+                  <div class="flex items-center justify-between">
+                    <label for="opContactText" class="text-[11px] font-semibold text-slate-700">Contact Us (/contact)</label>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                      <input id="opContactConfirmed" type="checkbox" class="rounded text-emerald-600" /> Owner Confirmed
+                    </label>
+                  </div>
+                  <textarea id="opContactText" rows="2" placeholder="Support Phone, Email & Desk Hours" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-slate-900">Library Invite Code: <span id="opLibCodeBadge" class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">SHREE1</span></p>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-700 mt-2 cursor-pointer">
+                  <input id="opAllowDiscovery" type="checkbox" class="rounded text-indigo-600" />
+                  <span>Show on Public Discovery Map (GPS Nearby Search)</span>
+                </label>
+              </div>
+              <button id="opDownloadQrBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
+                📲 Download Admission QR (PNG)
+              </button>
             </div>
 
             <div class="flex items-center justify-end gap-3">
@@ -894,7 +987,7 @@
               <div>
                 <label for="odCode" class="block text-[11px] font-medium text-slate-600 mb-1">Promo / Waiver Code</label>
                 <div class="flex gap-2">
-                  <input id="odCode" type="text" required placeholder="e.g. REGFREE or SHREE50" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <input id="odCode" type="text" required placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
                   <button id="odRandBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Random</button>
                 </div>
               </div>
@@ -1107,6 +1200,10 @@
           </div>
           <div id="boStudentsList" class="space-y-2.5"></div>
         </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Interested Candidates (Leads)</h3>
+          <div id="boEnquiriesList" class="space-y-2"></div>
+        </div>
       </section>
 
       <!-- BRANCH OPS 4: DAILY CHECK-IN (DYNAMIC QR + GEO-FENCE + RANDOM FLEX SEAT) -->
@@ -1219,28 +1316,74 @@
         </div>
       </section>
 
-      <!-- STUDENT PWA: HOME & DIGITAL ID -->
-      <section id="sec-stu-home" class="main-section hidden max-w-md mx-auto space-y-4 pb-20">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="stuLibBadge" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">SL</div>
-            <div class="min-w-0">
-              <h2 id="stuLibName" class="text-sm font-bold text-slate-900 truncate">Shree Smart Library</h2>
-              <p id="stuBranchSub" class="text-[11px] text-slate-500 truncate">Main Branch</p>
+      <!-- STUDENT PWA: HOME & DIGITAL ID (AgraSetu-Style Mobile App) -->
+      <section id="sec-stu-home" class="main-section hidden max-w-md mx-auto space-y-4 pb-24">
+        <!-- AgraSetu-Style Welcome Hero Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 text-white p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="stuLibBadge" class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-inner">SL</div>
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Student Mobile App</p>
+                <h2 id="stuLibName" class="text-base font-bold text-white truncate">Shree Smart Library</h2>
+                <p id="stuBranchSub" class="text-[11px] text-indigo-100 truncate">Main Branch</p>
+              </div>
             </div>
+            <a id="stuMapLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-semibold text-white shrink-0 transition">📍 Map</a>
           </div>
-          <a id="stuMapLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">📍 Map</a>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2">
-          <p class="text-[11px] font-semibold text-slate-700">Student / User Email OTP Login</p>
+        <!-- Privacy-Safe Library Lookup (Code / Official Mobile / Public GPS) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
           <div class="flex items-center gap-2">
-            <input id="stuEmailLoginInput" type="email" placeholder="Enter Registered Email..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300" />
-            <button id="stuSendOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send OTP</button>
+            <input id="stuLibLookupInput" type="text" placeholder="Library Code or Official Mobile..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border border-slate-300" />
+            <button id="stuLibLookupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Find</button>
+            <button id="stuNearbyLibsBtn" type="button" title="Nearby Public Libraries" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">📍 Nearby</button>
+          </div>
+          <div id="stuNearbyResults" class="hidden space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- AgraSetu-Style 3x2 Quick Action Grid -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-stu-jump="stu-seats" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🪑</span>
+            <span class="text-[11px] font-semibold text-slate-800">Live Seats</span>
+          </button>
+          <button type="button" data-stu-jump="stu-self-reg" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-emerald-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">📝</span>
+            <span class="text-[11px] font-semibold text-slate-800">Self-Register</span>
+          </button>
+          <button type="button" data-stu-jump="stu-checkin" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-violet-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-base">✅</span>
+            <span class="text-[11px] font-semibold text-slate-800">Check-In</span>
+          </button>
+          <button type="button" data-stu-jump="stu-receipts" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-amber-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🧾</span>
+            <span class="text-[11px] font-semibold text-slate-800">Receipts</span>
+          </button>
+          <button type="button" data-stu-jump="stu-renew-focus" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-sky-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">💳</span>
+            <span class="text-[11px] font-semibold text-slate-800">1-Click Renew</span>
+          </button>
+          <a id="stuQuickWhatsapp" href="#" target="_blank" rel="noopener" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-emerald-300 transition flex flex-col items-center gap-1.5 text-center">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base">💬</span>
+            <span class="text-[11px] font-semibold text-slate-800">HelpDesk</span>
+          </a>
+        </div>
+
+        <!-- Student Email OTP Login + Student-Only Self-Registration Link -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-slate-800">🔐 Student Email OTP Login</p>
+            <button type="button" data-stu-jump="stu-self-reg" class="text-[11px] font-semibold text-indigo-600 hover:underline">New Student? Self-Register &rarr;</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="stuEmailLoginInput" type="email" placeholder="Enter Registered Email..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300" />
+            <button id="stuSendOtpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send OTP</button>
           </div>
           <div id="stuOtpVerifyBox" class="hidden flex items-center gap-2 pt-1">
-            <input id="stuOtpCode" type="text" maxlength="6" placeholder="6-digit Email OTP" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 tracking-widest" />
-            <button id="stuVerifyOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
+            <input id="stuOtpCode" type="text" maxlength="6" placeholder="6-digit Email OTP" class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 tracking-widest" />
+            <button id="stuVerifyOtpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
           </div>
           <p id="stuOtpStatus" class="hidden text-[11px]"></p>
         </div>
@@ -1291,7 +1434,14 @@
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">New Student Self-Registration</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">New Student Self-Registration</h3>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Students Only</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-1.5">
+            <span>⏱️ Seat Hold &amp; Session Window:</span>
+            <span id="srHoldTimer" class="font-mono font-bold">10:00</span>
+          </div>
           <form id="stuSelfRegForm" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
               <input id="srName" type="text" required placeholder="Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
@@ -1318,7 +1468,7 @@
               <select id="srSeat" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
             </div>
             <div class="flex gap-2">
-              <input id="srCoupon" type="text" placeholder="Promo Code (e.g. REGFREE)" class="flex-1 uppercase rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+              <input id="srCoupon" type="text" placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
               <button id="srApplyCouponBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Apply</button>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px]">
@@ -1334,6 +1484,14 @@
               </label>
             </div>
             <div id="srFeePreview" class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs"></div>
+            <div>
+              <label for="srPayMode" class="block text-[11px] font-medium text-slate-600 mb-1">Payment Mode</label>
+              <select id="srPayMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="StaticUPI">Static UPI QR (Screenshot + UTR Verification)</option>
+                <option value="GatewayUPI">Payment Gateway PG (Auto-Approve when PG Active)</option>
+                <option value="Cash">Cash at Branch Desk (Manual Approval)</option>
+              </select>
+            </div>
             <div id="srUpiBox" class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2 text-xs">
               <div class="flex items-center gap-3">
                 <img id="srUpiQrImg" src="" alt="UPI QR" class="hidden w-16 h-16 rounded-lg border bg-white object-contain" />
@@ -1344,8 +1502,29 @@
               </div>
               <input id="srUtr" type="text" placeholder="Enter UPI UTR / Ref No." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
               <input id="srUpiProof" type="file" accept="image/*" class="w-full text-[11px] text-slate-600" />
+              <div id="srUpiCheckStatus" class="hidden text-[11px] rounded-lg p-2 bg-white border border-slate-200 space-y-1.5">
+                <p id="srUpiCheckMsg" class="font-medium"></p>
+                <div class="flex gap-2">
+                  <button id="srCopyVerifyMsgBtn" type="button" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">📋 Copy Text for Owner</button>
+                  <a id="srWaVerifyLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-semibold">💬 Send WhatsApp</a>
+                </div>
+              </div>
             </div>
             <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">Complete Self-Registration</button>
+          </form>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">🙋 Interested Candidate / Enquiry</h3>
+          <p class="text-[11px] text-slate-500">Not ready to pay yet? Share your interest and the library will contact you.</p>
+          <form id="stuEnquiryForm" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="enqName" type="text" required placeholder="Your Name *" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+              <input id="enqPhone" type="tel" required placeholder="Mobile Number *" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+            <input id="enqEmail" type="email" placeholder="Email (Optional)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            <input id="enqNote" type="text" placeholder="Preferred Shift / Plan" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-xl">Submit Enquiry</button>
           </form>
         </div>
       </section>
@@ -1376,6 +1555,12 @@
             <button id="stuPrintReceiptBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">🖨️ Print</button>
           </div>
           <div id="stuReceiptCard" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2"></div>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-indigo-700 pt-1">
+            <button type="button" data-open-policy="privacy" class="hover:underline">Privacy Policy</button> &bull;
+            <button type="button" data-open-policy="terms" class="hover:underline">Terms</button> &bull;
+            <button type="button" data-open-policy="refund" class="hover:underline">Refund Policy</button> &bull;
+            <button type="button" data-open-policy="contact" class="hover:underline">Contact Us</button>
+          </div>
           <a id="stuWhatsappSupport" href="#" target="_blank" rel="noopener" class="block text-center w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl">
             💬 WhatsApp Library Support
           </a>
@@ -1386,6 +1571,18 @@
 
   <!-- Mobile PWA Bottom Navigation Bar (Admin/Staff & Student PWAs) -->
   <nav id="mobilePwaNav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg lg:hidden"></nav>
+
+    <!-- In-App Library Policy Modal -->
+  <div id="policyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="policyModalTitle" class="text-sm font-bold text-slate-900">Policy</h3>
+        <button id="policyModalClose" type="button" class="text-xs text-slate-500 hover:text-slate-900 px-2 py-1 rounded bg-slate-100">✕</button>
+      </div>
+      <p id="policyModalStatus" class="text-[11px] font-semibold"></p>
+      <p id="policyModalBody" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-line"></p>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" role="status" aria-live="polite"></div>
@@ -1437,6 +1634,20 @@
           otherSocial: '',
           upiId: '',
           upiQrDataUrl: '',
+          libCode: (name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01',
+          allowPublicDiscovery: false,
+          pgProvider: 'none',
+          pgMode: 'sandbox',
+          pgKeyId: '',
+          pgSecret: '',
+          privacyText: 'Student name, mobile, email, photo, and Aadhaar KYC are used strictly for library seat allocation, attendance, and fee receipts.',
+          privacyConfirmed: false,
+          termsText: 'Members must follow library silence rules, carry valid ID, and renew before due date to keep Fixed seats reserved.',
+          termsConfirmed: false,
+          refundText: 'Registration fees are non-refundable. Verified duplicate online payments are refunded within 5-7 working days.',
+          refundConfirmed: false,
+          contactText: '',
+          contactConfirmed: false,
           profileSaved: false,
           photos: []
         },
@@ -1456,6 +1667,7 @@
         staff: [],
         discounts: [],
         students: [],
+        enquiries: [],
         expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
         expenses: []
       };
@@ -1713,6 +1925,21 @@
       document.getElementById('opLayout').value = p.layout || 'Classic Sidebar';
       document.getElementById('opWhatsapp').value = p.whatsapp || '';
       document.getElementById('opEmail').value = p.email || '';
+      if (!p.libCode) p.libCode = (p.name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01';
+      document.getElementById('opLibCodeBadge').textContent = p.libCode;
+      document.getElementById('opAllowDiscovery').checked = !!p.allowPublicDiscovery;
+      document.getElementById('opPgProvider').value = p.pgProvider || 'none';
+      document.getElementById('opPgMode').value = p.pgMode || 'sandbox';
+      document.getElementById('opPgKeyId').value = p.pgKeyId || '';
+      document.getElementById('opPgSecret').value = p.pgSecret || '';
+      document.getElementById('opPrivacyText').value = p.privacyText || 'Student name, mobile, email, photo, and Aadhaar KYC are used strictly for library seat allocation, attendance, and fee receipts.';
+      document.getElementById('opPrivacyConfirmed').checked = !!p.privacyConfirmed;
+      document.getElementById('opTermsText').value = p.termsText || 'Members must follow library silence rules, carry valid ID, and renew before due date to keep Fixed seats reserved.';
+      document.getElementById('opTermsConfirmed').checked = !!p.termsConfirmed;
+      document.getElementById('opRefundText').value = p.refundText || 'Registration fees are non-refundable. Verified duplicate online payments are refunded within 5-7 working days.';
+      document.getElementById('opRefundConfirmed').checked = !!p.refundConfirmed;
+      document.getElementById('opContactText').value = p.contactText || `${p.ownerName || ''} • ${p.ownerMobile || ''} • ${p.email || ''}`.trim();
+      document.getElementById('opContactConfirmed').checked = !!p.contactConfirmed;
       document.getElementById('opTelegram').value = p.telegram || '';
       document.getElementById('opLinkedin').value = p.linkedin || '';
       document.getElementById('opInstagram').value = p.instagram || '';
@@ -1988,6 +2215,7 @@
     let srFaceOk = true;
     let deferredPwaPrompt = null;
 
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPwaPrompt = e;
@@ -2100,7 +2328,124 @@
       saveState();
       renderAll();
       e.target.reset();
-      document.getElementById('libExpiryInput').value = futureDate(30);
+          // v3.5: Download Admission QR + Library Lookup + Nearby Public + Enquiry + 10-min Idle Timeout
+    document.getElementById('opDownloadQrBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const code = ws.profile.libCode || 'LIB01';
+      const url = `${location.origin || 'https://shree-smart-library.vercel.app'}/?lib=${encodeURIComponent(code)}`;
+      if (window.QRCode) {
+        QRCode.toDataURL(url, { width: 420, margin: 2 }, (err, dataUrl) => {
+          if (err) return;
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `${code}-admission-qr.png`;
+          a.click();
+          showToast(`Downloaded Admission QR (${code})`);
+        });
+      } else {
+        showToast(`Library Code: ${code} (${url})`);
+      }
+    });
+
+    document.getElementById('srPayMode').addEventListener('change', (e) => {
+      document.getElementById('srUpiBox').classList.toggle('hidden', e.target.value === 'Cash');
+    });
+
+    document.getElementById('stuLibLookupBtn').addEventListener('click', () => {
+      const q = document.getElementById('stuLibLookupInput').value.trim().toLowerCase();
+      if (!q) return;
+      const matchId = Object.keys(state.workspaces).find((id) => {
+        const p = state.workspaces[id].profile;
+        return (p.libCode || '').toLowerCase() === q || (p.ownerMobile || '').replace(/\D/g, '').endsWith(q.replace(/\D/g, '') || '---');
+      });
+      if (matchId) {
+        activeLibId = matchId;
+        renderAll();
+        showToast(`Opened ${state.workspaces[matchId].profile.name}`);
+      } else {
+        showToast('No library matched that Code or Official Mobile');
+      }
+    });
+
+    document.getElementById('stuNearbyLibsBtn').addEventListener('click', () => {
+      const box = document.getElementById('stuNearbyResults');
+      const pubs = Object.keys(state.workspaces).filter((id) => state.workspaces[id].profile.allowPublicDiscovery);
+      box.classList.remove('hidden');
+      box.innerHTML = pubs.length
+        ? pubs.map((id) => `<button type="button" data-pick-pub="${esc(id)}" class="w-full text-left px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-800">${esc(state.workspaces[id].profile.name)} (${esc(state.workspaces[id].profile.libCode || '')})</button>`).join('')
+        : '<p class="text-[11px] text-slate-500 px-1">No public-listed libraries nearby. Use Library Code or QR.</p>';
+    });
+
+    document.getElementById('stuNearbyResults').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-pub]');
+      if (!btn) return;
+      activeLibId = btn.getAttribute('data-pick-pub');
+      document.getElementById('stuNearbyResults').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('stuEnquiryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      if (!ws.enquiries) ws.enquiries = [];
+      ws.enquiries.unshift({
+        id: 'enq_' + Date.now(),
+        name: document.getElementById('enqName').value.trim(),
+        phone: document.getElementById('enqPhone').value.trim(),
+        email: document.getElementById('enqEmail').value.trim(),
+        note: document.getElementById('enqNote').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      e.target.reset();
+      showToast('Interest submitted! Library will contact you.');
+    });
+
+    // 10-minute Seat Hold & Idle Session Timeout
+    let holdSeconds = 600;
+    setInterval(() => {
+      const el = document.getElementById('srHoldTimer');
+      if (!el || document.getElementById('sec-stu-seats').classList.contains('hidden')) return;
+      if (holdSeconds > 0) holdSeconds--;
+      const m = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
+      const s = String(holdSeconds % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    }, 1000);
+
+    let idleTimer = null;
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        activeStudentId = null;
+        document.getElementById('stuOtpVerifyBox')?.classList.add('hidden');
+        document.getElementById('stOtpVerifyBox')?.classList.add('hidden');
+        showToast('Session expired due to 10 min inactivity.');
+      }, 10 * 60 * 1000);
+    }
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    document.querySelectorAll('button[data-open-policy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-open-policy');
+        const p = getWorkspace().profile;
+        const map = {
+          privacy: ['Privacy Policy (/privacy)', p.privacyText, p.privacyConfirmed],
+          terms: ['Terms & Conditions (/terms)', p.termsText, p.termsConfirmed],
+          refund: ['Refund & Cancellation (/refund)', p.refundText, p.refundConfirmed],
+          contact: ['Contact Us (/contact)', p.contactText || `${p.ownerName} • ${p.ownerMobile} • ${p.email}`, p.contactConfirmed]
+        };
+        const [title, body, ok] = map[key] || ['Policy', '', false];
+        document.getElementById('policyModalTitle').textContent = `${p.name} — ${title}`;
+        document.getElementById('policyModalStatus').textContent = ok ? '✓ Confirmed by Library Owner' : '⏳ Pending Owner Confirmation';
+        document.getElementById('policyModalStatus').className = ok ? 'text-[11px] font-semibold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
+        document.getElementById('policyModalBody').textContent = body || 'Not configured yet.';
+        document.getElementById('policyModal').classList.remove('hidden');
+      });
+    });
+    document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
+
+    document.getElementById('libExpiryInput').value = futureDate(30);
       showToast(`Onboarded "${name}"`);
     });
 
@@ -2317,6 +2662,19 @@
         layout: document.getElementById('opLayout').value,
         whatsapp: document.getElementById('opWhatsapp').value.trim(),
         email: document.getElementById('opEmail').value.trim(),
+        allowPublicDiscovery: document.getElementById('opAllowDiscovery').checked,
+        pgProvider: document.getElementById('opPgProvider').value,
+        pgMode: document.getElementById('opPgMode').value,
+        pgKeyId: document.getElementById('opPgKeyId').value.trim(),
+        pgSecret: document.getElementById('opPgSecret').value.trim(),
+        privacyText: document.getElementById('opPrivacyText').value.trim(),
+        privacyConfirmed: document.getElementById('opPrivacyConfirmed').checked,
+        termsText: document.getElementById('opTermsText').value.trim(),
+        termsConfirmed: document.getElementById('opTermsConfirmed').checked,
+        refundText: document.getElementById('opRefundText').value.trim(),
+        refundConfirmed: document.getElementById('opRefundConfirmed').checked,
+        contactText: document.getElementById('opContactText').value.trim(),
+        contactConfirmed: document.getElementById('opContactConfirmed').checked,
         telegram: document.getElementById('opTelegram').value.trim(),
         linkedin: document.getElementById('opLinkedin').value.trim(),
         instagram: document.getElementById('opInstagram').value.trim(),
@@ -2927,6 +3285,10 @@
       return { total: regFee + planFee, regFee, planFee, months };
     }
 
+    function isSeatHoldingStatus(status) {
+      return status === 'Active' || status === 'Pending UPI Verification' || status === 'Pending Cash Approval';
+    }
+
     function renderBranchOps() {
       const ws = getWorkspace();
       if (!ws.students) ws.students = [];
@@ -2956,7 +3318,7 @@
         let html = '';
         for (let i = (zone.startSeat || 1); i <= (zone.endSeat || zone.seats || 60); i++) {
           const inSlot = assigned.has(i);
-          const occ = ws.students.find((st) => st.status === 'Active' && st.seatNum === i && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).includes(slot.id));
+          const occ = ws.students.find((st) => isSeatHoldingStatus(st.status) && st.seatNum === i && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).includes(slot.id));
           if (!inSlot) {
             html += `<div class="border border-slate-200 bg-slate-100 text-slate-400 rounded-lg py-2 text-center text-xs font-semibold">${i}</div>`;
           } else if (occ) {
@@ -2993,9 +3355,11 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${esc(st.status)}</span>
                     ${st.seatNum ? `<span class="text-xs font-semibold text-indigo-700">Seat ${st.seatNum}</span>` : '<span class="text-xs text-slate-500">Flexible</span>'}
                   </div>
-                  <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}${st.utr ? ` &bull; UTR: <span class="font-mono">${esc(st.utr)}</span>` : ''}${st.paidAt ? ` (${esc(st.paidAt)})` : ''}</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
+                  ${st.status === 'Pending Cash Approval' ? `<button type="button" data-bo-approve-cash="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">✓ Approve Cash</button>` : ''}
+                  ${st.status === 'Pending UPI Verification' ? `<button type="button" data-bo-approve-upi="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">✓ Verify UPI</button><button type="button" data-bo-reject-upi="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-semibold">✗ Reject</button>` : ''}
                   <button type="button" data-bo-renew="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Renew (₹${pl ? pl.price : 0})</button>
                   <button type="button" data-bo-pause="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-semibold">${st.status === 'Active' ? 'Pause & Release' : 'Reactivate'}</button>
                   <a href="https://wa.me/${esc(String(st.phone || '').replace(/\D/g, ''))}?text=${waText}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">WhatsApp</a>
@@ -3004,6 +3368,19 @@
             `;
           }).join('')
         : '<p class="text-xs text-slate-400 py-4 text-center">No students admitted yet.</p>';
+
+      const enqs = ws.enquiries || [];
+      document.getElementById('boEnquiriesList').innerHTML = enqs.length
+        ? enqs.map((q) => `
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-900">${esc(q.name)} <span class="font-normal text-slate-500">(${esc(q.phone)})</span></p>
+                <p class="text-[11px] text-slate-600">${esc(q.note || 'General Enquiry')} • ${esc(q.date || '')}</p>
+              </div>
+              <a href="https://wa.me/${esc(String(q.phone || '').replace(/\D/g, ''))}?text=${encodeURIComponent('Hello ' + q.name + ', thanks for your interest in ' + ws.profile.name)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">WhatsApp</a>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-400">No enquiries yet.</p>';
 
       const flexStudents = ws.students.filter((st) => st.status === 'Active' && !st.seatNum);
       document.getElementById('boFlexStudentSelect').innerHTML = flexStudents.length
@@ -3043,7 +3420,7 @@
         if (isFixed && linkedSlots.length) {
           const commonSeats = (linkedSlots[0].seatNumbers || []).filter((num) =>
             linkedSlots.every((sl) => (sl.seatNumbers || []).includes(num)) &&
-            !ws.students.some((st) => st.status === 'Active' && st.seatNum === num && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).some((sid) => (plan.slotIds || []).includes(sid)))
+            !ws.students.some((st) => isSeatHoldingStatus(st.status) && st.seatNum === num && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).some((sid) => (plan.slotIds || []).includes(sid)))
           );
           seatSel.innerHTML = commonSeats.length ? commonSeats.map((n) => `<option value="${n}">Seat ${n}</option>`).join('') : '<option value="">No free seats</option>';
         }
@@ -3137,10 +3514,22 @@
     });
 
     document.getElementById('boStudentsList').addEventListener('click', (e) => {
+      const appCashBtn = e.target.closest('button[data-bo-approve-cash]');
+      const appUpiBtn = e.target.closest('button[data-bo-approve-upi]');
+      const rejUpiBtn = e.target.closest('button[data-bo-reject-upi]');
       const renewBtn = e.target.closest('button[data-bo-renew]');
       const pauseBtn = e.target.closest('button[data-bo-pause]');
       const ws = getWorkspace();
-      if (renewBtn) {
+      if (appUpiBtn) {
+        const st = ws.students.find((x) => x.id === appUpiBtn.getAttribute('data-bo-approve-upi'));
+        if (st) { st.status = 'Active'; saveState(); renderBranchOps(); showToast(`UPI verified! ${st.name} is now Active.`); }
+      } else if (rejUpiBtn) {
+        const st = ws.students.find((x) => x.id === rejUpiBtn.getAttribute('data-bo-reject-upi'));
+        if (st) { st.status = 'Paused'; st.seatNum = null; saveState(); renderBranchOps(); showToast(`UPI rejected & seat released.`); }
+      } else if (appCashBtn) {
+        const st = ws.students.find((x) => x.id === appCashBtn.getAttribute('data-bo-approve-cash'));
+        if (st) { st.status = 'Active'; saveState(); renderBranchOps(); showToast(`Cash approved! ${st.name} is now Active.`); }
+      } else if (renewBtn) {
         const st = ws.students.find((x) => x.id === renewBtn.getAttribute('data-bo-renew'));
         const pl = ws.plans.find((p) => p.id === st?.planId);
         if (st && pl) {
@@ -3175,7 +3564,7 @@
       const st = ws.students.find((x) => x.id === btn.getAttribute('data-bo-stu'));
       const slot = ws.slots.find((sl) => sl.id === document.getElementById('boMapSlot').value);
       if (!st || !slot) return;
-      const freeSeat = (slot.seatNumbers || []).find((n) => n !== st.seatNum && !ws.students.some((o) => o.status === 'Active' && o.seatNum === n));
+      const freeSeat = (slot.seatNumbers || []).find((n) => n !== st.seatNum && !ws.students.some((o) => isSeatHoldingStatus(o.status) && o.seatNum === n));
       if (!freeSeat) { showToast('No free seat available to transfer'); return; }
       const oldSeat = st.seatNum;
       st.seatNum = freeSeat;
@@ -3191,7 +3580,7 @@
       if (!stu) { msg.textContent = 'Select an active flexible student.'; return; }
       const plan = ws.plans.find((p) => p.id === stu.planId);
       const slot = ws.slots.find((sl) => (plan?.slotIds || []).includes(sl.id));
-      const pool = (slot?.seatNumbers || []).filter((n) => !ws.students.some((o) => o.status === 'Active' && o.seatNum === n));
+      const pool = (slot?.seatNumbers || []).filter((n) => !ws.students.some((o) => isSeatHoldingStatus(o.status) && o.seatNum === n));
       if (!pool.length) { msg.textContent = 'No free seats available right now.'; return; }
       const randSeat = pool[Math.floor(Math.random() * pool.length)];
       msg.textContent = `✓ Checked In! Random Seat #${randSeat} assigned to ${stu.name} for today.`;
@@ -3414,7 +3803,7 @@
       const plan = ws.plans.find((p) => p.id === planId);
       if (!plan) return { reg: 0, monthly: 0, disc: 0, total: 0, months: 1 };
       let reg = isRenewal ? 0 : (Number(plan.regFee) || 0);
-      let baseMonthly = (Number(plan.monthlyFee) || 0) * months;
+      let baseMonthly = (Number(plan.price) || 0) * months;
       let pct = 0;
       if (months === 3 && plan.use3m) pct = Number(plan.off3m) || 0;
       if (months === 6 && plan.use6m) pct = Number(plan.off6m) || 0;
@@ -3513,6 +3902,7 @@
         `;
         const waNum = (ws.profile.whatsapp || ws.profile.ownerMobile || '').replace(/\D/g, '');
         document.getElementById('stuWhatsappSupport').href = `https://wa.me/${waNum.length === 10 ? '91' + waNum : waNum}?text=${encodeURIComponent('Hi, I am ' + stu.name + ' (' + stu.phone + ') at ' + ws.profile.name + '. Need support.')}`;
+        const qWa = document.getElementById('stuQuickWhatsapp'); if (qWa) qWa.href = document.getElementById('stuWhatsappSupport').href;
       } else {
         idCard.innerHTML = '<p class="text-xs">No student record found. Use "Seats & Self-Register" tab to register.</p>';
       }
@@ -3525,7 +3915,7 @@
       renderStudentSeatGrid(ws);
 
       const srPlanSel = document.getElementById('srPlan');
-      srPlanSel.innerHTML = ws.plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ₹${p.monthlyFee}/mo</option>`).join('');
+      srPlanSel.innerHTML = ws.plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ₹${p.price}/mo</option>`).join('');
       updateSelfRegSeatAndFee(ws);
 
       // Check-In mode
@@ -3542,7 +3932,7 @@
       const stats = document.getElementById('stuSeatStats');
       if (!zone || !slot) { grid.innerHTML = ''; return; }
       const zSeats = (slot.seatNumbers || []).filter((n) => n >= zone.startSeat && n <= zone.endSeat);
-      const occ = new Set(ws.students.filter((st) => st.status === 'Active' && st.seatNum).map((st) => Number(st.seatNum)));
+      const occ = new Set(ws.students.filter((st) => isSeatHoldingStatus(st.status) && st.seatNum).map((st) => Number(st.seatNum)));
       const freeCount = zSeats.filter((n) => !occ.has(n)).length;
       stats.innerHTML = `<span>Total: <strong>${zSeats.length}</strong></span><span class="text-emerald-700">Available: <strong>${freeCount}</strong></span><span class="text-rose-700">Occupied: <strong>${zSeats.length - freeCount}</strong></span>`;
       grid.innerHTML = zSeats.map((n) => {
@@ -3566,7 +3956,7 @@
       const linkedSlots = ws.slots.filter((sl) => (plan.slotIds || []).includes(sl.id));
       const isFixed = linkedSlots.some((sl) => sl.fixedSeat !== false);
       document.getElementById('srSeatWrap').classList.toggle('hidden', !isFixed);
-      const occ = new Set(ws.students.filter((st) => st.status === 'Active' && st.seatNum).map((st) => Number(st.seatNum)));
+      const occ = new Set(ws.students.filter((st) => isSeatHoldingStatus(st.status) && st.seatNum).map((st) => Number(st.seatNum)));
       const freeSeats = [...new Set(linkedSlots.flatMap((sl) => sl.seatNumbers || []))].filter((n) => !occ.has(n)).sort((a, b) => a - b);
       document.getElementById('srSeat').innerHTML = freeSeats.map((n) => `<option value="${n}">Seat #${n}</option>`).join('') || '<option value="">No Free Seats</option>';
 
@@ -3577,6 +3967,19 @@
     }
 
     document.getElementById('stuActiveSelect').addEventListener('change', (e) => { activeStudentId = e.target.value; renderStudentPwa(); });
+    document.querySelectorAll('[data-stu-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-stu-jump');
+        if (target === 'stu-self-reg') {
+          switchSection('stu-seats');
+          setTimeout(() => document.getElementById('stuSelfRegForm')?.scrollIntoView({ behavior: 'smooth' }), 60);
+        } else if (target === 'stu-renew-focus') {
+          document.getElementById('stuSelfRenewBtn')?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          switchSection(target);
+        }
+      });
+    });
     document.getElementById('stuSendOtpBtn').addEventListener('click', async () => {
       const ws = getWorkspace();
       const email = document.getElementById('stuEmailLoginInput').value.trim().toLowerCase();
@@ -3671,10 +4074,49 @@
       if (e.target.files?.[0]) document.getElementById('srDocStatus').textContent = '✓ OCR Queued';
     });
 
+    function buildUpiVerifyText(ws, name, amount, utr, ts) {
+      return `UPI Payment Verification | Library: ${ws.profile.name} | Student: ${name} | Amount: ₹${amount} | UTR: ${utr} | Date/Time: ${ts} | Please verify & approve.`;
+    }
+
+    document.getElementById('srUpiProof').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const box = document.getElementById('srUpiCheckStatus');
+      const msg = document.getElementById('srUpiCheckMsg');
+      if (!file) return;
+      const ws = getWorkspace();
+      const utr = document.getElementById('srUtr').value.trim();
+      const dup = utr && ws.students.some((s) => (s.utr || '').toLowerCase() === utr.toLowerCase());
+      const plan = ws.plans.find((p) => p.id === document.getElementById('srPlan').value);
+      const months = Number(document.getElementById('srDuration').value) || 1;
+      const fee = plan ? computeFeeForInputs(ws, plan.id, months, false, srAppliedCoupon) : { total: 0 };
+      const ts = new Date().toLocaleString('en-IN');
+      box.classList.remove('hidden');
+      if (dup) {
+        msg.textContent = `✗ Duplicate UTR "${utr}" already used!`;
+        msg.className = 'font-medium text-rose-700';
+      } else {
+        msg.textContent = `✓ Screenshot "${file.name}" checked • Amount: ₹${fee.total} • Time: ${ts}`;
+        msg.className = 'font-medium text-emerald-700';
+      }
+      const txt = buildUpiVerifyText(ws, document.getElementById('srName').value.trim() || 'Student', fee.total, utr || 'PENDING-UTR', ts);
+      const waNum = String(ws.profile.whatsapp || ws.profile.ownerMobile || '').replace(/\D/g, '');
+      document.getElementById('srWaVerifyLink').href = `https://wa.me/${waNum.length === 10 ? '91' + waNum : waNum}?text=${encodeURIComponent(txt)}`;
+      document.getElementById('srCopyVerifyMsgBtn').onclick = () => {
+        navigator.clipboard?.writeText(txt);
+        showToast('Verification text copied! Paste to Owner WhatsApp.');
+      };
+    });
+
     document.getElementById('stuSelfRegForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!srFaceOk) { showToast('Please upload a real face photo'); return; }
       const ws = getWorkspace();
+      const payMode = document.getElementById('srPayMode').value;
+      const utr = document.getElementById('srUtr').value.trim();
+      if (payMode === 'StaticUPI' && utr && ws.students.some((s) => (s.utr || '').toLowerCase() === utr.toLowerCase())) {
+        showToast('Duplicate UTR detected! Enter a unique UTR.');
+        return;
+      }
       const plan = ws.plans.find((p) => p.id === document.getElementById('srPlan').value);
       if (!plan) return;
       const months = Number(document.getElementById('srDuration').value) || 1;
@@ -3682,6 +4124,12 @@
       const isFixed = !document.getElementById('srSeatWrap').classList.contains('hidden');
       const seatNum = isFixed ? Number(document.getElementById('srSeat').value) : null;
       const id = 'stu_' + Date.now();
+      const pgReady = ws.profile.pgProvider && ws.profile.pgProvider !== 'none' && ws.profile.pgKeyId;
+      let status = 'Active';
+      if (payMode === 'Cash') status = 'Pending Cash Approval';
+      else if (payMode === 'StaticUPI' || !pgReady) status = 'Pending UPI Verification';
+      const paidAt = new Date().toLocaleString('en-IN');
+
       ws.students.unshift({
         id,
         name: document.getElementById('srName').value.trim(),
@@ -3694,9 +4142,10 @@
         planId: plan.id,
         seatNum,
         paid: fee.total,
-        utr: document.getElementById('srUtr').value.trim(),
+        utr,
+        paidAt,
         nextDue: new Date(Date.now() + months * 30 * 86400000).toISOString().slice(0, 10),
-        status: 'Active'
+        status
       });
       activeStudentId = id;
       srAppliedCoupon = null;
@@ -3704,7 +4153,7 @@
       e.target.reset();
       switchSection('stu-home');
       renderStudentPwa();
-      showToast('Self-registration complete! Digital ID ready.');
+      showToast(status === 'Active' ? 'Auto-Approved! Digital ID Active.' : `Submitted (${status}). Share verification text with Owner.`);
     });
 
     document.getElementById('stuCheckinBtn').addEventListener('click', () => {
@@ -3724,7 +4173,7 @@
       }
       let msg = `✓ Checked in at ${branch.name} (Geo-Fence ${branch.radius || 35}m verified).`;
       if (stu && !stu.seatNum) {
-        const occ = new Set(ws.students.filter((st) => st.status === 'Active' && st.seatNum).map((st) => Number(st.seatNum)));
+        const occ = new Set(ws.students.filter((st) => isSeatHoldingStatus(st.status) && st.seatNum).map((st) => Number(st.seatNum)));
         const allSeats = [...new Set(ws.slots.flatMap((sl) => sl.seatNumbers || []))].filter((n) => !occ.has(n));
         const rnd = allSeats.length ? allSeats[Math.floor(Math.random() * allSeats.length)] : 1;
         msg += ` Today's Flexible Seat: #${rnd}`;

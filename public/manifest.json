@@ -1,9 +1,25 @@
 {
+  "id": "/",
   "name": "Shree Smart Library",
   "short_name": "Smart Library",
-  "description": "Kailasha Zone seat booking, plans, renewals & automated updates",
+  "description": "Study Library Seat, Shift, KYC, Staff & Student PWA",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
-  "theme_color": "#4f46e5"
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
