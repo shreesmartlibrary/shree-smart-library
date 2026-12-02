@@ -108,7 +108,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.6</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.7</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
@@ -116,14 +116,15 @@
     <!-- Main Working & Status Area -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full space-y-6">
       <!-- Setup Completion % Bar (Owner Portal) -->
-      <div id="ownerProgressBar" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-semibold text-slate-800">Library Setup Progress</span>
+      <div id="ownerProgressBar" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-800">End-to-End Library Setup Progress</span>
           <span id="setupPctLabel" class="text-xs font-bold text-indigo-700">0% Complete</span>
         </div>
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
           <div id="setupPctFill" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
+        <div id="setupStepBadges" class="flex flex-wrap gap-1.5 pt-0.5"></div>
       </div>
       <!-- SUPER ADMIN: OVERVIEW -->
       <section id="sec-overview" class="main-section space-y-6">
@@ -520,85 +521,136 @@
         </div>
       </section>
 
-      <!-- OWNER: SLOTS & PLANS -->
-      <section id="sec-owner-plans" class="main-section hidden space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold text-slate-900">Daily Time Slots &amp; Visual Seat Assignment</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Select a Zone and click seats (or apply a range) to assign exact seat numbers to this Slot.</p>
-          <form id="ownerSlotForm" class="space-y-3 mt-3 mb-4">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-              <div class="sm:col-span-3">
-                <label for="osZoneSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Zone</label>
-                <select id="osZoneSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
-              </div>
-              <div class="sm:col-span-3">
-                <label for="osName" class="block text-[11px] font-medium text-slate-600 mb-1">Slot Name</label>
-                <input id="osName" type="text" required placeholder="e.g. 1st Shift" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div class="sm:col-span-2">
-                <label for="osStart" class="block text-[11px] font-medium text-slate-600 mb-1">Start</label>
-                <input id="osStart" type="time" required value="07:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              </div>
-              <div class="sm:col-span-2">
-                <label for="osEnd" class="block text-[11px] font-medium text-slate-600 mb-1">End</label>
-                <input id="osEnd" type="time" required value="14:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              </div>
-              <div class="sm:col-span-2">
-                <label for="osFixed" class="block text-[11px] font-medium text-slate-600 mb-1">Seat Type</label>
-                <select id="osFixed" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
-                  <option value="yes">Fixed Seat</option>
-                  <option value="no">Flexible (No Fixed)</option>
-                </select>
-              </div>
-            </div>
+      <!-- OWNER: SLOTS & PLANS (3-PILL WORKFLOW) -->
+      <section id="sec-owner-plans" class="main-section hidden space-y-5">
+        <!-- 3-Pill Bar -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-wrap gap-2">
+          <button type="button" data-pill="slots" class="sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white transition">
+            1. Create Slots
+          </button>
+          <button type="button" data-pill="assign" class="sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            2. Seat Assignment
+          </button>
+          <button type="button" data-pill="plans" class="sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            3. Plans &amp; Pricing
+          </button>
+        </div>
 
-            <!-- Visual Seat Grid Picker for Slot -->
-            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-800">Assigned Seats: <span id="osSelectedCount" class="text-indigo-700">0</span></span>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[11px] text-slate-500">Range:</span>
-                  <input id="osRangeFrom" type="number" min="1" value="1" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
-                  <span class="text-xs text-slate-500">to</span>
-                  <input id="osRangeTo" type="number" min="1" value="20" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
-                  <button id="osApplyRangeBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700">Apply Range</button>
-                  <button id="osSelectAllBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">All</button>
-                  <button id="osClearSeatsBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">Clear</button>
-                </div>
-              </div>
-              <div id="slotSeatPickerGrid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
+        <!-- PILL 1: CREATE SLOTS -->
+        <div id="pill-slots" class="sp-panel bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Pill 1 — Create Daily Slots</h2>
+            <p class="text-xs text-slate-500">Define your time slots (e.g., 24 Hours, 7AM–2PM, 2PM–9PM, 9PM–7AM) and mark whether each slot has a Fixed Seat.</p>
+          </div>
+          <form id="ownerSlotForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-4">
+              <label for="osName" class="block text-[11px] font-medium text-slate-600 mb-1">Slot Name</label>
+              <input id="osName" type="text" required placeholder="e.g. Morning Shift (7AM–2PM)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
-
-            <div class="flex justify-end">
-              <button id="osSubmitBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Slot</button>
+            <div class="sm:col-span-2">
+              <label for="osStart" class="block text-[11px] font-medium text-slate-600 mb-1">Start Time</label>
+              <input id="osStart" type="time" required value="07:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="osEnd" class="block text-[11px] font-medium text-slate-600 mb-1">End Time</label>
+              <input id="osEnd" type="time" required value="14:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2 flex flex-col gap-1.5 pb-1">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="osIs24" type="checkbox" class="rounded text-indigo-600" /> 24 Hours Slot
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="osFixed" type="checkbox" checked class="rounded text-indigo-600" /> Fixed Seat
+              </label>
+            </div>
+            <div class="sm:col-span-2">
+              <button id="osSubmitBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">+ Add Slot</button>
             </div>
           </form>
           <div id="ownerSlotsList" class="space-y-2"></div>
+          <div class="flex justify-end pt-2">
+            <button type="button" data-next-pill="assign" class="next-pill-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">Next: Seat Assignment &rarr;</button>
+          </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold text-slate-900">Plans, Applicable Slots, Registration Fee &amp; Pricing</h2>
-          <form id="ownerPlanForm" class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3 mt-3 mb-4">
+        <!-- PILL 2: SMART SEAT ASSIGNMENT (WITH OVERLAP BLOCKING) -->
+        <div id="pill-assign" class="sp-panel hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Pill 2 — Smart Seat Assignment</h2>
+            <p class="text-xs text-slate-500">Pick a Zone and Slot. Seats assigned to a 24-Hour or overlapping slot are automatically blocked to prevent double-booking.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="osZoneSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Zone</label>
+              <select id="osZoneSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white font-medium"></select>
+            </div>
+            <div>
+              <label for="osAssignSlotSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Slot to Assign Seats</label>
+              <select id="osAssignSlotSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white font-medium"></select>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Assigned (<span id="osSelectedCount" class="font-bold text-slate-900">0</span>)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Available</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-300 inline-block"></span> Blocked (Overlap)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-slate-500">Range:</span>
+                <input id="osRangeFrom" type="number" min="1" value="1" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+                <span class="text-xs text-slate-500">to</span>
+                <input id="osRangeTo" type="number" min="1" value="20" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+                <button id="osApplyRangeBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700">Apply Range</button>
+                <button id="osSelectAllBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">All Open</button>
+                <button id="osClearSeatsBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">Clear</button>
+              </div>
+            </div>
+            <div id="slotSeatPickerGrid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" data-next-pill="plans" class="next-pill-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">Next: Plans &amp; Pricing &rarr;</button>
+            <button id="saveSeatAssignBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Save Seat Assignment</button>
+          </div>
+        </div>
+
+        <!-- PILL 3: PLANS & PRICING -->
+        <div id="pill-plans" class="sp-panel hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Pill 3 — Plans, Multi-Month &amp; Bonus Offers</h2>
+            <p class="text-xs text-slate-500">Create subscription plans, link applicable slots, and configure 3M/6M/12M or Pay-11-Get-12 offers.</p>
+          </div>
+          <form id="ownerPlanForm" class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input id="oplName" type="text" required placeholder="Plan Name (e.g. Full Day)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
               <input id="oplPrice" type="number" min="0" required value="700" placeholder="Monthly Price (₹)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
               <input id="oplRegFee" type="number" min="0" required value="100" placeholder="Reg Fee (₹)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-2">
-                <input id="oplDiscAllowed" type="checkbox" checked class="rounded text-indigo-600" /> Allow Discount Codes
+                <input id="oplDiscAllowed" type="checkbox" checked class="rounded text-indigo-600" /> Allow Coupons
               </label>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
-                <span class="text-slate-600">3-Month Off %</span>
-                <input id="oplOff3m" type="number" min="0" max="50" value="5" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <span class="text-slate-600">3M Off %</span>
+                <input id="oplOff3m" type="number" min="0" max="50" value="5" class="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-xs text-right" />
               </div>
-              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
-                <span class="text-slate-600">6-Month Off %</span>
-                <input id="oplOff6m" type="number" min="0" max="50" value="10" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <span class="text-slate-600">6M Off %</span>
+                <input id="oplOff6m" type="number" min="0" max="50" value="10" class="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-xs text-right" />
               </div>
-              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
-                <span class="text-slate-600">12-Month Off %</span>
-                <input id="oplOff12m" type="number" min="0" max="50" value="15" class="w-full max-w-[4rem] rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <span class="text-slate-600">12M Off %</span>
+                <input id="oplOff12m" type="number" min="0" max="50" value="15" class="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-xs text-right" />
+              </div>
+              <div class="sm:col-span-2 flex items-center justify-between gap-1.5 bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <span class="text-indigo-700 font-medium">Bonus: Pay</span>
+                <input id="oplPayMonths" type="number" min="1" max="24" value="11" class="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-xs text-center" />
+                <span class="text-indigo-700 font-medium">Get</span>
+                <input id="oplGetMonths" type="number" min="1" max="24" value="12" class="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-xs text-center" />
+                <span class="text-slate-500 text-[11px]">Mo</span>
               </div>
             </div>
             <div>
@@ -1032,17 +1084,26 @@
         </div>
       `).join('');
 
-      // Setup Completion %
-      let doneSteps = 0;
-      if (ws.profile.profileSaved) doneSteps++;
-      if (ws.branches.length > 0) doneSteps++;
-      if (ws.floors.length > 0 && ws.zones.length > 0) doneSteps++;
-      if (ws.slots.length > 0 && ws.plans.length > 0) doneSteps++;
-      if (ws.roles.length > 0 && ws.staff.length > 0) doneSteps++;
-      if (ws.discounts.length > 0) doneSteps++;
-      const pct = Math.round((doneSteps / 6) * 100);
-      document.getElementById('setupPctLabel').textContent = `${pct}% Complete (${doneSteps}/6 Steps)`;
+      // End-to-End 8-Step Completion %
+      const stepChecks = [
+        { label: '1. Profile', done: !!ws.profile.profileSaved, sec: 'owner-profile' },
+        { label: '2. Branches', done: ws.branches.length > 0, sec: 'owner-branches' },
+        { label: '3. Floors', done: ws.floors.length > 0, sec: 'owner-zones' },
+        { label: '4. Zones', done: ws.zones.length > 0, sec: 'owner-zones' },
+        { label: '5. Slots', done: ws.slots.length > 0, sec: 'owner-plans' },
+        { label: '6. Seat Map', done: ws.slots.some((sl) => (sl.seatNumbers || []).length > 0), sec: 'owner-plans' },
+        { label: '7. Plans', done: ws.plans.length > 0, sec: 'owner-plans' },
+        { label: '8. Staff & Discounts', done: ws.staff.length > 0 && ws.discounts.length > 0, sec: 'owner-staff' }
+      ];
+      const doneSteps = stepChecks.filter((st) => st.done).length;
+      const pct = Math.round((doneSteps / stepChecks.length) * 100);
+      document.getElementById('setupPctLabel').textContent = `${pct}% Complete (${doneSteps}/${stepChecks.length} Steps)`;
       document.getElementById('setupPctFill').style.width = `${pct}%`;
+      document.getElementById('setupStepBadges').innerHTML = stepChecks.map((st) => `
+        <button type="button" data-step-jump="${st.sec}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ${st.done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'}">
+          ${st.done ? '✓' : '○'} ${st.label}
+        </button>
+      `).join('');
       document.getElementById('getStartedCard').classList.toggle('hidden', pct === 100);
 
       // Branches
@@ -1086,18 +1147,22 @@
         `;
       }).join('');
 
-      // Slots & Plans
+      // Slots & Plans (3-Pill)
       const osZoneSel = document.getElementById('osZoneSelect');
       const curOsZone = osZoneSel.value && ws.zones.some((z) => z.id === osZoneSel.value) ? osZoneSel.value : (ws.zones[0]?.id || '');
       osZoneSel.innerHTML = ws.zones.map((z) => `<option value="${esc(z.id)}" ${z.id === curOsZone ? 'selected' : ''}>${esc(z.name)} (Seats ${z.startSeat || 1}–${z.endSeat || z.seats})</option>`).join('');
-      renderSlotSeatGrid();
+
+      const osSlotSel = document.getElementById('osAssignSlotSelect');
+      const curOsSlot = osSlotSel.value && ws.slots.some((sl) => sl.id === osSlotSel.value) ? osSlotSel.value : (ws.slots[0]?.id || '');
+      osSlotSel.innerHTML = ws.slots.map((sl) => `<option value="${esc(sl.id)}" ${sl.id === curOsSlot ? 'selected' : ''}>${esc(sl.name)} (${sl.is24 ? '24 Hours' : sl.start + '–' + sl.end})</option>`).join('');
+      syncSelectedSeatsFromSlot();
 
       document.getElementById('ownerSlotsList').innerHTML = ws.slots.map((sl) => `
         <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-semibold text-slate-800">${esc(sl.name)} (${esc(sl.start)} – ${esc(sl.end)})</span>
-            <span class="ml-2 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${sl.seats || 60} Seats</span>
-            <span class="ml-1 px-2 py-0.5 rounded ${sl.isFixed !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'} text-[10px] font-semibold">${sl.isFixed !== false ? 'Fixed Seat' : 'Flexible'}</span>
+            <span class="text-xs font-semibold text-slate-800">${esc(sl.name)} (${sl.is24 ? '24 Hours' : esc(sl.start) + ' – ' + esc(sl.end)})</span>
+            <span class="ml-2 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${(sl.seatNumbers || []).length} Seats</span>
+            <span class="ml-1 px-2 py-0.5 rounded ${sl.isFixed !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'} text-[10px] font-semibold">${sl.isFixed !== false ? 'Fixed Seat' : 'Flexible (Random)'}</span>
           </div>
           <div class="flex gap-1.5"><button type="button" data-edit-osl="${esc(sl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-osl="${esc(sl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
         </div>
@@ -1116,7 +1181,7 @@
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-semibold text-slate-900">${esc(pl.name)} &bull; ₹${pl.price}/mo <span class="font-normal text-slate-500">(Reg: ₹${pl.regFee})</span></p>
-              <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; 3M: ${pl.off3m ?? 5}% off, 6M: ${pl.off6m ?? 10}% off, 12M: ${pl.off12m ?? 15}% off &bull; Coupon: ${pl.discountAllowed ? 'Yes' : 'No'}</p>
+              <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; 3M: ${pl.off3m ?? 5}%, 6M: ${pl.off6m ?? 10}%, 12M: ${pl.off12m ?? 15}% &bull; Bonus: Pay ${pl.payMonths || 11} Get ${pl.getMonths || 12} Mo &bull; Coupon: ${pl.discountAllowed ? 'Yes' : 'No'}</p>
             </div>
             <div class="flex gap-1.5"><button type="button" data-edit-opl="${esc(pl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
@@ -1609,24 +1674,96 @@
     });
 
     // Slots & Plans
+    function timeToMins(t) {
+      const [h, m] = String(t || '00:00').split(':').map(Number);
+      return (h * 60) + (m || 0);
+    }
+
+    function slotsOverlap(a, b) {
+      if (a.is24 || b.is24) return true;
+      const toSegs = (sl) => {
+        const s1 = timeToMins(sl.start);
+        const e1 = timeToMins(sl.end);
+        return e1 > s1 ? [[s1, e1]] : [[s1, 1440], [0, e1]];
+      };
+      const segsA = toSegs(a);
+      const segsB = toSegs(b);
+      return segsA.some(([sa, ea]) => segsB.some(([sb, eb]) => Math.max(sa, sb) < Math.min(ea, eb)));
+    }
+
+    function getBlockedSeatsForSlot(zoneId, currentSlot) {
+      const ws = getWorkspace();
+      const blocked = {};
+      if (!currentSlot) return blocked;
+      ws.slots.forEach((other) => {
+        if (other.id === currentSlot.id) return;
+        if (other.zoneId && other.zoneId !== zoneId) return;
+        if (slotsOverlap(currentSlot, other)) {
+          (other.seatNumbers || []).forEach((num) => {
+            if (!blocked[num]) blocked[num] = other.name;
+          });
+        }
+      });
+      return blocked;
+    }
+
+    function syncSelectedSeatsFromSlot() {
+      const ws = getWorkspace();
+      const slotId = document.getElementById('osAssignSlotSelect').value;
+      const sl = ws.slots.find((x) => x.id === slotId);
+      slotSelectedSeats = new Set(sl?.seatNumbers || []);
+      renderSlotSeatGrid();
+    }
+
     function renderSlotSeatGrid() {
       const ws = getWorkspace();
       const zoneId = document.getElementById('osZoneSelect').value || ws.zones[0]?.id;
       const zone = ws.zones.find((z) => z.id === zoneId) || ws.zones[0];
+      const slotId = document.getElementById('osAssignSlotSelect').value;
+      const currentSlot = ws.slots.find((x) => x.id === slotId);
       const grid = document.getElementById('slotSeatPickerGrid');
       if (!zone) { grid.innerHTML = ''; return; }
+      const blocked = getBlockedSeatsForSlot(zone.id, currentSlot);
       const start = zone.startSeat || 1;
       const end = zone.endSeat || zone.seats || 60;
       let html = '';
       for (let i = start; i <= end; i++) {
-        const on = slotSelectedSeats.has(i);
-        html += `<button type="button" data-pick-seat="${i}" class="py-1 rounded text-[11px] font-semibold border transition ${on ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-100'}">${i}</button>`;
+        const blocker = blocked[i];
+        const on = !blocker && slotSelectedSeats.has(i);
+        if (blocker) {
+          html += `<button type="button" disabled title="Blocked by ${esc(blocker)}" class="py-1 rounded text-[11px] font-semibold border bg-slate-200 border-slate-300 text-slate-400 cursor-not-allowed">${i}</button>`;
+        } else {
+          html += `<button type="button" data-pick-seat="${i}" class="py-1 rounded text-[11px] font-semibold border transition ${on ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-100'}">${i}</button>`;
+        }
       }
       grid.innerHTML = html;
-      document.getElementById('osSelectedCount').textContent = slotSelectedSeats.size;
+      document.getElementById('osSelectedCount').textContent = [...slotSelectedSeats].filter((n) => !blocked[n]).length;
     }
 
+    function switchSpPill(pill) {
+      document.querySelectorAll('.sp-pill').forEach((el) => {
+        const act = el.getAttribute('data-pill') === pill;
+        el.className = act
+          ? 'sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      document.querySelectorAll('.sp-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `pill-${pill}`));
+    }
+
+    document.querySelectorAll('.sp-pill').forEach((btn) => {
+      btn.addEventListener('click', () => switchSpPill(btn.getAttribute('data-pill')));
+    });
+    document.querySelectorAll('.next-pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchSpPill(btn.getAttribute('data-next-pill')));
+    });
+
+    document.getElementById('setupStepBadges').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-step-jump]');
+      if (btn) switchSection(btn.getAttribute('data-step-jump'));
+    });
+
     document.getElementById('osZoneSelect').addEventListener('change', renderSlotSeatGrid);
+    document.getElementById('osAssignSlotSelect').addEventListener('change', syncSelectedSeatsFromSlot);
 
     document.getElementById('slotSeatPickerGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-pick-seat]');
@@ -1640,6 +1777,8 @@
     document.getElementById('osApplyRangeBtn').addEventListener('click', () => {
       const ws = getWorkspace();
       const zone = ws.zones.find((z) => z.id === document.getElementById('osZoneSelect').value) || ws.zones[0];
+      const currentSlot = ws.slots.find((x) => x.id === document.getElementById('osAssignSlotSelect').value);
+      const blocked = getBlockedSeatsForSlot(zone?.id, currentSlot);
       const zStart = zone ? (zone.startSeat || 1) : 1;
       const zEnd = zone ? (zone.endSeat || zone.seats || 60) : 60;
       let from = Number(document.getElementById('osRangeFrom').value) || zStart;
@@ -1650,23 +1789,25 @@
       document.getElementById('osRangeFrom').value = from;
       document.getElementById('osRangeTo').value = to;
       slotSelectedSeats.clear();
-      for (let i = from; i <= to; i++) slotSelectedSeats.add(i);
+      for (let i = from; i <= to; i++) {
+        if (!blocked[i]) slotSelectedSeats.add(i);
+      }
       renderSlotSeatGrid();
-      showToast(`Selected seats ${from}–${to} (${slotSelectedSeats.size} seats)`);
+      showToast(`Assigned ${slotSelectedSeats.size} open seats in ${from}–${to}`);
     });
 
     document.getElementById('osSelectAllBtn').addEventListener('click', () => {
       const ws = getWorkspace();
       const zone = ws.zones.find((z) => z.id === document.getElementById('osZoneSelect').value) || ws.zones[0];
+      const currentSlot = ws.slots.find((x) => x.id === document.getElementById('osAssignSlotSelect').value);
       if (!zone) return;
-      const zStart = zone.startSeat || 1;
-      const zEnd = zone.endSeat || zone.seats || 60;
-      document.getElementById('osRangeFrom').value = zStart;
-      document.getElementById('osRangeTo').value = zEnd;
+      const blocked = getBlockedSeatsForSlot(zone.id, currentSlot);
       slotSelectedSeats.clear();
-      for (let i = zStart; i <= zEnd; i++) slotSelectedSeats.add(i);
+      for (let i = (zone.startSeat || 1); i <= (zone.endSeat || zone.seats || 60); i++) {
+        if (!blocked[i]) slotSelectedSeats.add(i);
+      }
       renderSlotSeatGrid();
-      showToast(`All ${slotSelectedSeats.size} seats selected`);
+      showToast(`Selected ${slotSelectedSeats.size} open seats`);
     });
 
     document.getElementById('osClearSeatsBtn').addEventListener('click', () => {
@@ -1675,18 +1816,30 @@
       showToast('Seat selection cleared');
     });
 
+    document.getElementById('saveSeatAssignBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const zoneId = document.getElementById('osZoneSelect').value;
+      const slotId = document.getElementById('osAssignSlotSelect').value;
+      const sl = ws.slots.find((x) => x.id === slotId);
+      if (!sl) return;
+      const blocked = getBlockedSeatsForSlot(zoneId, sl);
+      sl.zoneId = zoneId;
+      sl.seatNumbers = [...slotSelectedSeats].filter((n) => !blocked[n]).sort((a, b) => a - b);
+      sl.seats = sl.seatNumbers.length;
+      saveState();
+      renderOwnerPortal();
+      showToast(`Saved ${sl.seats} seats for "${sl.name}"!`);
+    });
+
     document.getElementById('ownerSlotForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      const seatNumbers = [...slotSelectedSeats].sort((a, b) => a - b);
       const payload = {
-        zoneId: document.getElementById('osZoneSelect').value,
         name: document.getElementById('osName').value.trim(),
         start: document.getElementById('osStart').value,
         end: document.getElementById('osEnd').value,
-        seatNumbers,
-        seats: seatNumbers.length,
-        isFixed: document.getElementById('osFixed').value === 'yes'
+        is24: document.getElementById('osIs24').checked,
+        isFixed: document.getElementById('osFixed').checked
       };
       if (editSlotId) {
         const idx = ws.slots.findIndex((sl) => sl.id === editSlotId);
@@ -1695,12 +1848,13 @@
         document.getElementById('osSubmitBtn').textContent = '+ Add Slot';
         showToast('Slot updated');
       } else {
-        ws.slots.push({ id: 'sl_' + Date.now(), ...payload });
-        showToast('Slot added');
+        ws.slots.push({ id: 'sl_' + Date.now(), zoneId: ws.zones[0]?.id || 'z1', seatNumbers: [], seats: 0, ...payload });
+        showToast('Slot created! Now assign seats in Pill 2.');
       }
       saveState();
       renderOwnerPortal();
       e.target.reset();
+      document.getElementById('osFixed').checked = true;
     });
 
     document.getElementById('ownerSlotsList').addEventListener('click', (e) => {
@@ -1711,13 +1865,11 @@
         const sl = ws.slots.find((x) => x.id === editBtn.getAttribute('data-edit-osl'));
         if (!sl) return;
         editSlotId = sl.id;
-        if (sl.zoneId) document.getElementById('osZoneSelect').value = sl.zoneId;
         document.getElementById('osName').value = sl.name;
         document.getElementById('osStart').value = sl.start;
         document.getElementById('osEnd').value = sl.end;
-        document.getElementById('osFixed').value = sl.isFixed !== false ? 'yes' : 'no';
-        slotSelectedSeats = new Set(sl.seatNumbers || Array.from({length: sl.seats || 20}, (_, i) => i + 1));
-        renderSlotSeatGrid();
+        document.getElementById('osIs24').checked = !!sl.is24;
+        document.getElementById('osFixed').checked = sl.isFixed !== false;
         document.getElementById('osSubmitBtn').textContent = 'Save Slot';
       } else if (delBtn) {
         ws.slots = ws.slots.filter((s) => s.id !== delBtn.getAttribute('data-del-osl'));
@@ -1737,6 +1889,8 @@
         off3m: Number(document.getElementById('oplOff3m').value) || 0,
         off6m: Number(document.getElementById('oplOff6m').value) || 0,
         off12m: Number(document.getElementById('oplOff12m').value) || 0,
+        payMonths: Number(document.getElementById('oplPayMonths').value) || 11,
+        getMonths: Number(document.getElementById('oplGetMonths').value) || 12,
         discountAllowed: document.getElementById('oplDiscAllowed').checked,
         slotIds
       };
@@ -1769,6 +1923,8 @@
         document.getElementById('oplOff3m').value = pl.off3m ?? 5;
         document.getElementById('oplOff6m').value = pl.off6m ?? 10;
         document.getElementById('oplOff12m').value = pl.off12m ?? 15;
+        document.getElementById('oplPayMonths').value = pl.payMonths || 11;
+        document.getElementById('oplGetMonths').value = pl.getMonths || 12;
         document.getElementById('oplDiscAllowed').checked = !!pl.discountAllowed;
         document.querySelectorAll('input[name="oplSlotChk"]').forEach((c) => {
           c.checked = (pl.slotIds || []).includes(c.value);
