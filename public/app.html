@@ -108,7 +108,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.4</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.5</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
@@ -178,9 +178,16 @@
               <label for="ownerMobileInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
               <input id="ownerMobileInput" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-2">
               <label for="libSaasPlanSelect" class="block text-xs font-medium text-slate-600 mb-1">SaaS Plan</label>
               <select id="libSaasPlanSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="libBillingSelect" class="block text-xs font-medium text-slate-600 mb-1">Billing</label>
+              <select id="libBillingSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
             </div>
             <div class="sm:col-span-4">
               <label for="libThemeSelect" class="block text-xs font-medium text-slate-600 mb-1">Predefined Theme</label>
@@ -221,19 +228,23 @@
               <input id="spNameInput" type="text" required placeholder="e.g. Pro Multi-Branch" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
-              <label for="spPriceInput" class="block text-xs font-medium text-slate-600 mb-1">Price / Mo (₹)</label>
+              <label for="spPriceInput" class="block text-xs font-medium text-slate-600 mb-1">Monthly (₹)</label>
               <input id="spPriceInput" type="number" min="0" required value="1499" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
-              <label for="spBranchesInput" class="block text-xs font-medium text-slate-600 mb-1">Max Branches</label>
-              <input id="spBranchesInput" type="number" min="1" required value="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <label for="spYearlyInput" class="block text-xs font-medium text-slate-600 mb-1">Yearly (₹)</label>
+              <input id="spYearlyInput" type="number" min="0" required value="14999" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="spBranchesInput" class="block text-xs font-medium text-slate-600 mb-1">Branches</label>
+              <input id="spBranchesInput" type="number" min="1" required value="3" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
               <label for="spSeatsInput" class="block text-xs font-medium text-slate-600 mb-1">Max Seats</label>
-              <input id="spSeatsInput" type="number" min="10" required value="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <input id="spSeatsInput" type="number" min="10" required value="200" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-3">
-              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">+ Add SaaS Plan</button>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">+ Add Plan</button>
             </div>
           </form>
           <div id="saasPlansList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
@@ -465,20 +476,42 @@
 
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h2 class="text-base font-semibold text-slate-900">Zones per Floor (AC, Girls Only, Purpose &amp; Seats)</h2>
-          <form id="ownerZoneForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3 mb-4">
-            <select id="ozFloorSelect" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
-            <input id="ozName" type="text" required placeholder="Zone (e.g. Kailasha)" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            <input id="ozSeats" type="number" min="1" value="60" required class="sm:col-span-1 rounded-lg border border-slate-300 px-2 py-2 text-xs" />
-            <select id="ozCooling" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
-              <option value="AC">AC</option>
-              <option value="Non-AC">Non-AC</option>
-            </select>
-            <select id="ozGender" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
-              <option value="All">All (Co-Ed)</option>
-              <option value="Girls Only">Girls Only</option>
-              <option value="Boys Only">Boys Only</option>
-            </select>
-            <input id="ozPurpose" type="text" placeholder="Purpose (Silent Study)" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+          <form id="ownerZoneForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3 mb-4 items-end">
+            <div class="sm:col-span-3">
+              <label for="ozFloorSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Floor</label>
+              <select id="ozFloorSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ozName" class="block text-[11px] font-medium text-slate-600 mb-1">Zone Name</label>
+              <input id="ozName" type="text" required placeholder="e.g. Kailasha" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="ozStartSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Seat From</label>
+              <input id="ozStartSeat" type="number" min="1" value="1" required class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="ozEndSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Seat To</label>
+              <input id="ozEndSeat" type="number" min="1" value="60" required class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="ozCooling" class="block text-[11px] font-medium text-slate-600 mb-1">Cooling</label>
+              <select id="ozCooling" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                <option value="AC">AC</option>
+                <option value="Non-AC">Non-AC</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ozGender" class="block text-[11px] font-medium text-slate-600 mb-1">Access</label>
+              <select id="ozGender" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                <option value="All">All (Co-Ed)</option>
+                <option value="Girls Only">Girls Only</option>
+                <option value="Boys Only">Boys Only</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ozPurpose" class="block text-[11px] font-medium text-slate-600 mb-1">Purpose</label>
+              <input id="ozPurpose" type="text" placeholder="Silent Study" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
             <div class="sm:col-span-12 flex justify-end">
               <button id="ozSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Zone</button>
             </div>
@@ -490,33 +523,54 @@
       <!-- OWNER: SLOTS & PLANS -->
       <section id="sec-owner-plans" class="main-section hidden space-y-6">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold text-slate-900">Daily Time Slots</h2>
-          <form id="ownerSlotForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3 mb-4 items-end">
-            <div class="sm:col-span-3">
-              <label for="osName" class="block text-[11px] font-medium text-slate-600 mb-1">Slot Name</label>
-              <input id="osName" type="text" required placeholder="e.g. 1st Shift" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          <h2 class="text-base font-semibold text-slate-900">Daily Time Slots &amp; Visual Seat Assignment</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select a Zone and click seats (or apply a range) to assign exact seat numbers to this Slot.</p>
+          <form id="ownerSlotForm" class="space-y-3 mt-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-3">
+                <label for="osZoneSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Zone</label>
+                <select id="osZoneSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="osName" class="block text-[11px] font-medium text-slate-600 mb-1">Slot Name</label>
+                <input id="osName" type="text" required placeholder="e.g. 1st Shift" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="osStart" class="block text-[11px] font-medium text-slate-600 mb-1">Start</label>
+                <input id="osStart" type="time" required value="07:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="osEnd" class="block text-[11px] font-medium text-slate-600 mb-1">End</label>
+                <input id="osEnd" type="time" required value="14:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="osFixed" class="block text-[11px] font-medium text-slate-600 mb-1">Seat Type</label>
+                <select id="osFixed" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                  <option value="yes">Fixed Seat</option>
+                  <option value="no">Flexible (No Fixed)</option>
+                </select>
+              </div>
             </div>
-            <div class="sm:col-span-2">
-              <label for="osStart" class="block text-[11px] font-medium text-slate-600 mb-1">Start</label>
-              <input id="osStart" type="time" required value="07:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+
+            <!-- Visual Seat Grid Picker for Slot -->
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-800">Assigned Seats: <span id="osSelectedCount" class="text-indigo-700">0</span></span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] text-slate-500">Range:</span>
+                  <input id="osRangeFrom" type="number" min="1" value="1" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+                  <span class="text-xs text-slate-500">to</span>
+                  <input id="osRangeTo" type="number" min="1" value="20" class="w-14 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+                  <button id="osApplyRangeBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700">Apply Range</button>
+                  <button id="osSelectAllBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">All</button>
+                  <button id="osClearSeatsBtn" type="button" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100">Clear</button>
+                </div>
+              </div>
+              <div id="slotSeatPickerGrid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
             </div>
-            <div class="sm:col-span-2">
-              <label for="osEnd" class="block text-[11px] font-medium text-slate-600 mb-1">End</label>
-              <input id="osEnd" type="time" required value="14:00" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="osSeats" class="block text-[11px] font-medium text-slate-600 mb-1">Assigned Seats</label>
-              <input id="osSeats" type="number" min="1" value="60" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="osFixed" class="block text-[11px] font-medium text-slate-600 mb-1">Seat Type</label>
-              <select id="osFixed" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
-                <option value="yes">Fixed Seat</option>
-                <option value="no">Flexible (No Fixed)</option>
-              </select>
-            </div>
-            <div class="sm:col-span-1">
-              <button id="osSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-2 rounded-lg">+ Add</button>
+
+            <div class="flex justify-end">
+              <button id="osSubmitBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Slot</button>
             </div>
           </form>
           <div id="ownerSlotsList" class="space-y-2"></div>
@@ -532,6 +586,20 @@
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-2">
                 <input id="oplDiscAllowed" type="checkbox" checked class="rounded text-indigo-600" /> Allow Discount Codes
               </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                <span class="text-slate-600">3-Month Off %</span>
+                <input id="oplOff3m" type="number" min="0" max="50" value="5" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+              </div>
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                <span class="text-slate-600">6-Month Off %</span>
+                <input id="oplOff6m" type="number" min="0" max="50" value="10" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+              </div>
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                <span class="text-slate-600">12-Month Off %</span>
+                <input id="oplOff12m" type="number" min="0" max="50" value="15" class="w-full max-w-[4rem] rounded border border-slate-300 px-2 py-1 text-xs text-right" />
+              </div>
             </div>
             <div>
               <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Applicable Slots:</p>
@@ -662,11 +730,11 @@
         },
         branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 50 }],
         floors: [{ id: 'f1', branchId: 'b1', name: '1st Floor' }],
-        zones: [{ id: 'z1', floorId: 'f1', name: 'Kailasha', seats: 60, cooling: 'AC', gender: 'All', purpose: 'Silent Study' }],
+        zones: [{ id: 'z1', floorId: 'f1', name: 'Kailasha', startSeat: 1, endSeat: 60, seats: 60, cooling: 'AC', gender: 'All', purpose: 'Silent Study' }],
         slots: [
-          { id: 'sl1', name: '1st Shift / Morning', start: '07:00', end: '14:00', seats: 60, isFixed: true },
-          { id: 'sl2', name: '2nd Shift / Evening', start: '14:00', end: '21:30', seats: 60, isFixed: true },
-          { id: 'sl3', name: 'Only Night', start: '22:00', end: '06:00', seats: 60, isFixed: true }
+          { id: 'sl1', zoneId: 'z1', name: '1st Shift / Morning', start: '07:00', end: '14:00', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true },
+          { id: 'sl2', zoneId: 'z1', name: '2nd Shift / Evening', start: '14:00', end: '21:30', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true },
+          { id: 'sl3', zoneId: 'z1', name: 'Only Night', start: '22:00', end: '06:00', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true }
         ],
         plans: [
           { id: 'pl1', name: '24/7 Full Access', price: 1000, regFee: 100, discountAllowed: true, slotIds: ['sl1', 'sl2', 'sl3'] },
@@ -695,9 +763,9 @@
     function createInitialState() {
       return {
         saasPlans: [
-          { id: 'sp_starter', name: 'Starter', price: 999, maxBranches: 1, maxSeats: 60 },
-          { id: 'sp_growth', name: 'Growth', price: 1999, maxBranches: 3, maxSeats: 200 },
-          { id: 'sp_flagship', name: 'Enterprise / Flagship', price: 3999, maxBranches: 10, maxSeats: 1000 }
+          { id: 'sp_starter', name: 'Starter', price: 999, yearlyPrice: 9999, maxBranches: 1, maxSeats: 60 },
+          { id: 'sp_growth', name: 'Growth', price: 1999, yearlyPrice: 19999, maxBranches: 3, maxSeats: 200 },
+          { id: 'sp_flagship', name: 'Enterprise / Flagship', price: 3999, yearlyPrice: 39999, maxBranches: 10, maxSeats: 1000 }
         ],
         libraries: [
           {
@@ -749,6 +817,7 @@
     let editZoneId = null;
     let editSlotId = null;
     let editPlanId = null;
+    let slotSelectedSeats = new Set(Array.from({length: 20}, (_, i) => i + 1));
     let toastTimer = null;
 
     function saveState() {
@@ -875,7 +944,7 @@
           <div>
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-slate-900">${esc(p.name)}</h3>
-              <span class="text-sm font-bold text-indigo-700">₹${p.price}/mo</span>
+              <span class="text-xs font-bold text-indigo-700">₹${p.price}/mo &bull; ₹${p.yearlyPrice || (p.price * 10)}/yr</span>
             </div>
             <p class="text-xs text-slate-500 mt-1">Up to <strong>${p.maxBranches}</strong> Branch(es) &bull; <strong>${p.maxSeats}</strong> Seats</p>
           </div>
@@ -1009,7 +1078,7 @@
         return `
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-semibold text-slate-900">${esc(fl ? fl.name : '')} &rarr; ${esc(z.name)} (${z.seats} seats)</p>
+              <p class="text-xs font-semibold text-slate-900">${esc(fl ? fl.name : '')} &rarr; ${esc(z.name)} (Seats ${z.startSeat || 1}–${z.endSeat || z.seats} &bull; ${z.seats} total)</p>
               <p class="text-[11px] text-slate-500">${esc(z.cooling)} &bull; ${esc(z.gender)} &bull; ${esc(z.purpose)}</p>
             </div>
             <div class="flex gap-1.5"><button type="button" data-edit-oz="${esc(z.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-oz="${esc(z.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
@@ -1018,6 +1087,11 @@
       }).join('');
 
       // Slots & Plans
+      const osZoneSel = document.getElementById('osZoneSelect');
+      const curOsZone = osZoneSel.value && ws.zones.some((z) => z.id === osZoneSel.value) ? osZoneSel.value : (ws.zones[0]?.id || '');
+      osZoneSel.innerHTML = ws.zones.map((z) => `<option value="${esc(z.id)}" ${z.id === curOsZone ? 'selected' : ''}>${esc(z.name)} (Seats ${z.startSeat || 1}–${z.endSeat || z.seats})</option>`).join('');
+      renderSlotSeatGrid();
+
       document.getElementById('ownerSlotsList').innerHTML = ws.slots.map((sl) => `
         <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1042,7 +1116,7 @@
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-semibold text-slate-900">${esc(pl.name)} &bull; ₹${pl.price}/mo <span class="font-normal text-slate-500">(Reg: ₹${pl.regFee})</span></p>
-              <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; Discount: ${pl.discountAllowed ? 'Allowed' : 'No'}</p>
+              <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; 3M: ${pl.off3m ?? 5}% off, 6M: ${pl.off6m ?? 10}% off, 12M: ${pl.off12m ?? 15}% off &bull; Coupon: ${pl.discountAllowed ? 'Yes' : 'No'}</p>
             </div>
             <div class="flex gap-1.5"><button type="button" data-edit-opl="${esc(pl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
@@ -1157,12 +1231,13 @@
       const ownerName = document.getElementById('ownerNameInput').value.trim();
       const ownerMobile = document.getElementById('ownerMobileInput').value.trim();
       const saasPlanId = document.getElementById('libSaasPlanSelect').value;
+      const billing = document.getElementById('libBillingSelect').value;
       const theme = document.getElementById('libThemeSelect').value;
       const validTill = document.getElementById('libExpiryInput').value;
       if (!name || !ownerName || !ownerMobile) return;
 
       const id = 'lib_' + Date.now();
-      state.libraries.unshift({ id, name, ownerName, ownerMobile, saasPlanId, theme, validTill, status: 'active', isFlagship: false });
+      state.libraries.unshift({ id, name, ownerName, ownerMobile, saasPlanId, billing, theme, validTill, status: 'active', isFlagship: false });
       state.workspaces[id] = defaultWorkspace(name, ownerName, ownerMobile, theme);
       saveState();
       renderAll();
@@ -1204,10 +1279,11 @@
       e.preventDefault();
       const name = document.getElementById('spNameInput').value.trim();
       const price = Number(document.getElementById('spPriceInput').value) || 0;
+      const yearlyPrice = Number(document.getElementById('spYearlyInput').value) || (price * 10);
       const maxBranches = Number(document.getElementById('spBranchesInput').value) || 1;
       const maxSeats = Number(document.getElementById('spSeatsInput').value) || 60;
       if (!name) return;
-      state.saasPlans.push({ id: 'sp_' + Date.now(), name, price, maxBranches, maxSeats });
+      state.saasPlans.push({ id: 'sp_' + Date.now(), name, price, yearlyPrice, maxBranches, maxSeats });
       saveState();
       renderAll();
       e.target.reset();
@@ -1482,10 +1558,14 @@
     document.getElementById('ownerZoneForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
+      const startSeat = Math.max(1, Number(document.getElementById('ozStartSeat').value) || 1);
+      const endSeat = Math.max(startSeat, Number(document.getElementById('ozEndSeat').value) || startSeat);
       const payload = {
         floorId: document.getElementById('ozFloorSelect').value,
         name: document.getElementById('ozName').value.trim(),
-        seats: Number(document.getElementById('ozSeats').value) || 60,
+        startSeat,
+        endSeat,
+        seats: (endSeat - startSeat + 1),
         cooling: document.getElementById('ozCooling').value,
         gender: document.getElementById('ozGender').value,
         purpose: document.getElementById('ozPurpose').value.trim() || 'Silent Study'
@@ -1515,7 +1595,8 @@
         editZoneId = z.id;
         document.getElementById('ozFloorSelect').value = z.floorId;
         document.getElementById('ozName').value = z.name;
-        document.getElementById('ozSeats').value = z.seats;
+        document.getElementById('ozStartSeat').value = z.startSeat || 1;
+        document.getElementById('ozEndSeat').value = z.endSeat || z.seats;
         document.getElementById('ozCooling').value = z.cooling;
         document.getElementById('ozGender').value = z.gender;
         document.getElementById('ozPurpose').value = z.purpose;
@@ -1528,21 +1609,74 @@
     });
 
     // Slots & Plans
+    function renderSlotSeatGrid() {
+      const ws = getWorkspace();
+      const zoneId = document.getElementById('osZoneSelect').value || ws.zones[0]?.id;
+      const zone = ws.zones.find((z) => z.id === zoneId) || ws.zones[0];
+      const grid = document.getElementById('slotSeatPickerGrid');
+      if (!zone) { grid.innerHTML = ''; return; }
+      const start = zone.startSeat || 1;
+      const end = zone.endSeat || zone.seats || 60;
+      let html = '';
+      for (let i = start; i <= end; i++) {
+        const on = slotSelectedSeats.has(i);
+        html += `<button type="button" data-pick-seat="${i}" class="py-1 rounded text-[11px] font-semibold border transition ${on ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-100'}">${i}</button>`;
+      }
+      grid.innerHTML = html;
+      document.getElementById('osSelectedCount').textContent = slotSelectedSeats.size;
+    }
+
+    document.getElementById('osZoneSelect').addEventListener('change', renderSlotSeatGrid);
+
+    document.getElementById('slotSeatPickerGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-seat]');
+      if (!btn) return;
+      const num = Number(btn.getAttribute('data-pick-seat'));
+      if (slotSelectedSeats.has(num)) slotSelectedSeats.delete(num);
+      else slotSelectedSeats.add(num);
+      renderSlotSeatGrid();
+    });
+
+    document.getElementById('osApplyRangeBtn').addEventListener('click', () => {
+      const from = Number(document.getElementById('osRangeFrom').value) || 1;
+      const to = Number(document.getElementById('osRangeTo').value) || from;
+      slotSelectedSeats.clear();
+      for (let i = Math.min(from, to); i <= Math.max(from, to); i++) slotSelectedSeats.add(i);
+      renderSlotSeatGrid();
+    });
+
+    document.getElementById('osSelectAllBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const zone = ws.zones.find((z) => z.id === document.getElementById('osZoneSelect').value) || ws.zones[0];
+      if (!zone) return;
+      slotSelectedSeats.clear();
+      for (let i = (zone.startSeat || 1); i <= (zone.endSeat || zone.seats || 60); i++) slotSelectedSeats.add(i);
+      renderSlotSeatGrid();
+    });
+
+    document.getElementById('osClearSeatsBtn').addEventListener('click', () => {
+      slotSelectedSeats.clear();
+      renderSlotSeatGrid();
+    });
+
     document.getElementById('ownerSlotForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
+      const seatNumbers = [...slotSelectedSeats].sort((a, b) => a - b);
       const payload = {
+        zoneId: document.getElementById('osZoneSelect').value,
         name: document.getElementById('osName').value.trim(),
         start: document.getElementById('osStart').value,
         end: document.getElementById('osEnd').value,
-        seats: Number(document.getElementById('osSeats').value) || 60,
+        seatNumbers,
+        seats: seatNumbers.length,
         isFixed: document.getElementById('osFixed').value === 'yes'
       };
       if (editSlotId) {
         const idx = ws.slots.findIndex((sl) => sl.id === editSlotId);
         if (idx !== -1) ws.slots[idx] = { ...ws.slots[idx], ...payload };
         editSlotId = null;
-        document.getElementById('osSubmitBtn').textContent = '+ Add';
+        document.getElementById('osSubmitBtn').textContent = '+ Add Slot';
         showToast('Slot updated');
       } else {
         ws.slots.push({ id: 'sl_' + Date.now(), ...payload });
@@ -1561,12 +1695,14 @@
         const sl = ws.slots.find((x) => x.id === editBtn.getAttribute('data-edit-osl'));
         if (!sl) return;
         editSlotId = sl.id;
+        if (sl.zoneId) document.getElementById('osZoneSelect').value = sl.zoneId;
         document.getElementById('osName').value = sl.name;
         document.getElementById('osStart').value = sl.start;
         document.getElementById('osEnd').value = sl.end;
-        document.getElementById('osSeats').value = sl.seats || 60;
         document.getElementById('osFixed').value = sl.isFixed !== false ? 'yes' : 'no';
-        document.getElementById('osSubmitBtn').textContent = 'Save';
+        slotSelectedSeats = new Set(sl.seatNumbers || Array.from({length: sl.seats || 20}, (_, i) => i + 1));
+        renderSlotSeatGrid();
+        document.getElementById('osSubmitBtn').textContent = 'Save Slot';
       } else if (delBtn) {
         ws.slots = ws.slots.filter((s) => s.id !== delBtn.getAttribute('data-del-osl'));
         saveState();
@@ -1582,6 +1718,9 @@
         name: document.getElementById('oplName').value.trim(),
         price: Number(document.getElementById('oplPrice').value) || 0,
         regFee: Number(document.getElementById('oplRegFee').value) || 0,
+        off3m: Number(document.getElementById('oplOff3m').value) || 0,
+        off6m: Number(document.getElementById('oplOff6m').value) || 0,
+        off12m: Number(document.getElementById('oplOff12m').value) || 0,
         discountAllowed: document.getElementById('oplDiscAllowed').checked,
         slotIds
       };
@@ -1611,6 +1750,9 @@
         document.getElementById('oplName').value = pl.name;
         document.getElementById('oplPrice').value = pl.price;
         document.getElementById('oplRegFee').value = pl.regFee;
+        document.getElementById('oplOff3m').value = pl.off3m ?? 5;
+        document.getElementById('oplOff6m').value = pl.off6m ?? 10;
+        document.getElementById('oplOff12m').value = pl.off12m ?? 15;
         document.getElementById('oplDiscAllowed').checked = !!pl.discountAllowed;
         document.querySelectorAll('input[name="oplSlotChk"]').forEach((c) => {
           c.checked = (pl.slotIds || []).includes(c.value);
