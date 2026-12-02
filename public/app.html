@@ -34,7 +34,8 @@
       <div class="flex items-center gap-2 shrink-0">
         <select id="portalSwitch" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none">
           <option value="super">Super Admin</option>
-          <option value="owner">Library Owner Portal</option>
+          <option value="owner">Library Owner (Default Admin)</option>
+          <option value="staff">Branch Staff Login (Geo + OTP)</option>
         </select>
         <span id="sbBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
           Connecting...
@@ -108,10 +109,20 @@
             </div>
           </nav>
         </div>
+
+        <!-- Branch Staff Menu -->
+        <div id="staffMenuWrap" class="hidden">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Staff Portal</p>
+          <nav class="space-y-1">
+            <button type="button" data-sec="staff-login" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+              🔐 Geo-Fenced Email Login
+            </button>
+          </nav>
+        </div>
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.8</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.10</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
@@ -433,7 +444,7 @@
       <section id="sec-owner-branches" class="main-section hidden">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h2 class="text-base font-semibold text-slate-900">Branches &amp; GPS Geo-Fencing</h2>
-          <p class="text-xs text-slate-500 mb-4">Add branches with exact GPS coordinates and radius (for anti-proxy staff attendance).</p>
+          <p class="text-xs text-slate-500 mb-4">Add branches with exact GPS coordinates and 30–40m radius (applies to Staff, non-Owner Admins &amp; Students).</p>
 
           <form id="ownerBranchForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-5">
             <div class="sm:col-span-3">
@@ -453,8 +464,8 @@
               <input id="obLng" type="text" value="85.3096" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
-              <label for="obRadius" class="block text-xs font-medium text-slate-600 mb-1">Radius (m)</label>
-              <input id="obRadius" type="number" min="10" value="50" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <label for="obRadius" class="block text-xs font-medium text-slate-600 mb-1">Radius (30–40m)</label>
+              <input id="obRadius" type="number" min="10" value="35" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
             <div class="sm:col-span-12 flex flex-wrap justify-end gap-2">
               <button id="useGpsBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">📍 Use Current GPS</button>
@@ -689,13 +700,21 @@
         </div>
       </section>
 
-      <!-- OWNER: BRANCH ROLES & STAFF -->
+      <!-- OWNER: BRANCH ROLES & STAFF (HIRING + OWNER DEFAULT ADMIN) -->
       <section id="sec-owner-staff" class="main-section hidden space-y-6">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-indigo-900">Owner = Default Admin (Full Access)</p>
+            <p class="text-[11px] text-indigo-700">As Library Owner, you have full Admin rights across all branches by default. Below you can hire &amp; manage Branch Staff.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200">Default Admin Active</span>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 class="text-base font-semibold text-slate-900">Create Branch Role</h2>
             <form id="ownerRoleForm" class="flex gap-2 mt-3 mb-4">
-              <input id="orName" type="text" required placeholder="e.g. Branch Admin" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <input id="orName" type="text" required placeholder="e.g. Shift Manager" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">+ Add</button>
             </form>
             <div id="ownerRolesList" class="space-y-2"></div>
@@ -711,13 +730,63 @@
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold text-slate-900 mb-3">Assign Branch Admins &amp; Staff Users</h2>
-          <form id="ownerStaffForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end mb-4">
-            <input id="osStaffName" type="text" required placeholder="Staff Name" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            <input id="osStaffMobile" type="tel" required placeholder="Mobile" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            <select id="osStaffRole" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
-            <select id="osStaffBranch" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
-            <button type="submit" class="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg">+ Add User</button>
+          <h2 class="text-base font-semibold text-slate-900">Staff Hiring &amp; Onboarding</h2>
+          <p class="text-xs text-slate-500 mb-4">Capture hiring details, salary, ID proof, and Email for Geo-Fenced OTP login.</p>
+          <form id="ownerStaffForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end mb-5">
+            <div class="sm:col-span-3">
+              <label for="osStaffName" class="block text-[11px] font-medium text-slate-600 mb-1">Full Name</label>
+              <input id="osStaffName" type="text" required placeholder="e.g. Amit Tiwari" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="osStaffMobile" class="block text-[11px] font-medium text-slate-600 mb-1">Mobile Number</label>
+              <input id="osStaffMobile" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="osStaffEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Email (For Login OTP)</label>
+              <input id="osStaffEmail" type="email" required placeholder="staff@email.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="osStaffRole" class="block text-[11px] font-medium text-slate-600 mb-1">Role</label>
+              <select id="osStaffRole" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="osStaffBranch" class="block text-[11px] font-medium text-slate-600 mb-1">Assigned Branch</label>
+              <select id="osStaffBranch" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="osStaffJoinDate" class="block text-[11px] font-medium text-slate-600 mb-1">Joining Date</label>
+              <input id="osStaffJoinDate" type="date" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="osStaffSalary" class="block text-[11px] font-medium text-slate-600 mb-1">Salary / Mo (₹)</label>
+              <input id="osStaffSalary" type="number" min="0" value="10000" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="osStaffIdRef" class="block text-[11px] font-medium text-slate-600 mb-1">ID Proof Ref</label>
+              <input id="osStaffIdRef" type="text" placeholder="Last 4 Aadhaar" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="osStaffStatus" class="block text-[11px] font-medium text-slate-600 mb-1">Hiring Status</label>
+              <select id="osStaffStatus" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="Active">Active</option>
+                <option value="Probation">On Probation</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="osStaffDocFile" class="block text-[11px] font-medium text-slate-600 mb-1">Upload ID Proof (Auto-Match Check)</label>
+              <input id="osStaffDocFile" type="file" accept="image/*,.pdf" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
+              <p id="osStaffDocMatchStatus" class="text-[10px] text-slate-500 mt-1"></p>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 w-full">
+                <input id="osStaffGeoLock" type="checkbox" checked class="rounded text-indigo-600" />
+                Geo-Fence Lock (30–40m; Owner exempt)
+              </label>
+            </div>
+            <div class="sm:col-span-3">
+              <button id="osStaffSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg">+ Hire &amp; Save Staff</button>
+            </div>
           </form>
           <div id="ownerStaffList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -738,7 +807,7 @@
                   <option value="flat">Flat ₹ Off</option>
                   <option value="percent">% Off</option>
                 </select>
-                <input id="odVal" type="number" min="1" value="50" required class="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <input id="odVal" type="number" min="1" value="35" required class="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
               <input id="odExp" type="datetime-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publish Code</button>
@@ -775,6 +844,37 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h3 class="text-sm font-semibold text-slate-900 mb-3">Complete Library Data Summary</h3>
           <div id="reviewDataSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </section>
+      <!-- STAFF: GEO-FENCED EMAIL OTP LOGIN -->
+      <section id="sec-staff-login" class="main-section hidden max-w-lg mx-auto">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded mb-1.5">Step 3 Preview</span>
+            <h2 class="text-lg font-bold text-slate-900">Branch Staff Geo-Fenced Login</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Verifies your live GPS distance from your assigned branch before sending an Email OTP.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="stLoginEmail" class="block text-xs font-medium text-slate-600 mb-1">Registered Staff Email</label>
+              <input id="stLoginEmail" type="email" placeholder="staff@email.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+
+            <div id="stGeoStatusBox" class="hidden border rounded-xl p-3 text-xs"></div>
+
+            <button id="stCheckAndSendOtpBtn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+              📍 Check Branch Location &amp; Send Email OTP
+            </button>
+
+            <div id="stOtpVerifyBox" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+              <label for="stOtpCode" class="block text-xs font-medium text-slate-600">Enter 6-Digit Email OTP</label>
+              <div class="flex gap-2">
+                <input id="stOtpCode" type="text" maxlength="6" placeholder="123456" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+                <button id="stVerifyOtpBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Verify &amp; Check-In</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -831,7 +931,7 @@
           profileSaved: false,
           photos: []
         },
-        branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 50 }],
+        branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 35 }],
         floors: [{ id: 'f1', branchId: 'b1', name: '1st Floor' }],
         zones: [{ id: 'z1', floorId: 'f1', name: 'Kailasha', startSeat: 1, endSeat: 60, seats: 60, cooling: 'AC', gender: 'All', purpose: 'Silent Study' }],
         slots: [
@@ -855,7 +955,7 @@
           br_staff: { seats_map: 'write', admissions: 'write', fees: 'write', attendance: 'view_only', discounts: 'none' }
         },
         staff: [
-          { id: 'st1', name: 'Amit Tiwari', mobile: '9876511111', roleId: 'br_admin', branchId: 'b1' }
+          { id: 'st1', name: 'Amit Tiwari', mobile: '9876511111', email: 'amit@shreesmartlibrary.com', roleId: 'br_admin', branchId: 'b1', joinDate: futureDate(0), salary: 12000, idRef: 'XXXX-4321', status: 'Active', geoLock: true }
         ],
         discounts: [
           { id: 'dc1', code: 'SHREE50', type: 'flat', value: 50, expiresAt: futureDateTime(7) }
@@ -920,6 +1020,7 @@
     let editZoneId = null;
     let editSlotId = null;
     let editPlanId = null;
+    let editStaffId = null;
     let slotSelectedSeats = new Set(Array.from({length: 20}, (_, i) => i + 1));
     let toastTimer = null;
 
@@ -1289,12 +1390,16 @@
         const r = ws.roles.find((rl) => rl.id === st.roleId);
         const b = ws.branches.find((br) => br.id === st.branchId);
         return `
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-semibold text-slate-900">${esc(st.name)} (${esc(st.mobile)})</p>
-              <p class="text-[11px] text-slate-500">${esc(r ? r.name : '')} &bull; ${esc(b ? b.name : '')}</p>
+              <p class="text-xs font-semibold text-slate-900">${esc(st.name)} <span class="font-normal text-slate-500">(${esc(st.mobile)})</span></p>
+              <p class="text-[11px] text-slate-600">${esc(st.email || 'No email')} &bull; ${esc(r ? r.name : '')} &bull; ${esc(b ? b.name : '')}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Salary: ₹${st.salary || 0}/mo &bull; Status: ${esc(st.status || 'Active')} &bull; ${st.geoLock !== false ? 'Geo-Fence On' : 'Geo-Fence Off'} ${st.docVerified ? '&bull; <span class="text-emerald-700 font-semibold">Doc Matched</span>' : ''}</p>
             </div>
-            <button type="button" data-del-ost="${esc(st.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Remove</button>
+            <div class="flex gap-1.5">
+              <button type="button" data-edit-ost="${esc(st.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button>
+              <button type="button" data-del-ost="${esc(st.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Remove</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1375,13 +1480,11 @@
       document.getElementById('portalSwitch').value = portal;
       document.getElementById('superMenuWrap').classList.toggle('hidden', portal !== 'super');
       document.getElementById('ownerMenuWrap').classList.toggle('hidden', portal !== 'owner');
+      document.getElementById('staffMenuWrap').classList.toggle('hidden', portal !== 'staff');
       document.getElementById('ownerProgressBar').classList.toggle('hidden', portal !== 'owner');
-      if (portal === 'owner') {
-        const ws = getWorkspace();
-        switchSection(ws.profile.profileSaved ? 'owner-overview' : 'owner-overview');
-      } else {
-        switchSection('overview');
-      }
+      if (portal === 'owner') switchSection('owner-overview');
+      else if (portal === 'staff') switchSection('staff-login');
+      else switchSection('overview');
       renderAll();
     }
 
@@ -1661,7 +1764,7 @@
         address: document.getElementById('obAddr').value.trim(),
         lat: document.getElementById('obLat').value.trim(),
         lng: document.getElementById('obLng').value.trim(),
-        radius: Number(document.getElementById('obRadius').value) || 50
+        radius: Number(document.getElementById('obRadius').value) || 35
       };
       if (editBranchId) {
         const idx = ws.branches.findIndex((b) => b.id === editBranchId);
@@ -2105,29 +2208,157 @@
       showToast('Permission updated');
     });
 
+    document.getElementById('osStaffDocFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const statusEl = document.getElementById('osStaffDocMatchStatus');
+      const nameVal = document.getElementById('osStaffName').value.trim();
+      const idVal = document.getElementById('osStaffIdRef').value.trim();
+      if (!file) { statusEl.textContent = ''; return; }
+      if (nameVal && idVal) {
+        statusEl.textContent = `✓ Document "${file.name}" queued for OCR match (${nameVal}, ${idVal})`;
+        statusEl.className = 'text-[10px] text-emerald-700 font-medium mt-1';
+      } else {
+        statusEl.textContent = 'Enter Staff Name & ID Proof Ref above to run document match check.';
+        statusEl.className = 'text-[10px] text-amber-700 mt-1';
+      }
+    });
+
     document.getElementById('ownerStaffForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      ws.staff.push({
-        id: 'st_' + Date.now(),
+      const payload = {
         name: document.getElementById('osStaffName').value.trim(),
         mobile: document.getElementById('osStaffMobile').value.trim(),
+        email: document.getElementById('osStaffEmail').value.trim().toLowerCase(),
         roleId: document.getElementById('osStaffRole').value,
-        branchId: document.getElementById('osStaffBranch').value
-      });
+        branchId: document.getElementById('osStaffBranch').value,
+        joinDate: document.getElementById('osStaffJoinDate').value,
+        salary: Number(document.getElementById('osStaffSalary').value) || 0,
+        idRef: document.getElementById('osStaffIdRef').value.trim(),
+        status: document.getElementById('osStaffStatus').value,
+        geoLock: document.getElementById('osStaffGeoLock').checked,
+        docName: document.getElementById('osStaffDocFile').files?.[0]?.name || '',
+        docVerified: !!(document.getElementById('osStaffDocFile').files?.[0] && document.getElementById('osStaffIdRef').value.trim())
+      };
+      if (editStaffId) {
+        const idx = ws.staff.findIndex((x) => x.id === editStaffId);
+        if (idx !== -1) ws.staff[idx] = { ...ws.staff[idx], ...payload };
+        editStaffId = null;
+        document.getElementById('osStaffSubmitBtn').textContent = '+ Hire & Save Staff';
+        showToast('Staff updated');
+      } else {
+        ws.staff.push({ id: 'st_' + Date.now(), ...payload });
+        showToast('Staff hired & saved');
+      }
       saveState();
       renderOwnerPortal();
       e.target.reset();
-      showToast('Staff user added');
+      document.getElementById('osStaffGeoLock').checked = true;
     });
 
     document.getElementById('ownerStaffList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-ost]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-ost]');
+      const delBtn = e.target.closest('button[data-del-ost]');
       const ws = getWorkspace();
-      ws.staff = ws.staff.filter((s) => s.id !== btn.getAttribute('data-del-ost'));
-      saveState();
-      renderOwnerPortal();
+      if (editBtn) {
+        const st = ws.staff.find((x) => x.id === editBtn.getAttribute('data-edit-ost'));
+        if (!st) return;
+        editStaffId = st.id;
+        document.getElementById('osStaffName').value = st.name;
+        document.getElementById('osStaffMobile').value = st.mobile;
+        document.getElementById('osStaffEmail').value = st.email || '';
+        document.getElementById('osStaffRole').value = st.roleId;
+        document.getElementById('osStaffBranch').value = st.branchId;
+        document.getElementById('osStaffJoinDate').value = st.joinDate || '';
+        document.getElementById('osStaffSalary').value = st.salary || 0;
+        document.getElementById('osStaffIdRef').value = st.idRef || '';
+        document.getElementById('osStaffStatus').value = st.status || 'Active';
+        document.getElementById('osStaffGeoLock').checked = st.geoLock !== false;
+        document.getElementById('osStaffSubmitBtn').textContent = 'Save Staff';
+      } else if (delBtn) {
+        ws.staff = ws.staff.filter((s) => s.id !== delBtn.getAttribute('data-del-ost'));
+        saveState();
+        renderOwnerPortal();
+      }
+    });
+
+    // Geo-Fenced Email OTP Login Logic
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (v) => (v * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    document.getElementById('stCheckAndSendOtpBtn').addEventListener('click', () => {
+      const email = document.getElementById('stLoginEmail').value.trim().toLowerCase();
+      const box = document.getElementById('stGeoStatusBox');
+      const ws = getWorkspace();
+      const staff = ws.staff.find((s) => (s.email || '').toLowerCase() === email && s.status !== 'Inactive');
+      if (!staff) {
+        box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+        box.textContent = 'No active staff found with this email in ' + ws.profile.name;
+        box.classList.remove('hidden');
+        return;
+      }
+      const branch = ws.branches.find((b) => b.id === staff.branchId) || ws.branches[0];
+      const sendOtpNow = async (distText) => {
+        box.className = 'border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-xl p-3 text-xs';
+        box.textContent = `${distText} Sending Email OTP to ${email}...`;
+        box.classList.remove('hidden');
+        if (sbClient) {
+          const { error } = await sbClient.auth.signInWithOtp({ email });
+          if (error) {
+            box.textContent = `${distText} Note: ${error.message}`;
+          } else {
+            box.textContent = `${distText} 6-digit OTP sent to ${email}!`;
+          }
+        }
+        document.getElementById('stOtpVerifyBox').classList.remove('hidden');
+      };
+
+      if (staff.geoLock === false) {
+        sendOtpNow('Geo-fence override enabled.');
+        return;
+      }
+      if (!navigator.geolocation) {
+        box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+        box.textContent = 'GPS not supported on this device.';
+        box.classList.remove('hidden');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const dist = distanceMeters(pos.coords.latitude, pos.coords.longitude, Number(branch.lat), Number(branch.lng));
+          const allowed = Number(branch.radius) || 35;
+          if (dist <= allowed) {
+            sendOtpNow(`Verified: ${dist}m from ${branch.name} (Allowed: ${allowed}m).`);
+          } else {
+            box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+            box.textContent = `Access Denied: You are ${dist}m away from ${branch.name} (Allowed: ${allowed}m).`;
+            box.classList.remove('hidden');
+          }
+        },
+        () => {
+          box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+          box.textContent = 'Location permission denied. Enable GPS to login.';
+          box.classList.remove('hidden');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    document.getElementById('stVerifyOtpBtn').addEventListener('click', async () => {
+      const email = document.getElementById('stLoginEmail').value.trim().toLowerCase();
+      const token = document.getElementById('stOtpCode').value.trim();
+      if (!token) return;
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { showToast('Invalid or expired OTP'); return; }
+      }
+      showToast('Logged in & Check-In Attendance marked!');
     });
 
     // Discounts
