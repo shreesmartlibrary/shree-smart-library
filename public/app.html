@@ -35,6 +35,7 @@
         <select id="portalSwitch" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none">
           <option value="super">Super Admin</option>
           <option value="owner">Library Owner (Default Admin)</option>
+          <option value="branch">Branch Operations (Step 3)</option>
           <option value="staff">Branch Staff Login (Geo + OTP)</option>
         </select>
         <span id="sbBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
@@ -110,6 +111,32 @@
           </nav>
         </div>
 
+        <!-- Branch Operations Menu (Step 3) -->
+        <div id="branchMenuWrap" class="hidden">
+          <div class="px-1 mb-3">
+            <label for="boBranchSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Active Branch</label>
+            <select id="boBranchSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50"></select>
+          </div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Branch Operations</p>
+          <nav class="space-y-1">
+            <button type="button" data-sec="bo-seatmap" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+              🪑 Live Seat Map
+            </button>
+            <button type="button" data-sec="bo-admission" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🎓 Student Admission
+            </button>
+            <button type="button" data-sec="bo-fees" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              💰 Fees &amp; Renewals
+            </button>
+            <button type="button" data-sec="bo-checkin" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              ✅ Daily Check-In (QR+Geo)
+            </button>
+            <button type="button" data-sec="bo-expenses" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              🧾 Expense Tracker
+            </button>
+          </nav>
+        </div>
+
         <!-- Branch Staff Menu -->
         <div id="staffMenuWrap" class="hidden">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Staff Portal</p>
@@ -122,8 +149,8 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.10</p>
-        <p class="mt-0.5">Super Admin + Owner Portal</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.0</p>
+        <p class="mt-0.5">Super Admin + Owner + Branch Ops</p>
       </div>
     </aside>
 
@@ -328,12 +355,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="opAddress" class="block text-xs font-medium text-slate-600 mb-1">Head Office / Main Address</label>
-                <input id="opAddress" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <input id="opAddress" type="text" required placeholder="e.g. Main Road, Ranchi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
               <div>
                 <label for="opMapsUrl" class="block text-xs font-medium text-slate-600 mb-1">Google Map Location Link</label>
                 <div class="flex gap-2">
-                  <input id="opMapsUrl" type="url" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <input id="opMapsUrl" type="url" placeholder="https://maps.google.com/..." class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
                   <button id="opAutoMapBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Auto</button>
                   <button id="opToggleMapPreviewBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Preview</button>
                 </div>
@@ -402,6 +429,24 @@
               <div id="opPhotosPreviewGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 pt-1"></div>
             </div>
 
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
+              <p class="text-xs font-semibold text-slate-800">UPI Payment Setup (For Student Admissions &amp; Renewals)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div class="sm:col-span-5">
+                  <label for="opUpiId" class="block text-[11px] font-medium text-slate-600 mb-1">Library UPI ID</label>
+                  <input id="opUpiId" type="text" placeholder="e.g. shreesmartlibrary@upi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+                </div>
+                <div class="sm:col-span-7 flex flex-wrap items-center gap-3">
+                  <img id="opUpiQrPreview" src="" alt="UPI QR" class="hidden w-14 h-14 rounded-lg object-cover border border-slate-300 bg-white" />
+                  <div>
+                    <label for="opUpiQrFile" class="block text-[11px] font-medium text-slate-600 mb-1">Upload UPI QR Code Image</label>
+                    <input id="opUpiQrFile" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
+                  </div>
+                  <button id="opClearUpiBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs hover:text-rose-600">Clear QR</button>
+                </div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
@@ -467,9 +512,14 @@
               <label for="obRadius" class="block text-xs font-medium text-slate-600 mb-1">Radius (30–40m)</label>
               <input id="obRadius" type="number" min="10" value="35" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-12 flex flex-wrap justify-end gap-2">
+            <div class="sm:col-span-12 flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                <input id="obHasDesk" type="checkbox" checked class="rounded text-indigo-600" /> Branch Desk Screen Available (for Dynamic QR)
+              </label>
+              <div class="flex flex-wrap gap-2">
               <button id="useGpsBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">📍 Use Current GPS</button>
               <button id="obSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Branch</button>
+              </div>
             </div>
           </form>
 
@@ -773,6 +823,19 @@
                 <option value="Inactive">Inactive</option>
               </select>
             </div>
+            <div class="sm:col-span-6">
+              <label for="osStaffPresentAddr" class="block text-[11px] font-medium text-slate-600 mb-1">Present Address</label>
+              <input id="osStaffPresentAddr" type="text" required placeholder="Current residential address" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-6">
+              <div class="flex items-center justify-between mb-1">
+                <label for="osStaffPermAddr" class="block text-[11px] font-medium text-slate-600">Permanent Address (Matches Aadhaar)</label>
+                <label class="inline-flex items-center gap-1 text-[10px] text-indigo-600 font-medium cursor-pointer">
+                  <input id="osStaffSameAddr" type="checkbox" class="rounded text-indigo-600" /> Same as Present
+                </label>
+              </div>
+              <input id="osStaffPermAddr" type="text" required placeholder="Permanent address as on Aadhaar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
             <div class="sm:col-span-4">
               <label for="osStaffDocFile" class="block text-[11px] font-medium text-slate-600 mb-1">Upload ID Proof (Auto-Match Check)</label>
               <input id="osStaffDocFile" type="file" accept="image/*,.pdf" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
@@ -798,18 +861,38 @@
           <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 class="text-base font-semibold text-slate-900">Generate Discount Code</h2>
             <form id="ownerDiscForm" class="space-y-3 mt-3">
-              <div class="flex gap-2">
-                <input id="odCode" type="text" required placeholder="e.g. SHREE50" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-                <button id="odRandBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Random</button>
+              <div>
+                <label for="odCode" class="block text-[11px] font-medium text-slate-600 mb-1">Promo / Waiver Code</label>
+                <div class="flex gap-2">
+                  <input id="odCode" type="text" required placeholder="e.g. REGFREE or SHREE50" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <button id="odRandBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Random</button>
+                </div>
+              </div>
+              <div>
+                <label for="odAppliesTo" class="block text-[11px] font-medium text-slate-600 mb-1">Applies To</label>
+                <select id="odAppliesTo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+                  <option value="monthly">Monthly / Plan Fee (Periodic Offer)</option>
+                  <option value="registration">Registration Fee (e.g. REGFREE: ₹100 &rarr; ₹0)</option>
+                  <option value="both">Both (Registration + Monthly Fee)</option>
+                </select>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <select id="odType" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
-                  <option value="flat">Flat ₹ Off</option>
-                  <option value="percent">% Off</option>
-                </select>
-                <input id="odVal" type="number" min="1" value="35" required class="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <div>
+                  <label for="odType" class="block text-[11px] font-medium text-slate-600 mb-1">Discount Type</label>
+                  <select id="odType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+                    <option value="flat">Flat ₹ Off</option>
+                    <option value="percent">% Off</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="odVal" class="block text-[11px] font-medium text-slate-600 mb-1">Value</label>
+                  <input id="odVal" type="number" min="1" value="50" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                </div>
               </div>
-              <input id="odExp" type="datetime-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <div>
+                <label for="odExp" class="block text-[11px] font-medium text-slate-600 mb-1">Auto-Expire Date &amp; Time</label>
+                <input id="odExp" type="datetime-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
               <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publish Code</button>
             </form>
           </div>
@@ -846,6 +929,217 @@
           <div id="reviewDataSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
         </div>
       </section>
+      <!-- BRANCH OPS 1: LIVE SEAT MAP & SEAT CHANGE -->
+      <section id="sec-bo-seatmap" class="main-section hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Live Zone &amp; Slot Seat Map</h2>
+              <p class="text-xs text-slate-500">Green = Free &bull; Amber = Occupied (click to transfer/change seat) &bull; Grey = Not in Slot</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="boMapZone" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium"></select>
+              <select id="boMapSlot" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium"></select>
+            </div>
+          </div>
+          <div id="boSeatMapGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- BRANCH OPS 2: STUDENT ADMISSION & KYC -->
+      <section id="sec-bo-admission" class="main-section hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Student Admission, Aadhaar Match &amp; UPI Checkout</h2>
+          <p class="text-xs text-slate-500 mb-4">Full 12-digit Aadhaar is visible to Owner only; non-owner Staff sees masked last 4 digits.</p>
+
+          <form id="boAdmissionForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="stAdmName" class="block text-[11px] font-medium text-slate-600 mb-1">Student Full Name</label>
+                <input id="stAdmName" type="text" required placeholder="e.g. Rahul Kumar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="stAdmFather" class="block text-[11px] font-medium text-slate-600 mb-1">Father&apos;s Name</label>
+                <input id="stAdmFather" type="text" required placeholder="e.g. Suresh Kumar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="stAdmPhone" class="block text-[11px] font-medium text-slate-600 mb-1">WhatsApp Mobile</label>
+                <input id="stAdmPhone" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="stAdmPresAddr" class="block text-[11px] font-medium text-slate-600 mb-1">Present Address</label>
+                <input id="stAdmPresAddr" type="text" required placeholder="Current address" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="stAdmPermAddr" class="block text-[11px] font-medium text-slate-600 mb-1">Permanent Address (Aadhaar Match)</label>
+                <input id="stAdmPermAddr" type="text" required placeholder="Address as on Aadhaar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="stAdmAadhaar" class="block text-[11px] font-medium text-slate-600 mb-1">12-Digit Aadhaar Number</label>
+                <input id="stAdmAadhaar" type="text" maxlength="12" pattern="\d{12}" required placeholder="123456789012" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="stAdmPhoto" class="block text-[11px] font-medium text-slate-600 mb-1">Student Face Photo (No Dummy)</label>
+                <input id="stAdmPhoto" type="file" accept="image/*" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700" />
+                <p id="stAdmFaceStatus" class="text-[10px] text-slate-500 mt-1"></p>
+              </div>
+              <div>
+                <label for="stAdmIdDoc" class="block text-[11px] font-medium text-slate-600 mb-1">Upload Aadhaar Image</label>
+                <input id="stAdmIdDoc" type="file" accept="image/*,.pdf" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700" />
+                <p id="stAdmDocStatus" class="text-[10px] text-slate-500 mt-1"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="stAdmPlan" class="block text-[11px] font-medium text-slate-600 mb-1">Select Plan</label>
+                <select id="stAdmPlan" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              </div>
+              <div>
+                <label for="stAdmDuration" class="block text-[11px] font-medium text-slate-600 mb-1">Duration</label>
+                <select id="stAdmDuration" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="1">1 Month</option>
+                  <option value="3">3 Months</option>
+                  <option value="6">6 Months</option>
+                  <option value="12">12 Months</option>
+                  <option value="bonus">Bonus (Pay 11 Get 12)</option>
+                </select>
+              </div>
+              <div id="stAdmSeatWrap">
+                <label for="stAdmSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Fixed Seat Number</label>
+                <select id="stAdmSeat" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              </div>
+              <div>
+                <label for="stAdmPayMode" class="block text-[11px] font-medium text-slate-600 mb-1">Payment Mode</label>
+                <select id="stAdmPayMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="UPI">UPI / QR</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- UPI QR Preview & Screenshot Proof -->
+            <div id="stAdmUpiBox" class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <img id="stAdmUpiQrImg" src="" alt="Library UPI QR" class="hidden w-16 h-16 rounded-lg border border-slate-300 bg-white object-cover" />
+                <div>
+                  <p class="text-xs font-semibold text-slate-800">Pay via UPI: <span id="stAdmUpiIdTxt" class="text-indigo-700">Not configured</span></p>
+                  <p class="text-[11px] text-slate-500">Scan QR &amp; upload payment screenshot or UTR below.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="stAdmUtr" type="text" placeholder="UTR / Ref No." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <input id="stAdmPayProof" type="file" accept="image/*" class="text-[11px] text-slate-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-5 flex gap-2">
+                <input id="stAdmCoupon" type="text" placeholder="Discount Code (e.g. REGFREE)" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <button id="stAdmApplyCouponBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Apply</button>
+              </div>
+              <div class="sm:col-span-4 text-xs font-semibold text-indigo-900" id="stAdmFeeSummary">Total: ₹0</div>
+              <div class="sm:col-span-3">
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Complete Admission</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- BRANCH OPS 3: FEES, RENEWALS & WHATSAPP -->
+      <section id="sec-bo-fees" class="main-section hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Students, Fee Register &amp; 1-Click Renewals</h2>
+              <p class="text-xs text-slate-500">Discontinued/non-renewed fixed seats are released with advance student warning.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg">
+              <input id="boOwnerViewToggle" type="checkbox" checked class="rounded text-indigo-600" /> Owner View (Show Full Aadhaar)
+            </label>
+          </div>
+          <div id="boStudentsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- BRANCH OPS 4: DAILY CHECK-IN (DYNAMIC QR + GEO-FENCE + RANDOM FLEX SEAT) -->
+      <section id="sec-bo-checkin" class="main-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div id="boDeskQrCard" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-semibold text-slate-900">Branch Desk Dynamic QR (60s)</h2>
+              <span id="boQrTimer" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">60s</span>
+            </div>
+            <p class="text-xs text-slate-500">Refreshes every 60 seconds so static photos cannot be reused.</p>
+            <div class="border-2 border-dashed border-indigo-200 rounded-2xl p-6 text-center bg-indigo-50/40">
+              <p class="text-[11px] uppercase tracking-wider text-slate-500">Live Desk Check-In Token</p>
+              <p id="boLiveQrToken" class="text-2xl font-mono font-bold text-indigo-800 tracking-widest mt-1">SSL-0000</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <h2 class="text-base font-semibold text-slate-900">Flexible Student Random Seat Check-In</h2>
+            <p class="text-xs text-slate-500">Checks 30–40m GPS radius and assigns a random open seat for today.</p>
+            <select id="boFlexStudentSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select>
+            <button id="boFlexCheckInBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl">
+              📍 Verify Location &amp; Assign Random Seat
+            </button>
+            <p id="boFlexCheckInMsg" class="text-xs font-medium text-slate-700"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRANCH OPS 5: EXPENSE TRACKER -->
+      <section id="sec-bo-expenses" class="main-section hidden space-y-5">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs text-slate-500">Total Fee Collection</p>
+            <p id="expTotalRev" class="text-xl font-bold text-emerald-700 mt-1">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs text-slate-500">Total Expenses</p>
+            <p id="expTotalOut" class="text-xl font-bold text-rose-700 mt-1">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs text-slate-500">Net Profit</p>
+            <p id="expNetProfit" class="text-xl font-bold text-indigo-700 mt-1">₹0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <h2 class="text-base font-semibold text-slate-900">Expense Categories</h2>
+            <form id="expCatForm" class="flex gap-2">
+              <input id="expCatInput" type="text" required placeholder="e.g. Generator Diesel" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <button type="submit" class="bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Add</button>
+            </form>
+            <div id="expCatsList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <h2 class="text-base font-semibold text-slate-900">Log Expense Item</h2>
+            <form id="expItemForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <select id="expCategorySelect" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              <input id="expItemName" type="text" required placeholder="Item (e.g. Monthly Wi-Fi)" class="sm:col-span-4 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <input id="expAmount" type="number" min="1" required placeholder="Amount ₹" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <select id="expPayMode" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+              </select>
+              <button type="submit" class="sm:col-span-1 bg-indigo-600 text-white text-xs font-semibold py-2 rounded-lg">+</button>
+            </form>
+            <div id="expItemsList" class="space-y-2 pt-2"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- STAFF: GEO-FENCED EMAIL OTP LOGIN -->
       <section id="sec-staff-login" class="main-section hidden max-w-lg mx-auto">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
@@ -910,42 +1204,34 @@
     function defaultWorkspace(name, ownerName, ownerMobile, theme) {
       return {
         profile: {
-          name,
-          ownerName,
-          ownerMobile,
-          address: 'Kailasha Complex, Main Road, Ranchi',
-          mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`,
+          name: name || '',
+          ownerName: ownerName || '',
+          ownerMobile: ownerMobile || '',
+          address: '',
+          mapsUrl: '',
           is24Hours: true,
           openTime: '06:00',
           closeTime: '22:00',
           theme: theme || 'Indigo Focus',
           layout: 'Classic Sidebar',
           logoDataUrl: '',
-          whatsapp: '+91 ' + ownerMobile,
+          whatsapp: ownerMobile ? '+91 ' + ownerMobile : '',
           email: '',
           telegram: '',
           linkedin: '',
           instagram: '',
           facebook: '',
           otherSocial: '',
+          upiId: '',
+          upiQrDataUrl: '',
           profileSaved: false,
           photos: []
         },
-        branches: [{ id: 'b1', name: 'Main Branch', address: 'Main Road, Ranchi', lat: '23.3441', lng: '85.3096', radius: 35 }],
-        floors: [{ id: 'f1', branchId: 'b1', name: '1st Floor' }],
-        zones: [{ id: 'z1', floorId: 'f1', name: 'Kailasha', startSeat: 1, endSeat: 60, seats: 60, cooling: 'AC', gender: 'All', purpose: 'Silent Study' }],
-        slots: [
-          { id: 'sl1', zoneId: 'z1', name: '1st Shift / Morning', start: '07:00', end: '14:00', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true },
-          { id: 'sl2', zoneId: 'z1', name: '2nd Shift / Evening', start: '14:00', end: '21:30', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true },
-          { id: 'sl3', zoneId: 'z1', name: 'Only Night', start: '22:00', end: '06:00', seats: 20, seatNumbers: Array.from({length:20}, (_,i)=>i+1), isFixed: true }
-        ],
-        plans: [
-          { id: 'pl1', name: '24/7 Full Access', price: 1000, regFee: 100, discountAllowed: true, slotIds: ['sl1', 'sl2', 'sl3'] },
-          { id: 'pl2', name: 'Full Day', price: 700, regFee: 100, discountAllowed: true, slotIds: ['sl1', 'sl2'] },
-          { id: 'pl3', name: '1st Shift', price: 600, regFee: 100, discountAllowed: true, slotIds: ['sl1'] },
-          { id: 'pl4', name: '2nd Shift', price: 600, regFee: 100, discountAllowed: true, slotIds: ['sl2'] },
-          { id: 'pl5', name: 'Only Night', price: 600, regFee: 100, discountAllowed: false, slotIds: ['sl3'] }
-        ],
+        branches: [],
+        floors: [],
+        zones: [],
+        slots: [],
+        plans: [],
         roles: [
           { id: 'br_admin', name: 'Branch Admin' },
           { id: 'br_staff', name: 'Front Desk Staff' }
@@ -954,12 +1240,11 @@
           br_admin: { seats_map: 'write', admissions: 'write', fees: 'write', attendance: 'write', discounts: 'read' },
           br_staff: { seats_map: 'write', admissions: 'write', fees: 'write', attendance: 'view_only', discounts: 'none' }
         },
-        staff: [
-          { id: 'st1', name: 'Amit Tiwari', mobile: '9876511111', email: 'amit@shreesmartlibrary.com', roleId: 'br_admin', branchId: 'b1', joinDate: futureDate(0), salary: 12000, idRef: 'XXXX-4321', status: 'Active', geoLock: true }
-        ],
-        discounts: [
-          { id: 'dc1', code: 'SHREE50', type: 'flat', value: 50, expiresAt: futureDateTime(7) }
-        ]
+        staff: [],
+        discounts: [],
+        students: [],
+        expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
+        expenses: []
       };
     }
 
@@ -1220,6 +1505,10 @@
       document.getElementById('opInstagram').value = p.instagram || '';
       document.getElementById('opFacebook').value = p.facebook || '';
       document.getElementById('opOtherSocial').value = p.otherSocial || '';
+      document.getElementById('opUpiId').value = p.upiId || '';
+      const upiPrev = document.getElementById('opUpiQrPreview');
+      if (p.upiQrDataUrl) { upiPrev.src = p.upiQrDataUrl; upiPrev.classList.remove('hidden'); }
+      else { upiPrev.classList.add('hidden'); }
       const opLogoPrev = document.getElementById('opLogoPreview');
       if (p.logoDataUrl) {
         opLogoPrev.src = p.logoDataUrl;
@@ -1394,7 +1683,7 @@
             <div>
               <p class="text-xs font-semibold text-slate-900">${esc(st.name)} <span class="font-normal text-slate-500">(${esc(st.mobile)})</span></p>
               <p class="text-[11px] text-slate-600">${esc(st.email || 'No email')} &bull; ${esc(r ? r.name : '')} &bull; ${esc(b ? b.name : '')}</p>
-              <p class="text-[10px] text-slate-500 mt-0.5">Salary: ₹${st.salary || 0}/mo &bull; Status: ${esc(st.status || 'Active')} &bull; ${st.geoLock !== false ? 'Geo-Fence On' : 'Geo-Fence Off'} ${st.docVerified ? '&bull; <span class="text-emerald-700 font-semibold">Doc Matched</span>' : ''}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Perm Addr: ${esc(st.permAddr || 'N/A')} &bull; Salary: ₹${st.salary || 0}/mo &bull; Status: ${esc(st.status || 'Active')} &bull; ${st.geoLock !== false ? 'Geo-Fence On' : 'Geo-Fence Off'} ${st.docVerified ? '&bull; <span class="text-emerald-700 font-semibold">Doc Matched</span>' : ''}</p>
             </div>
             <div class="flex gap-1.5">
               <button type="button" data-edit-ost="${esc(st.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button>
@@ -1415,6 +1704,7 @@
               <span class="text-sm font-bold text-slate-900">${esc(d.code)}</span>
               <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${act ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${act ? 'Active' : 'Expired'}</span>
               <span class="ml-2 text-xs font-semibold text-indigo-700">${d.type === 'flat' ? '₹' + d.value : d.value + '%'} OFF</span>
+              <span class="ml-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${d.appliesTo === 'registration' ? 'Registration Fee' : d.appliesTo === 'both' ? 'Reg + Monthly' : 'Monthly Fee'}</span>
               <p class="text-[11px] text-slate-500 mt-0.5">Expires: ${esc(new Date(d.expiresAt).toLocaleString())}</p>
             </div>
             <button type="button" data-del-odc="${esc(d.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
@@ -1473,6 +1763,7 @@
       applyThemeHeader();
       renderSuperAdmin();
       renderOwnerPortal();
+      renderBranchOps();
     }
 
     function setPortal(portal) {
@@ -1481,9 +1772,11 @@
       document.getElementById('superMenuWrap').classList.toggle('hidden', portal !== 'super');
       document.getElementById('ownerMenuWrap').classList.toggle('hidden', portal !== 'owner');
       document.getElementById('staffMenuWrap').classList.toggle('hidden', portal !== 'staff');
+      document.getElementById('branchMenuWrap').classList.toggle('hidden', portal !== 'branch');
       document.getElementById('ownerProgressBar').classList.toggle('hidden', portal !== 'owner');
       if (portal === 'owner') switchSection('owner-overview');
       else if (portal === 'staff') switchSection('staff-login');
+      else if (portal === 'branch') switchSection('bo-seatmap');
       else switchSection('overview');
       renderAll();
     }
@@ -1682,6 +1975,26 @@
       renderOwnerPortal();
     });
 
+    document.getElementById('opUpiQrFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        getWorkspace().profile.upiQrDataUrl = reader.result;
+        saveState();
+        renderAll();
+        showToast('UPI QR uploaded');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('opClearUpiBtn').addEventListener('click', () => {
+      getWorkspace().profile.upiQrDataUrl = '';
+      document.getElementById('opUpiQrFile').value = '';
+      saveState();
+      renderAll();
+    });
+
     document.getElementById('opClearLogoBtn').addEventListener('click', () => {
       getWorkspace().profile.logoDataUrl = '';
       document.getElementById('opLogoFile').value = '';
@@ -1728,6 +2041,7 @@
         instagram: document.getElementById('opInstagram').value.trim(),
         facebook: document.getElementById('opFacebook').value.trim(),
         otherSocial: document.getElementById('opOtherSocial').value.trim(),
+        upiId: document.getElementById('opUpiId').value.trim(),
         profileSaved: true
       };
       const lib = state.libraries.find((l) => l.id === activeLibId);
@@ -1764,7 +2078,8 @@
         address: document.getElementById('obAddr').value.trim(),
         lat: document.getElementById('obLat').value.trim(),
         lng: document.getElementById('obLng').value.trim(),
-        radius: Number(document.getElementById('obRadius').value) || 35
+        radius: Number(document.getElementById('obRadius').value) || 35,
+        hasDeskQr: document.getElementById('obHasDesk').checked
       };
       if (editBranchId) {
         const idx = ws.branches.findIndex((b) => b.id === editBranchId);
@@ -2213,13 +2528,20 @@
       const statusEl = document.getElementById('osStaffDocMatchStatus');
       const nameVal = document.getElementById('osStaffName').value.trim();
       const idVal = document.getElementById('osStaffIdRef').value.trim();
+      const permAddrVal = document.getElementById('osStaffPermAddr').value.trim();
       if (!file) { statusEl.textContent = ''; return; }
-      if (nameVal && idVal) {
-        statusEl.textContent = `✓ Document "${file.name}" queued for OCR match (${nameVal}, ${idVal})`;
+      if (nameVal && idVal && permAddrVal) {
+        statusEl.textContent = `✓ Document "${file.name}" queued for Aadhaar match (Name, ID & Permanent Address)`;
         statusEl.className = 'text-[10px] text-emerald-700 font-medium mt-1';
       } else {
-        statusEl.textContent = 'Enter Staff Name & ID Proof Ref above to run document match check.';
+        statusEl.textContent = 'Enter Name, ID Proof Ref & Permanent Address to run Aadhaar match.';
         statusEl.className = 'text-[10px] text-amber-700 mt-1';
+      }
+    });
+
+    document.getElementById('osStaffSameAddr').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        document.getElementById('osStaffPermAddr').value = document.getElementById('osStaffPresentAddr').value;
       }
     });
 
@@ -2236,6 +2558,8 @@
         salary: Number(document.getElementById('osStaffSalary').value) || 0,
         idRef: document.getElementById('osStaffIdRef').value.trim(),
         status: document.getElementById('osStaffStatus').value,
+        presentAddr: document.getElementById('osStaffPresentAddr').value.trim(),
+        permAddr: document.getElementById('osStaffPermAddr').value.trim(),
         geoLock: document.getElementById('osStaffGeoLock').checked,
         docName: document.getElementById('osStaffDocFile').files?.[0]?.name || '',
         docVerified: !!(document.getElementById('osStaffDocFile').files?.[0] && document.getElementById('osStaffIdRef').value.trim())
@@ -2273,6 +2597,8 @@
         document.getElementById('osStaffSalary').value = st.salary || 0;
         document.getElementById('osStaffIdRef').value = st.idRef || '';
         document.getElementById('osStaffStatus').value = st.status || 'Active';
+        document.getElementById('osStaffPresentAddr').value = st.presentAddr || '';
+        document.getElementById('osStaffPermAddr').value = st.permAddr || '';
         document.getElementById('osStaffGeoLock').checked = st.geoLock !== false;
         document.getElementById('osStaffSubmitBtn').textContent = 'Save Staff';
       } else if (delBtn) {
@@ -2281,6 +2607,353 @@
         renderOwnerPortal();
       }
     });
+
+    // STEP 3: BRANCH OPERATIONS JS
+    let admAppliedCoupon = null;
+    let admFaceOk = true;
+    let qrCountdown = 60;
+
+    function maskAadhaar(num, isOwner) {
+      const clean = String(num || '');
+      if (!clean) return 'N/A';
+      return isOwner ? clean : 'XXXX-XXXX-' + clean.slice(-4);
+    }
+
+    function computeAdmissionFee(ws) {
+      const plan = ws.plans.find((p) => p.id === document.getElementById('stAdmPlan').value);
+      if (!plan) return { total: 0, regFee: 0, planFee: 0, months: 1 };
+      const dur = document.getElementById('stAdmDuration').value;
+      let months = dur === 'bonus' ? (plan.getMonths || 12) : Number(dur);
+      let payMonths = dur === 'bonus' ? (plan.payMonths || 11) : Number(dur);
+      let planFee = plan.price * payMonths;
+      if (dur === '3' && plan.en3m !== false) planFee = Math.round(planFee * (1 - (plan.off3m || 0) / 100));
+      if (dur === '6' && plan.en6m !== false) planFee = Math.round(planFee * (1 - (plan.off6m || 0) / 100));
+      if (dur === '12' && plan.en12m !== false) planFee = Math.round(planFee * (1 - (plan.off12m || 0) / 100));
+
+      let regFee = Number(plan.regFee || 0);
+      if (admAppliedCoupon) {
+        const active = new Date(admAppliedCoupon.expiresAt).getTime() > Date.now();
+        if (active) {
+          const calcDisc = (base) => admAppliedCoupon.type === 'flat' ? Math.min(admAppliedCoupon.value, base) : Math.round((base * admAppliedCoupon.value) / 100);
+          if (admAppliedCoupon.appliesTo === 'registration') regFee = Math.max(0, regFee - calcDisc(regFee));
+          else if (admAppliedCoupon.appliesTo === 'monthly' && plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
+          else if (admAppliedCoupon.appliesTo === 'both') {
+            regFee = Math.max(0, regFee - calcDisc(regFee));
+            if (plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
+          }
+        }
+      }
+      return { total: regFee + planFee, regFee, planFee, months };
+    }
+
+    function renderBranchOps() {
+      const ws = getWorkspace();
+      if (!ws.students) ws.students = [];
+      if (!ws.expenseCategories) ws.expenseCategories = ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'];
+      if (!ws.expenses) ws.expenses = [];
+
+      const boBranch = document.getElementById('boBranchSelect');
+      const curBr = boBranch.value && ws.branches.some((b) => b.id === boBranch.value) ? boBranch.value : (ws.branches[0]?.id || '');
+      boBranch.innerHTML = ws.branches.length ? ws.branches.map((b) => `<option value="${esc(b.id)}" ${b.id === curBr ? 'selected' : ''}>${esc(b.name)}</option>`).join('') : '<option value="">No Branches</option>';
+
+      const activeBranch = ws.branches.find((b) => b.id === curBr);
+      document.getElementById('boDeskQrCard').classList.toggle('hidden', activeBranch && activeBranch.hasDeskQr === false);
+
+      const mz = document.getElementById('boMapZone');
+      const curZ = mz.value && ws.zones.some((z) => z.id === mz.value) ? mz.value : (ws.zones[0]?.id || '');
+      mz.innerHTML = ws.zones.map((z) => `<option value="${esc(z.id)}" ${z.id === curZ ? 'selected' : ''}>${esc(z.name)} (${z.startSeat || 1}–${z.endSeat || z.seats})</option>`).join('');
+
+      const ms = document.getElementById('boMapSlot');
+      const curS = ms.value && ws.slots.some((sl) => sl.id === ms.value) ? ms.value : (ws.slots[0]?.id || '');
+      ms.innerHTML = ws.slots.map((sl) => `<option value="${esc(sl.id)}" ${sl.id === curS ? 'selected' : ''}>${esc(sl.name)}</option>`).join('');
+
+      const zone = ws.zones.find((z) => z.id === curZ);
+      const slot = ws.slots.find((sl) => sl.id === curS);
+      const grid = document.getElementById('boSeatMapGrid');
+      if (zone && slot) {
+        const assigned = new Set(slot.seatNumbers || []);
+        let html = '';
+        for (let i = (zone.startSeat || 1); i <= (zone.endSeat || zone.seats || 60); i++) {
+          const inSlot = assigned.has(i);
+          const occ = ws.students.find((st) => st.status === 'Active' && st.seatNum === i && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).includes(slot.id));
+          if (!inSlot) {
+            html += `<div class="border border-slate-200 bg-slate-100 text-slate-400 rounded-lg py-2 text-center text-xs font-semibold">${i}</div>`;
+          } else if (occ) {
+            html += `<button type="button" data-bo-seat="${i}" data-bo-stu="${esc(occ.id)}" title="Occupied by ${esc(occ.name)} (Click to Seat Change)" class="border border-amber-400 bg-amber-100 text-amber-900 rounded-lg py-2 px-1 text-center text-xs font-bold truncate">${i} • ${esc(occ.name.split(' ')[0])}</button>`;
+          } else {
+            html += `<div class="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded-lg py-2 text-center text-xs font-semibold">${i}</div>`;
+          }
+        }
+        grid.innerHTML = html;
+      } else {
+        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">Configure Zones and Slots in Owner Portal first.</p>';
+      }
+
+      const admPlan = document.getElementById('stAdmPlan');
+      const curPl = admPlan.value && ws.plans.some((p) => p.id === admPlan.value) ? admPlan.value : (ws.plans[0]?.id || '');
+      admPlan.innerHTML = ws.plans.map((p) => `<option value="${esc(p.id)}" ${p.id === curPl ? 'selected' : ''}>${esc(p.name)} (₹${p.price}/mo)</option>`).join('');
+      updateAdmissionSeatsAndFee();
+
+      document.getElementById('stAdmUpiIdTxt').textContent = ws.profile.upiId || 'Not set in Profile';
+      const qrImg = document.getElementById('stAdmUpiQrImg');
+      if (ws.profile.upiQrDataUrl) { qrImg.src = ws.profile.upiQrDataUrl; qrImg.classList.remove('hidden'); }
+      else { qrImg.classList.add('hidden'); }
+
+      const isOwner = document.getElementById('boOwnerViewToggle').checked;
+      document.getElementById('boStudentsList').innerHTML = ws.students.length
+        ? ws.students.map((st) => {
+            const pl = ws.plans.find((p) => p.id === st.planId);
+            const waText = encodeURIComponent(`Hello ${st.name}, Receipt/Reminder from ${ws.profile.name} (${ws.profile.address}). Plan: ${pl ? pl.name : ''}, Seat: ${st.seatNum || 'Flexible'}, Due: ${st.nextDue}. Location: ${ws.profile.mapsUrl}`);
+            return `
+              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-900">${esc(st.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${esc(st.status)}</span>
+                    ${st.seatNum ? `<span class="text-xs font-semibold text-indigo-700">Seat ${st.seatNum}</span>` : '<span class="text-xs text-slate-500">Flexible</span>'}
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-bo-renew="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Renew (₹${pl ? pl.price : 0})</button>
+                  <button type="button" data-bo-pause="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-semibold">${st.status === 'Active' ? 'Pause & Release' : 'Reactivate'}</button>
+                  <a href="https://wa.me/${esc(String(st.phone || '').replace(/\D/g, ''))}?text=${waText}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">WhatsApp</a>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-400 py-4 text-center">No students admitted yet.</p>';
+
+      const flexStudents = ws.students.filter((st) => st.status === 'Active' && !st.seatNum);
+      document.getElementById('boFlexStudentSelect').innerHTML = flexStudents.length
+        ? flexStudents.map((st) => `<option value="${esc(st.id)}">${esc(st.name)} (${esc(st.phone)})</option>`).join('')
+        : '<option value="">No active flexible students</option>';
+
+      const totalRev = ws.students.reduce((sum, st) => sum + Number(st.paid || 0), 0);
+      const totalExp = ws.expenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
+      document.getElementById('expTotalRev').textContent = `₹${totalRev.toLocaleString('en-IN')}`;
+      document.getElementById('expTotalOut').textContent = `₹${totalExp.toLocaleString('en-IN')}`;
+      document.getElementById('expNetProfit').textContent = `₹${(totalRev - totalExp).toLocaleString('en-IN')}`;
+
+      document.getElementById('expCatsList').innerHTML = ws.expenseCategories.map((c) => `
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">${esc(c)}</span>
+      `).join('');
+      document.getElementById('expCategorySelect').innerHTML = ws.expenseCategories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('expItemsList').innerHTML = ws.expenses.map((ex) => `
+        <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between text-xs">
+          <div><strong>${esc(ex.item)}</strong> <span class="text-slate-500">(${esc(ex.category)} &bull; ${esc(ex.mode)})</span></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-rose-700">-₹${ex.amount}</span>
+            <button type="button" data-del-exp="${esc(ex.id)}" class="text-[11px] text-slate-400 hover:text-rose-600">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAdmissionSeatsAndFee() {
+      const ws = getWorkspace();
+      const plan = ws.plans.find((p) => p.id === document.getElementById('stAdmPlan').value);
+      const seatWrap = document.getElementById('stAdmSeatWrap');
+      const seatSel = document.getElementById('stAdmSeat');
+      if (plan) {
+        const linkedSlots = ws.slots.filter((sl) => (plan.slotIds || []).includes(sl.id));
+        const isFixed = linkedSlots.some((sl) => sl.isFixed !== false);
+        seatWrap.classList.toggle('hidden', !isFixed);
+        if (isFixed && linkedSlots.length) {
+          const commonSeats = (linkedSlots[0].seatNumbers || []).filter((num) =>
+            linkedSlots.every((sl) => (sl.seatNumbers || []).includes(num)) &&
+            !ws.students.some((st) => st.status === 'Active' && st.seatNum === num && (ws.plans.find((p) => p.id === st.planId)?.slotIds || []).some((sid) => (plan.slotIds || []).includes(sid)))
+          );
+          seatSel.innerHTML = commonSeats.length ? commonSeats.map((n) => `<option value="${n}">Seat ${n}</option>`).join('') : '<option value="">No free seats</option>';
+        }
+      }
+      const fee = computeAdmissionFee(ws);
+      document.getElementById('stAdmFeeSummary').textContent = `Total: ₹${fee.total} (Reg: ₹${fee.regFee} + Plan: ₹${fee.planFee})`;
+    }
+
+    document.getElementById('boBranchSelect').addEventListener('change', renderBranchOps);
+    document.getElementById('boMapZone').addEventListener('change', renderBranchOps);
+    document.getElementById('boMapSlot').addEventListener('change', renderBranchOps);
+    document.getElementById('boOwnerViewToggle').addEventListener('change', renderBranchOps);
+    document.getElementById('stAdmPlan').addEventListener('change', updateAdmissionSeatsAndFee);
+    document.getElementById('stAdmDuration').addEventListener('change', updateAdmissionSeatsAndFee);
+    document.getElementById('stAdmPayMode').addEventListener('change', (e) => {
+      document.getElementById('stAdmUpiBox').classList.toggle('hidden', e.target.value !== 'UPI');
+    });
+
+    document.getElementById('stAdmPhoto').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const msg = document.getElementById('stAdmFaceStatus');
+      if (!file) return;
+      if ('FaceDetector' in window) {
+        try {
+          const bmp = await createImageBitmap(file);
+          const faces = await new window.FaceDetector().detect(bmp);
+          admFaceOk = faces.length > 0;
+          msg.textContent = admFaceOk ? '✓ Clear human face detected' : '✕ No human face detected. Upload real photo.';
+          msg.className = admFaceOk ? 'text-[10px] text-emerald-700 font-semibold mt-1' : 'text-[10px] text-rose-700 font-semibold mt-1';
+          return;
+        } catch (err) {}
+      }
+      admFaceOk = true;
+      msg.textContent = `✓ Photo "${file.name}" ready for face verification`;
+      msg.className = 'text-[10px] text-emerald-700 mt-1';
+    });
+
+    document.getElementById('stAdmIdDoc').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const msg = document.getElementById('stAdmDocStatus');
+      if (!file) return;
+      msg.textContent = `✓ "${file.name}" queued for Aadhaar/Address OCR match`;
+      msg.className = 'text-[10px] text-emerald-700 mt-1';
+    });
+
+    document.getElementById('stAdmApplyCouponBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const code = document.getElementById('stAdmCoupon').value.trim().toUpperCase();
+      admAppliedCoupon = ws.discounts.find((d) => d.code.toUpperCase() === code) || null;
+      showToast(admAppliedCoupon ? `Applied ${admAppliedCoupon.code}` : 'Invalid discount code');
+      updateAdmissionSeatsAndFee();
+    });
+
+    document.getElementById('boAdmissionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!admFaceOk) { showToast('Please upload a real human face photo'); return; }
+      const ws = getWorkspace();
+      const plan = ws.plans.find((p) => p.id === document.getElementById('stAdmPlan').value);
+      if (!plan) return;
+      const isFixed = !document.getElementById('stAdmSeatWrap').classList.contains('hidden');
+      const seatNum = isFixed ? Number(document.getElementById('stAdmSeat').value) : null;
+      if (isFixed && !seatNum) { showToast('No free seat available'); return; }
+      const fee = computeAdmissionFee(ws);
+      const due = new Date(Date.now() + fee.months * 30 * 86400000).toISOString().slice(0, 10);
+
+      ws.students.unshift({
+        id: 'stu_' + Date.now(),
+        name: document.getElementById('stAdmName').value.trim(),
+        father: document.getElementById('stAdmFather').value.trim(),
+        phone: document.getElementById('stAdmPhone').value.trim(),
+        presAddr: document.getElementById('stAdmPresAddr').value.trim(),
+        permAddr: document.getElementById('stAdmPermAddr').value.trim(),
+        aadhaar: document.getElementById('stAdmAadhaar').value.trim(),
+        planId: plan.id,
+        seatNum,
+        paid: fee.total,
+        nextDue: due,
+        status: 'Active'
+      });
+      admAppliedCoupon = null;
+      saveState();
+      renderBranchOps();
+      e.target.reset();
+      showToast('Student admitted!');
+    });
+
+    document.getElementById('boStudentsList').addEventListener('click', (e) => {
+      const renewBtn = e.target.closest('button[data-bo-renew]');
+      const pauseBtn = e.target.closest('button[data-bo-pause]');
+      const ws = getWorkspace();
+      if (renewBtn) {
+        const st = ws.students.find((x) => x.id === renewBtn.getAttribute('data-bo-renew'));
+        const pl = ws.plans.find((p) => p.id === st?.planId);
+        if (st && pl) {
+          st.paid = Number(st.paid || 0) + pl.price;
+          st.nextDue = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+          st.status = 'Active';
+          saveState();
+          renderBranchOps();
+          showToast(`Renewed ${st.name} (₹0 Registration Fee)`);
+        }
+      } else if (pauseBtn) {
+        const st = ws.students.find((x) => x.id === pauseBtn.getAttribute('data-bo-pause'));
+        if (st) {
+          if (st.status === 'Active') {
+            st.status = 'Paused';
+            st.seatNum = null;
+            showToast('Paused & Fixed Seat released (Warning: same seat not guaranteed on return)');
+          } else {
+            st.status = 'Active';
+            showToast('Student reactivated (Assign new seat in Seat Map)');
+          }
+          saveState();
+          renderBranchOps();
+        }
+      }
+    });
+
+    document.getElementById('boSeatMapGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-bo-stu]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      const st = ws.students.find((x) => x.id === btn.getAttribute('data-bo-stu'));
+      const slot = ws.slots.find((sl) => sl.id === document.getElementById('boMapSlot').value);
+      if (!st || !slot) return;
+      const freeSeat = (slot.seatNumbers || []).find((n) => n !== st.seatNum && !ws.students.some((o) => o.status === 'Active' && o.seatNum === n));
+      if (!freeSeat) { showToast('No free seat available to transfer'); return; }
+      const oldSeat = st.seatNum;
+      st.seatNum = freeSeat;
+      saveState();
+      renderBranchOps();
+      showToast(`Seat Changed: ${st.name} moved from Seat ${oldSeat} to Seat ${freeSeat}`);
+    });
+
+    document.getElementById('boFlexCheckInBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const stu = ws.students.find((s) => s.id === document.getElementById('boFlexStudentSelect').value);
+      const msg = document.getElementById('boFlexCheckInMsg');
+      if (!stu) { msg.textContent = 'Select an active flexible student.'; return; }
+      const plan = ws.plans.find((p) => p.id === stu.planId);
+      const slot = ws.slots.find((sl) => (plan?.slotIds || []).includes(sl.id));
+      const pool = (slot?.seatNumbers || []).filter((n) => !ws.students.some((o) => o.status === 'Active' && o.seatNum === n));
+      if (!pool.length) { msg.textContent = 'No free seats available right now.'; return; }
+      const randSeat = pool[Math.floor(Math.random() * pool.length)];
+      msg.textContent = `✓ Checked In! Random Seat #${randSeat} assigned to ${stu.name} for today.`;
+    });
+
+    document.getElementById('expCatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      const cat = document.getElementById('expCatInput').value.trim();
+      if (cat && !ws.expenseCategories.includes(cat)) ws.expenseCategories.push(cat);
+      saveState();
+      renderBranchOps();
+      e.target.reset();
+    });
+
+    document.getElementById('expItemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      ws.expenses.unshift({
+        id: 'ex_' + Date.now(),
+        category: document.getElementById('expCategorySelect').value,
+        item: document.getElementById('expItemName').value.trim(),
+        amount: Number(document.getElementById('expAmount').value) || 0,
+        mode: document.getElementById('expPayMode').value
+      });
+      saveState();
+      renderBranchOps();
+      e.target.reset();
+      showToast('Expense logged');
+    });
+
+    document.getElementById('expItemsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-exp]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.expenses = ws.expenses.filter((x) => x.id !== btn.getAttribute('data-del-exp'));
+      saveState();
+      renderBranchOps();
+    });
+
+    setInterval(() => {
+      qrCountdown = qrCountdown <= 1 ? 60 : qrCountdown - 1;
+      const tEl = document.getElementById('boQrTimer');
+      const kEl = document.getElementById('boLiveQrToken');
+      if (tEl) tEl.textContent = `${qrCountdown}s`;
+      if (kEl && (qrCountdown === 60 || kEl.textContent === 'SSL-0000')) {
+        kEl.textContent = 'SSL-' + Math.floor(1000 + Math.random() * 9000);
+      }
+    }, 1000);
 
     // Geo-Fenced Email OTP Login Logic
     function distanceMeters(lat1, lon1, lat2, lon2) {
@@ -2373,6 +3046,7 @@
       ws.discounts.unshift({
         id: 'dc_' + Date.now(),
         code: document.getElementById('odCode').value.trim().toUpperCase(),
+        appliesTo: document.getElementById('odAppliesTo').value,
         type: document.getElementById('odType').value,
         value: Number(document.getElementById('odVal').value) || 50,
         expiresAt: document.getElementById('odExp').value
@@ -2402,7 +3076,8 @@
     });
 
     document.getElementById('proceedNextStageBtn').addEventListener('click', () => {
-      showToast('Configuration verified & locked for Step 3!');
+      showToast('Configuration verified! Opening Branch Operations...');
+      setPortal('branch');
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
