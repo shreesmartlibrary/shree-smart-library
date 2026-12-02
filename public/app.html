@@ -39,7 +39,7 @@
           <option value="super">Super Admin</option>
           <option value="owner">Library Owner (Default Admin)</option>
           <option value="branch">Admin / Staff Mobile PWA</option>
-          <option value="staff">Branch Staff Login (Geo + OTP)</option>
+          <option value="staff">Admin &amp; Staff Login (Email OTP)</option>
           <option value="student">Student Mobile PWA (Step 4)</option>
         </select>
         <button id="installPwaBtn" type="button" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition">
@@ -179,7 +179,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.1</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.2</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -989,7 +989,7 @@
           <p class="text-xs text-slate-500 mb-4">Full 12-digit Aadhaar is visible to Owner only; non-owner Staff sees masked last 4 digits.</p>
 
           <form id="boAdmissionForm" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label for="stAdmName" class="block text-[11px] font-medium text-slate-600 mb-1">Student Full Name</label>
                 <input id="stAdmName" type="text" required placeholder="e.g. Rahul Kumar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
@@ -1001,6 +1001,10 @@
               <div>
                 <label for="stAdmPhone" class="block text-[11px] font-medium text-slate-600 mb-1">WhatsApp Mobile</label>
                 <input id="stAdmPhone" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="stAdmEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Student Email (for OTP Login)</label>
+                <input id="stAdmEmail" type="email" required placeholder="student@email.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
 
@@ -1180,15 +1184,22 @@
       <section id="sec-staff-login" class="main-section hidden max-w-lg mx-auto">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
           <div>
-            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded mb-1.5">Step 3 Preview</span>
-            <h2 class="text-lg font-bold text-slate-900">Branch Staff Geo-Fenced Login</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Verifies your live GPS distance from your assigned branch before sending an Email OTP.</p>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded mb-1.5">Email OTP Auth</span>
+            <h2 class="text-lg font-bold text-slate-900">Admin &amp; Staff Email OTP Login</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Owner (Admin) logs in via Email OTP from anywhere; Branch Staff/Admin also verifies 30–40m GPS Geo-Fence.</p>
           </div>
 
           <div class="space-y-3">
             <div>
-              <label for="stLoginEmail" class="block text-xs font-medium text-slate-600 mb-1">Registered Staff Email</label>
-              <input id="stLoginEmail" type="email" placeholder="staff@email.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <label for="stLoginRole" class="block text-xs font-medium text-slate-600 mb-1">Login As</label>
+              <select id="stLoginRole" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+                <option value="owner">Library Owner (Default Admin — Email OTP)</option>
+                <option value="staff">Branch Admin / Staff (Geo-Fence + Email OTP)</option>
+              </select>
+            </div>
+            <div>
+              <label for="stLoginEmail" class="block text-xs font-medium text-slate-600 mb-1">Registered Admin / Staff Email</label>
+              <input id="stLoginEmail" type="email" placeholder="admin@library.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
 
             <div id="stGeoStatusBox" class="hidden border rounded-xl p-3 text-xs"></div>
@@ -1221,9 +1232,17 @@
           <a id="stuMapLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">📍 Map</a>
         </div>
 
-        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm">
-          <input id="stuPhoneLoginInput" type="tel" placeholder="Enter Registered Mobile..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300" />
-          <button id="stuPhoneLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Switch</button>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2">
+          <p class="text-[11px] font-semibold text-slate-700">Student / User Email OTP Login</p>
+          <div class="flex items-center gap-2">
+            <input id="stuEmailLoginInput" type="email" placeholder="Enter Registered Email..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300" />
+            <button id="stuSendOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send OTP</button>
+          </div>
+          <div id="stuOtpVerifyBox" class="hidden flex items-center gap-2 pt-1">
+            <input id="stuOtpCode" type="text" maxlength="6" placeholder="6-digit Email OTP" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 tracking-widest" />
+            <button id="stuVerifyOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
+          </div>
+          <p id="stuOtpStatus" class="hidden text-[11px]"></p>
         </div>
 
         <div id="stuIdCard" class="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-5 shadow-md space-y-3"></div>
@@ -1282,6 +1301,7 @@
               <input id="srPhone" type="tel" required placeholder="Mobile Number *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
               <input id="srAadhaar" type="text" maxlength="12" required placeholder="12-Digit Aadhaar *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
+            <input id="srEmail" type="email" required placeholder="Email Address (for OTP Login) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <input id="srPresAddr" type="text" required placeholder="Present Address *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <input id="srPermAddr" type="text" required placeholder="Permanent Address (Aadhaar Match) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <div class="grid grid-cols-2 gap-2">
@@ -3099,6 +3119,7 @@
         name: document.getElementById('stAdmName').value.trim(),
         father: document.getElementById('stAdmFather').value.trim(),
         phone: document.getElementById('stAdmPhone').value.trim(),
+        email: document.getElementById('stAdmEmail').value.trim().toLowerCase(),
         presAddr: document.getElementById('stAdmPresAddr').value.trim(),
         permAddr: document.getElementById('stAdmPermAddr').value.trim(),
         aadhaar: document.getElementById('stAdmAadhaar').value.trim(),
@@ -3231,18 +3252,12 @@
       return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    document.getElementById('stCheckAndSendOtpBtn').addEventListener('click', () => {
+    document.getElementById('stCheckAndSendOtpBtn').addEventListener('click', async () => {
+      const role = document.getElementById('stLoginRole').value;
       const email = document.getElementById('stLoginEmail').value.trim().toLowerCase();
       const box = document.getElementById('stGeoStatusBox');
       const ws = getWorkspace();
-      const staff = ws.staff.find((s) => (s.email || '').toLowerCase() === email && s.status !== 'Inactive');
-      if (!staff) {
-        box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
-        box.textContent = 'No active staff found with this email in ' + ws.profile.name;
-        box.classList.remove('hidden');
-        return;
-      }
-      const branch = ws.branches.find((b) => b.id === staff.branchId) || ws.branches[0];
+
       const sendOtpNow = async (distText) => {
         box.className = 'border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-xl p-3 text-xs';
         box.textContent = `${distText} Sending Email OTP to ${email}...`;
@@ -3258,8 +3273,28 @@
         document.getElementById('stOtpVerifyBox').classList.remove('hidden');
       };
 
+      if (role === 'owner') {
+        const ownerEmail = (ws.profile.email || '').trim().toLowerCase();
+        if (!email || (ownerEmail && email !== ownerEmail)) {
+          box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+          box.textContent = ownerEmail ? `Owner Email mismatch. Registered Owner Email: ${ownerEmail}` : 'Set Library Email in Owner Profile first.';
+          box.classList.remove('hidden');
+          return;
+        }
+        await sendOtpNow('Owner Admin verified.');
+        return;
+      }
+
+      const staff = ws.staff.find((s) => (s.email || '').toLowerCase() === email && s.status !== 'Inactive');
+      if (!staff) {
+        box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+        box.textContent = 'No active staff found with this email in ' + ws.profile.name;
+        box.classList.remove('hidden');
+        return;
+      }
+      const branch = ws.branches.find((b) => b.id === staff.branchId) || ws.branches[0];
       if (staff.geoLock === false) {
-        sendOtpNow('Geo-fence override enabled.');
+        await sendOtpNow('Geo-fence override enabled.');
         return;
       }
       if (!navigator.geolocation) {
@@ -3290,6 +3325,7 @@
     });
 
     document.getElementById('stVerifyOtpBtn').addEventListener('click', async () => {
+      const role = document.getElementById('stLoginRole').value;
       const email = document.getElementById('stLoginEmail').value.trim().toLowerCase();
       const token = document.getElementById('stOtpCode').value.trim();
       if (!token) return;
@@ -3297,8 +3333,13 @@
         const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
         if (error) { showToast('Invalid or expired OTP'); return; }
       }
-      showToast('Logged in! Opening Admin / Staff Mobile PWA...');
-      setPortal('branch');
+      if (role === 'owner') {
+        showToast('Owner Admin verified! Opening Owner Portal...');
+        setPortal('owner');
+      } else {
+        showToast('Staff verified! Opening Admin / Staff Mobile PWA...');
+        setPortal('branch');
+      }
     });
 
     // Discounts
@@ -3536,12 +3577,43 @@
     }
 
     document.getElementById('stuActiveSelect').addEventListener('change', (e) => { activeStudentId = e.target.value; renderStudentPwa(); });
-    document.getElementById('stuPhoneLoginBtn').addEventListener('click', () => {
+    document.getElementById('stuSendOtpBtn').addEventListener('click', async () => {
       const ws = getWorkspace();
-      const ph = document.getElementById('stuPhoneLoginInput').value.trim();
-      const found = ws.students.find((s) => s.phone.includes(ph));
-      if (found) { activeStudentId = found.id; renderStudentPwa(); showToast(`Welcome, ${found.name}`); }
-      else showToast('Mobile number not found');
+      const email = document.getElementById('stuEmailLoginInput').value.trim().toLowerCase();
+      const statusEl = document.getElementById('stuOtpStatus');
+      const found = ws.students.find((s) => (s.email || '').toLowerCase() === email);
+      if (!found) {
+        statusEl.className = 'text-[11px] text-rose-700';
+        statusEl.textContent = 'No student found with this email. Register in "Seats & Self-Register" tab.';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+      statusEl.className = 'text-[11px] text-emerald-700';
+      statusEl.textContent = `Sending 6-digit OTP to ${email}...`;
+      statusEl.classList.remove('hidden');
+      if (sbClient) {
+        const { error } = await sbClient.auth.signInWithOtp({ email });
+        statusEl.textContent = error ? `Note: ${error.message}` : `✓ 6-digit OTP sent to ${email}!`;
+      }
+      document.getElementById('stuOtpVerifyBox').classList.remove('hidden');
+    });
+
+    document.getElementById('stuVerifyOtpBtn').addEventListener('click', async () => {
+      const ws = getWorkspace();
+      const email = document.getElementById('stuEmailLoginInput').value.trim().toLowerCase();
+      const token = document.getElementById('stuOtpCode').value.trim();
+      if (!token) return;
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { showToast('Invalid or expired OTP'); return; }
+      }
+      const found = ws.students.find((s) => (s.email || '').toLowerCase() === email);
+      if (found) {
+        activeStudentId = found.id;
+        document.getElementById('stuOtpVerifyBox').classList.add('hidden');
+        renderStudentPwa();
+        showToast(`Welcome, ${found.name}!`);
+      }
     });
     document.getElementById('stuSeatZoneSel').addEventListener('change', () => renderStudentSeatGrid(getWorkspace()));
     document.getElementById('stuSeatSlotSel').addEventListener('change', () => renderStudentSeatGrid(getWorkspace()));
@@ -3615,6 +3687,7 @@
         name: document.getElementById('srName').value.trim(),
         father: document.getElementById('srFather').value.trim(),
         phone: document.getElementById('srPhone').value.trim(),
+        email: document.getElementById('srEmail').value.trim().toLowerCase(),
         presAddr: document.getElementById('srPresAddr').value.trim(),
         permAddr: document.getElementById('srPermAddr').value.trim(),
         aadhaar: document.getElementById('srAadhaar').value.trim(),
