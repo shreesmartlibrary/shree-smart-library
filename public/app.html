@@ -180,7 +180,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.9</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.11</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -655,6 +655,11 @@
                   <button id="opAddGmbPostBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ Save GMB Post</button>
                 </div>
                 <div id="opGmbPostsList" class="space-y-1.5"></div>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2.5">
+                <p class="text-xs font-bold text-slate-900">GMB Review Reply Templates (1-Click Copy)</p>
+                <div id="opGmbReplyTemplates" class="space-y-2"></div>
               </div>
             </div>
 
@@ -1612,6 +1617,9 @@
             <button id="stuPrintReceiptBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">🖨️ Print</button>
           </div>
           <div id="stuReceiptCard" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2"></div>
+          <a id="stuLeaveReviewBtn" href="#" target="_blank" rel="noopener" class="block text-center w-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold py-2.5 rounded-xl transition">
+            ⭐ Leave a 5-Star Google Review
+          </a>
           <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-indigo-700 pt-1">
             <button type="button" data-open-policy="privacy" class="hover:underline">Privacy Policy</button> &bull;
             <button type="button" data-open-policy="terms" class="hover:underline">Terms</button> &bull;
@@ -2005,6 +2013,17 @@
       const revLink = p.gmbReviewUrl || p.mapsUrl || 'https://maps.google.com/';
       const revTxt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
       document.getElementById('opWaReviewLink').href = `https://wa.me/?text=${encodeURIComponent(revTxt)}`;
+      const gmbTemplates = [
+        ['5-Star Thank You', `Thank you so much for your 5-star review! We're glad you love the peaceful study environment and facilities at ${p.name}. Keep studying hard!`],
+        ['4-Star Feedback', `Thank you for your valuable feedback! We're constantly improving our facilities at ${p.name}. Feel free to share any suggestions with our branch desk.`],
+        ['Issue Resolution', `We apologize for any inconvenience. Please reach out to our Branch Desk or WhatsApp ${p.whatsapp || p.ownerMobile || ''} so we can resolve this right away.`]
+      ];
+      document.getElementById('opGmbReplyTemplates').innerHTML = gmbTemplates.map(([lbl, txt]) => `
+        <div class="bg-white border border-slate-200 rounded-lg p-2.5 flex items-start justify-between gap-2">
+          <div class="text-[11px] text-slate-700"><span class="font-bold text-slate-900">${esc(lbl)}:</span> ${esc(txt)}</div>
+          <button type="button" data-copy-gmb-tpl="${esc(txt)}" class="shrink-0 px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">📋 Copy</button>
+        </div>
+      `).join('');
       document.getElementById('opGmbPostsList').innerHTML = (p.gmbPosts || []).map((gp, idx) => `
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
           <span>${esc(gp.text)} <span class="text-[10px] text-slate-400">(${esc(gp.date)})</span></span>
@@ -2399,168 +2418,7 @@
       saveState();
       renderAll();
       e.target.reset();
-          // v3.5: Download Admission QR + Library Lookup + Nearby Public + Enquiry + 10-min Idle Timeout
-    document.getElementById('opDownloadQrBtn').addEventListener('click', () => {
-      const ws = getWorkspace();
-      const code = ws.profile.libCode || 'LIB01';
-      const url = `${location.origin || 'https://shree-smart-library.vercel.app'}/?lib=${encodeURIComponent(code)}`;
-      if (window.QRCode) {
-        QRCode.toDataURL(url, { width: 420, margin: 2 }, (err, dataUrl) => {
-          if (err) return;
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = `${code}-admission-qr.png`;
-          a.click();
-          showToast(`Downloaded Admission QR (${code})`);
-        });
-      } else {
-        showToast(`Library Code: ${code} (${url})`);
-      }
-    });
-
-    document.getElementById('srPayMode').addEventListener('change', (e) => {
-      document.getElementById('srUpiBox').classList.toggle('hidden', e.target.value === 'Cash');
-    });
-
-    document.getElementById('stuLibLookupBtn').addEventListener('click', () => {
-      const q = document.getElementById('stuLibLookupInput').value.trim().toLowerCase();
-      if (!q) return;
-      const matchId = Object.keys(state.workspaces).find((id) => {
-        const p = state.workspaces[id].profile;
-        return (p.libCode || '').toLowerCase() === q || (p.ownerMobile || '').replace(/\D/g, '').endsWith(q.replace(/\D/g, '') || '---');
-      });
-      if (matchId) {
-        activeLibId = matchId;
-        renderAll();
-        showToast(`Opened ${state.workspaces[matchId].profile.name}`);
-      } else {
-        showToast('No library matched that Code or Official Mobile');
-      }
-    });
-
-    document.getElementById('stuNearbyLibsBtn').addEventListener('click', () => {
-      const box = document.getElementById('stuNearbyResults');
-      const pubs = Object.keys(state.workspaces).filter((id) => state.workspaces[id].profile.allowPublicDiscovery);
-      box.classList.remove('hidden');
-      box.innerHTML = pubs.length
-        ? pubs.map((id) => `<button type="button" data-pick-pub="${esc(id)}" class="w-full text-left px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-800">${esc(state.workspaces[id].profile.name)} (${esc(state.workspaces[id].profile.libCode || '')})</button>`).join('')
-        : '<p class="text-[11px] text-slate-500 px-1">No public-listed libraries nearby. Use Library Code or QR.</p>';
-    });
-
-    document.getElementById('stuNearbyResults').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-pick-pub]');
-      if (!btn) return;
-      activeLibId = btn.getAttribute('data-pick-pub');
-      document.getElementById('stuNearbyResults').classList.add('hidden');
-      renderAll();
-    });
-
-    document.getElementById('stuEnquiryForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const ws = getWorkspace();
-      if (!ws.enquiries) ws.enquiries = [];
-      ws.enquiries.unshift({
-        id: 'enq_' + Date.now(),
-        name: document.getElementById('enqName').value.trim(),
-        phone: document.getElementById('enqPhone').value.trim(),
-        email: document.getElementById('enqEmail').value.trim(),
-        note: document.getElementById('enqNote').value.trim(),
-        date: new Date().toISOString().slice(0, 10)
-      });
-      saveState();
-      e.target.reset();
-      showToast('Interest submitted! Library will contact you.');
-    });
-
-    // 10-minute Seat Hold & Idle Session Timeout
-    let holdSeconds = 600;
-    setInterval(() => {
-      const el = document.getElementById('srHoldTimer');
-      if (!el || document.getElementById('sec-stu-seats').classList.contains('hidden')) return;
-      if (holdSeconds > 0) holdSeconds--;
-      const m = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
-      const s = String(holdSeconds % 60).padStart(2, '0');
-      el.textContent = `${m}:${s}`;
-    }, 1000);
-
-    let idleTimer = null;
-    function resetIdleTimer() {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        activeStudentId = null;
-        document.getElementById('stuOtpVerifyBox')?.classList.add('hidden');
-        document.getElementById('stOtpVerifyBox')?.classList.add('hidden');
-        showToast('Session expired due to 10 min inactivity.');
-      }, 10 * 60 * 1000);
-    }
-    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
-    resetIdleTimer();
-
-    document.querySelectorAll('button[data-open-policy]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-open-policy');
-        const p = getWorkspace().profile;
-        const map = {
-          privacy: ['Privacy Policy (/privacy)', p.privacyText, p.privacyConfirmed],
-          terms: ['Terms & Conditions (/terms)', p.termsText, p.termsConfirmed],
-          refund: ['Refund & Cancellation (/refund)', p.refundText, p.refundConfirmed],
-          contact: ['Contact Us (/contact)', p.contactText || `${p.ownerName} • ${p.ownerMobile} • ${p.email}`, p.contactConfirmed]
-        };
-        const [title, body, ok] = map[key] || ['Policy', '', false];
-        document.getElementById('policyModalTitle').textContent = `${p.name} — ${title}`;
-        document.getElementById('policyModalStatus').textContent = ok ? '✓ Confirmed by Library Owner' : '⏳ Pending Owner Confirmation';
-        document.getElementById('policyModalStatus').className = ok ? 'text-[11px] font-semibold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
-        document.getElementById('policyModalBody').textContent = body || 'Not configured yet.';
-        document.getElementById('policyModal').classList.remove('hidden');
-      });
-    });
-    document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
-
-        document.getElementById('opPillsNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-op-pill]');
-      if (!btn) return;
-      const target = btn.getAttribute('data-op-pill');
-      document.querySelectorAll('.op-pill-btn').forEach((b) => {
-        const active = b === btn;
-        b.className = active
-          ? 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
-          : 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-      document.querySelectorAll('.op-tab').forEach((tab) => {
-        tab.classList.toggle('hidden', tab.id !== 'opTab-' + target);
-      });
-    });
-
-    document.getElementById('opCopyReviewMsgBtn').addEventListener('click', () => {
-      const p = getWorkspace().profile;
-      const revLink = document.getElementById('opGmbReviewUrl').value.trim() || p.mapsUrl || 'https://maps.google.com/';
-      const txt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
-      navigator.clipboard?.writeText(txt);
-      showToast('Google Review request copied!');
-    });
-
-    document.getElementById('opAddGmbPostBtn').addEventListener('click', () => {
-      const txt = document.getElementById('opGmbPostInput').value.trim();
-      if (!txt) return;
-      const p = getWorkspace().profile;
-      if (!p.gmbPosts) p.gmbPosts = [];
-      p.gmbPosts.unshift({ text: txt, date: new Date().toISOString().slice(0, 10) });
-      document.getElementById('opGmbPostInput').value = '';
-      saveState();
-      renderOwnerPortal();
-      showToast('GMB post draft saved!');
-    });
-
-    document.getElementById('opGmbPostsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-gmb]');
-      if (!btn) return;
-      const p = getWorkspace().profile;
-      p.gmbPosts.splice(Number(btn.getAttribute('data-del-gmb')), 1);
-      saveState();
-      renderOwnerPortal();
-    });
-
-    document.getElementById('libExpiryInput').value = futureDate(30);
+      document.getElementById('libExpiryInput').value = futureDate(30);
       showToast(`Onboarded "${name}"`);
     });
 
@@ -2806,11 +2664,18 @@
       renderAll();
 
       setTimeout(() => {
-        btn.textContent = origText;
         btn.disabled = false;
-        showToast('Profile saved! Moving to Branches...');
-        switchSection('owner-branches');
-      }, 450);
+        const idx = OP_PILL_ORDER.indexOf(activeOpPill);
+        if (idx !== -1 && idx < OP_PILL_ORDER.length - 1) {
+          const nextPill = OP_PILL_ORDER[idx + 1];
+          switchOpPill(nextPill);
+          showToast('Saved! Moving to next tab...');
+        } else {
+          btn.textContent = OP_NEXT_LABELS[activeOpPill] || origText;
+          showToast('All Profile tabs saved! Moving to Branches...');
+          switchSection('owner-branches');
+        }
+      }, 300);
     });
 
     // Owner Branches, Floors, Zones
@@ -4018,6 +3883,9 @@
           <div class="flex justify-between"><span>Valid Till:</span><span class="font-semibold">${esc(stu.nextDue)}</span></div>
         `;
         const waNum = (ws.profile.whatsapp || ws.profile.ownerMobile || '').replace(/\D/g, '');
+        const revTarget = ws.profile.gmbReviewUrl || ws.profile.mapsUrl || '#';
+        const revBtn = document.getElementById('stuLeaveReviewBtn');
+        if (revBtn) { revBtn.href = revTarget; revBtn.classList.toggle('hidden', revTarget === '#'); }
         document.getElementById('stuWhatsappSupport').href = `https://wa.me/${waNum.length === 10 ? '91' + waNum : waNum}?text=${encodeURIComponent('Hi, I am ' + stu.name + ' (' + stu.phone + ') at ' + ws.profile.name + '. Need support.')}`;
         const qWa = document.getElementById('stuQuickWhatsapp'); if (qWa) qWa.href = document.getElementById('stuWhatsappSupport').href;
       } else {
@@ -4161,7 +4029,7 @@
       stuRenewAppliedCoupon = null;
       saveState();
       renderStudentPwa();
-      showToast('Membership renewed! Receipt updated.');
+      showToast('Membership renewed! View Receipt & Leave a Google Review.'); switchSection('stu-receipts');
     });
 
     document.getElementById('srApplyCouponBtn').addEventListener('click', () => {
@@ -4301,6 +4169,188 @@
     });
 
     document.getElementById('stuPrintReceiptBtn').addEventListener('click', () => window.print());
+
+          // v3.5: Download Admission QR + Library Lookup + Nearby Public + Enquiry + 10-min Idle Timeout
+    document.getElementById('opDownloadQrBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const code = ws.profile.libCode || 'LIB01';
+      const url = `${location.origin || 'https://shree-smart-library.vercel.app'}/?lib=${encodeURIComponent(code)}`;
+      if (window.QRCode) {
+        QRCode.toDataURL(url, { width: 420, margin: 2 }, (err, dataUrl) => {
+          if (err) return;
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `${code}-admission-qr.png`;
+          a.click();
+          showToast(`Downloaded Admission QR (${code})`);
+        });
+      } else {
+        showToast(`Library Code: ${code} (${url})`);
+      }
+    });
+
+    document.getElementById('srPayMode').addEventListener('change', (e) => {
+      document.getElementById('srUpiBox').classList.toggle('hidden', e.target.value === 'Cash');
+    });
+
+    document.getElementById('stuLibLookupBtn').addEventListener('click', () => {
+      const q = document.getElementById('stuLibLookupInput').value.trim().toLowerCase();
+      if (!q) return;
+      const matchId = Object.keys(state.workspaces).find((id) => {
+        const p = state.workspaces[id].profile;
+        return (p.libCode || '').toLowerCase() === q || (p.ownerMobile || '').replace(/\D/g, '').endsWith(q.replace(/\D/g, '') || '---');
+      });
+      if (matchId) {
+        activeLibId = matchId;
+        renderAll();
+        showToast(`Opened ${state.workspaces[matchId].profile.name}`);
+      } else {
+        showToast('No library matched that Code or Official Mobile');
+      }
+    });
+
+    document.getElementById('stuNearbyLibsBtn').addEventListener('click', () => {
+      const box = document.getElementById('stuNearbyResults');
+      const pubs = Object.keys(state.workspaces).filter((id) => state.workspaces[id].profile.allowPublicDiscovery);
+      box.classList.remove('hidden');
+      box.innerHTML = pubs.length
+        ? pubs.map((id) => `<button type="button" data-pick-pub="${esc(id)}" class="w-full text-left px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-800">${esc(state.workspaces[id].profile.name)} (${esc(state.workspaces[id].profile.libCode || '')})</button>`).join('')
+        : '<p class="text-[11px] text-slate-500 px-1">No public-listed libraries nearby. Use Library Code or QR.</p>';
+    });
+
+    document.getElementById('stuNearbyResults').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-pub]');
+      if (!btn) return;
+      activeLibId = btn.getAttribute('data-pick-pub');
+      document.getElementById('stuNearbyResults').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('stuEnquiryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      if (!ws.enquiries) ws.enquiries = [];
+      ws.enquiries.unshift({
+        id: 'enq_' + Date.now(),
+        name: document.getElementById('enqName').value.trim(),
+        phone: document.getElementById('enqPhone').value.trim(),
+        email: document.getElementById('enqEmail').value.trim(),
+        note: document.getElementById('enqNote').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      e.target.reset();
+      showToast('Interest submitted! Library will contact you.');
+    });
+
+    // 10-minute Seat Hold & Idle Session Timeout
+    let holdSeconds = 600;
+    setInterval(() => {
+      const el = document.getElementById('srHoldTimer');
+      if (!el || document.getElementById('sec-stu-seats').classList.contains('hidden')) return;
+      if (holdSeconds > 0) holdSeconds--;
+      const m = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
+      const s = String(holdSeconds % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    }, 1000);
+
+    let idleTimer = null;
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        activeStudentId = null;
+        document.getElementById('stuOtpVerifyBox')?.classList.add('hidden');
+        document.getElementById('stOtpVerifyBox')?.classList.add('hidden');
+        showToast('Session expired due to 10 min inactivity.');
+      }, 10 * 60 * 1000);
+    }
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    document.querySelectorAll('button[data-open-policy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-open-policy');
+        const p = getWorkspace().profile;
+        const map = {
+          privacy: ['Privacy Policy (/privacy)', p.privacyText, p.privacyConfirmed],
+          terms: ['Terms & Conditions (/terms)', p.termsText, p.termsConfirmed],
+          refund: ['Refund & Cancellation (/refund)', p.refundText, p.refundConfirmed],
+          contact: ['Contact Us (/contact)', p.contactText || `${p.ownerName} • ${p.ownerMobile} • ${p.email}`, p.contactConfirmed]
+        };
+        const [title, body, ok] = map[key] || ['Policy', '', false];
+        document.getElementById('policyModalTitle').textContent = `${p.name} — ${title}`;
+        document.getElementById('policyModalStatus').textContent = ok ? '✓ Confirmed by Library Owner' : '⏳ Pending Owner Confirmation';
+        document.getElementById('policyModalStatus').className = ok ? 'text-[11px] font-semibold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
+        document.getElementById('policyModalBody').textContent = body || 'Not configured yet.';
+        document.getElementById('policyModal').classList.remove('hidden');
+      });
+    });
+    document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
+
+    let activeOpPill = 'basic';
+    const OP_PILL_ORDER = ['basic', 'media', 'payments', 'policies', 'gmb'];
+    const OP_NEXT_LABELS = {
+      basic: 'Save & Next: Logo, Photos & QR →',
+      media: 'Save & Next: Payments & UPI →',
+      payments: 'Save & Next: Policies & Socials →',
+      policies: 'Save & Next: Google Business (GMB) →',
+      gmb: 'Save & Go to Branches →'
+    };
+    function switchOpPill(target) {
+      activeOpPill = target;
+      document.querySelectorAll('.op-pill-btn').forEach((b) => {
+        const active = b.getAttribute('data-op-pill') === target;
+        b.className = active
+          ? 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
+          : 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      document.querySelectorAll('.op-tab').forEach((tab) => {
+        tab.classList.toggle('hidden', tab.id !== 'opTab-' + target);
+      });
+      const saveBtn = document.getElementById('saveProfileBtn');
+      if (saveBtn) saveBtn.textContent = OP_NEXT_LABELS[target] || 'Save & Next →';
+    }
+    document.getElementById('opPillsNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-op-pill]');
+      if (btn) switchOpPill(btn.getAttribute('data-op-pill'));
+    });
+
+    document.getElementById('opCopyReviewMsgBtn').addEventListener('click', () => {
+      const p = getWorkspace().profile;
+      const revLink = document.getElementById('opGmbReviewUrl').value.trim() || p.mapsUrl || 'https://maps.google.com/';
+      const txt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
+      navigator.clipboard?.writeText(txt);
+      showToast('Google Review request copied!');
+    });
+
+    document.getElementById('opAddGmbPostBtn').addEventListener('click', () => {
+      const txt = document.getElementById('opGmbPostInput').value.trim();
+      if (!txt) return;
+      const p = getWorkspace().profile;
+      if (!p.gmbPosts) p.gmbPosts = [];
+      p.gmbPosts.unshift({ text: txt, date: new Date().toISOString().slice(0, 10) });
+      document.getElementById('opGmbPostInput').value = '';
+      saveState();
+      renderOwnerPortal();
+      showToast('GMB post draft saved!');
+    });
+
+    document.getElementById('opGmbReplyTemplates').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-copy-gmb-tpl]');
+      if (!btn) return;
+      navigator.clipboard?.writeText(btn.getAttribute('data-copy-gmb-tpl'));
+      showToast('Review reply template copied!');
+    });
+
+    document.getElementById('opGmbPostsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-gmb]');
+      if (!btn) return;
+      const p = getWorkspace().profile;
+      p.gmbPosts.splice(Number(btn.getAttribute('data-del-gmb')), 1);
+      saveState();
+      renderOwnerPortal();
+    });
+
 
     document.getElementById('libExpiryInput').value = futureDate(30);
     document.getElementById('odStart').value = futureDateTime(0);
