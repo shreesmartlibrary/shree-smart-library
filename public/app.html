@@ -108,7 +108,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.5</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.6</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
@@ -1447,7 +1447,7 @@
         profileSaved: true
       };
       const lib = state.libraries.find((l) => l.id === activeLibId);
-      if (lib) { lib.name = ws.profile.name; lib.theme = ws.profile.theme; }
+      if (lib) { lib.name = ws.profile.name; lib.ownerName = ws.profile.ownerName; lib.ownerMobile = ws.profile.ownerMobile; lib.theme = ws.profile.theme; }
       saveState();
       renderAll();
 
@@ -1638,25 +1638,41 @@
     });
 
     document.getElementById('osApplyRangeBtn').addEventListener('click', () => {
-      const from = Number(document.getElementById('osRangeFrom').value) || 1;
-      const to = Number(document.getElementById('osRangeTo').value) || from;
+      const ws = getWorkspace();
+      const zone = ws.zones.find((z) => z.id === document.getElementById('osZoneSelect').value) || ws.zones[0];
+      const zStart = zone ? (zone.startSeat || 1) : 1;
+      const zEnd = zone ? (zone.endSeat || zone.seats || 60) : 60;
+      let from = Number(document.getElementById('osRangeFrom').value) || zStart;
+      let to = Number(document.getElementById('osRangeTo').value) || from;
+      if (from > to) [from, to] = [to, from];
+      from = Math.max(zStart, Math.min(zEnd, from));
+      to = Math.max(zStart, Math.min(zEnd, to));
+      document.getElementById('osRangeFrom').value = from;
+      document.getElementById('osRangeTo').value = to;
       slotSelectedSeats.clear();
-      for (let i = Math.min(from, to); i <= Math.max(from, to); i++) slotSelectedSeats.add(i);
+      for (let i = from; i <= to; i++) slotSelectedSeats.add(i);
       renderSlotSeatGrid();
+      showToast(`Selected seats ${from}–${to} (${slotSelectedSeats.size} seats)`);
     });
 
     document.getElementById('osSelectAllBtn').addEventListener('click', () => {
       const ws = getWorkspace();
       const zone = ws.zones.find((z) => z.id === document.getElementById('osZoneSelect').value) || ws.zones[0];
       if (!zone) return;
+      const zStart = zone.startSeat || 1;
+      const zEnd = zone.endSeat || zone.seats || 60;
+      document.getElementById('osRangeFrom').value = zStart;
+      document.getElementById('osRangeTo').value = zEnd;
       slotSelectedSeats.clear();
-      for (let i = (zone.startSeat || 1); i <= (zone.endSeat || zone.seats || 60); i++) slotSelectedSeats.add(i);
+      for (let i = zStart; i <= zEnd; i++) slotSelectedSeats.add(i);
       renderSlotSeatGrid();
+      showToast(`All ${slotSelectedSeats.size} seats selected`);
     });
 
     document.getElementById('osClearSeatsBtn').addEventListener('click', () => {
       slotSelectedSeats.clear();
       renderSlotSeatGrid();
+      showToast('Seat selection cleared');
     });
 
     document.getElementById('ownerSlotForm').addEventListener('submit', (e) => {
