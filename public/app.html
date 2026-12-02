@@ -180,7 +180,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.8</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.9</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -364,10 +364,23 @@
       <!-- OWNER: PROFILE, LOGO & THEME -->
       <section id="sec-owner-profile" class="main-section hidden">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold text-slate-900">Library Profile, Logo, 24h Nature &amp; Predefined Theme</h2>
-          <p class="text-xs text-slate-500 mb-4">Customize this library's branding, contact channels, and theme.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Library Profile, Branding, Payments, Policies &amp; GMB</h2>
+              <p class="text-xs text-slate-500">Organized step-by-step in clean tabs.</p>
+            </div>
+          </div>
+
+          <div id="opPillsNav" class="flex flex-wrap gap-2 pb-4 mb-4 border-b border-slate-100">
+            <button type="button" data-op-pill="basic" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white">1. Basic &amp; Theme</button>
+            <button type="button" data-op-pill="media" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Logo, Photos &amp; QR</button>
+            <button type="button" data-op-pill="payments" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Payments &amp; UPI</button>
+            <button type="button" data-op-pill="policies" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4. Policies &amp; Socials</button>
+            <button type="button" data-op-pill="gmb" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">5. Google Business (GMB)</button>
+          </div>
 
           <form id="ownerProfileForm" class="space-y-4">
+            <div id="opTab-basic" class="op-tab space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="opName" class="block text-xs font-medium text-slate-600 mb-1">Library Name</label>
@@ -438,6 +451,9 @@
               </div>
             </div>
 
+            </div>
+
+            <div id="opTab-media" class="op-tab hidden space-y-4">
             <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-3">
               <p class="text-xs font-semibold text-slate-800">Library Logo (Upload or Create Logo)</p>
               <div class="flex flex-wrap items-center gap-3">
@@ -460,6 +476,21 @@
               <div id="opPhotosPreviewGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 pt-1"></div>
             </div>
 
+            <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-slate-900">Library Invite Code: <span id="opLibCodeBadge" class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">SHREE1</span></p>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-700 mt-2 cursor-pointer">
+                  <input id="opAllowDiscovery" type="checkbox" class="rounded text-indigo-600" />
+                  <span>Show on Public Discovery Map (GPS Nearby Search)</span>
+                </label>
+              </div>
+              <button id="opDownloadQrBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
+                📲 Download Admission QR (PNG)
+              </button>
+            </div>
+            </div>
+
+            <div id="opTab-payments" class="op-tab hidden space-y-4">
             <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
               <p class="text-xs font-semibold text-slate-800">UPI Payment Setup (For Student Admissions &amp; Renewals)</p>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -475,37 +506,6 @@
                   </div>
                   <button id="opClearUpiBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs hover:text-rose-600">Clear QR</button>
                 </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
-                <input id="opWhatsapp" type="tel" placeholder="+91 9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="opEmail" class="block text-xs font-medium text-slate-600 mb-1">Library Email</label>
-                <input id="opEmail" type="email" placeholder="shreesmartlibrary@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="opTelegram" class="block text-xs font-medium text-slate-600 mb-1">Telegram Channel / ID</label>
-                <input id="opTelegram" type="text" placeholder="https://t.me/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="opLinkedin" class="block text-xs font-medium text-slate-600 mb-1">LinkedIn Page / ID</label>
-                <input id="opLinkedin" type="text" placeholder="linkedin.com/company/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="opInstagram" class="block text-xs font-medium text-slate-600 mb-1">Instagram ID / Link</label>
-                <input id="opInstagram" type="text" placeholder="@shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="opFacebook" class="block text-xs font-medium text-slate-600 mb-1">Facebook ID / Link</label>
-                <input id="opFacebook" type="text" placeholder="fb.com/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-              </div>
-              <div class="sm:col-span-2">
-                <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels (YouTube / Website)</label>
-                <input id="opOtherSocial" type="text" placeholder="youtube.com/@..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
 
@@ -540,6 +540,40 @@
                   <label for="opPgSecret" class="block text-[11px] font-medium text-slate-600 mb-1">Secret / Salt Key</label>
                   <input id="opPgSecret" type="password" placeholder="Secret / Salt Key" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
                 </div>
+              </div>
+            </div>
+
+            </div>
+
+            <div id="opTab-policies" class="op-tab hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
+                <input id="opWhatsapp" type="tel" placeholder="+91 9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opEmail" class="block text-xs font-medium text-slate-600 mb-1">Library Email</label>
+                <input id="opEmail" type="email" placeholder="shreesmartlibrary@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opTelegram" class="block text-xs font-medium text-slate-600 mb-1">Telegram Channel / ID</label>
+                <input id="opTelegram" type="text" placeholder="https://t.me/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opLinkedin" class="block text-xs font-medium text-slate-600 mb-1">LinkedIn Page / ID</label>
+                <input id="opLinkedin" type="text" placeholder="linkedin.com/company/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opInstagram" class="block text-xs font-medium text-slate-600 mb-1">Instagram ID / Link</label>
+                <input id="opInstagram" type="text" placeholder="@shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opFacebook" class="block text-xs font-medium text-slate-600 mb-1">Facebook ID / Link</label>
+                <input id="opFacebook" type="text" placeholder="fb.com/shreesmartlibrary" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels (YouTube / Website)</label>
+                <input id="opOtherSocial" type="text" placeholder="youtube.com/@..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
 
@@ -588,20 +622,43 @@
               </div>
             </div>
 
-            <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-bold text-slate-900">Library Invite Code: <span id="opLibCodeBadge" class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">SHREE1</span></p>
-                <label class="inline-flex items-center gap-2 text-xs text-slate-700 mt-2 cursor-pointer">
-                  <input id="opAllowDiscovery" type="checkbox" class="rounded text-indigo-600" />
-                  <span>Show on Public Discovery Map (GPS Nearby Search)</span>
-                </label>
-              </div>
-              <button id="opDownloadQrBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
-                📲 Download Admission QR (PNG)
-              </button>
+
+
             </div>
 
-            <div class="flex items-center justify-end gap-3">
+            <div id="opTab-gmb" class="op-tab hidden space-y-4">
+              <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+                <div>
+                  <h3 class="text-xs font-bold text-slate-900">Google Business Profile (GMB) Integration</h3>
+                  <p class="text-[11px] text-slate-500">Connect your Google Maps listing, generate 1-click Google Review links for students, and draft GMB updates.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="opGmbPlaceId" class="block text-[11px] font-medium text-slate-600 mb-1">Google Place ID / GMB Name</label>
+                    <input id="opGmbPlaceId" type="text" placeholder="ChIJ... or Shree Smart Library" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+                  </div>
+                  <div>
+                    <label for="opGmbReviewUrl" class="block text-[11px] font-medium text-slate-600 mb-1">Google Review Short Link (g.page/...)</label>
+                    <input id="opGmbReviewUrl" type="url" placeholder="https://g.page/r/.../review" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="opCopyReviewMsgBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">⭐ Copy Student Review Request</button>
+                  <a id="opWaReviewLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">💬 Share Review Link on WhatsApp</a>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-2.5">
+                <p class="text-xs font-bold text-slate-900">GMB Updates &amp; Seat Availability Posts</p>
+                <div class="flex gap-2">
+                  <input id="opGmbPostInput" type="text" placeholder="e.g. New 24/7 AC Study Seats Open — Free Demo Available!" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <button id="opAddGmbPostBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ Save GMB Post</button>
+                </div>
+                <div id="opGmbPostsList" class="space-y-1.5"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
               <button id="saveProfileBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save Profile &amp; Theme &rarr;</button>
             </div>
           </form>
@@ -1648,6 +1705,9 @@
           refundConfirmed: false,
           contactText: '',
           contactConfirmed: false,
+          gmbPlaceId: '',
+          gmbReviewUrl: '',
+          gmbPosts: [],
           profileSaved: false,
           photos: []
         },
@@ -1940,6 +2000,17 @@
       document.getElementById('opRefundConfirmed').checked = !!p.refundConfirmed;
       document.getElementById('opContactText').value = p.contactText || `${p.ownerName || ''} • ${p.ownerMobile || ''} • ${p.email || ''}`.trim();
       document.getElementById('opContactConfirmed').checked = !!p.contactConfirmed;
+      document.getElementById('opGmbPlaceId').value = p.gmbPlaceId || '';
+      document.getElementById('opGmbReviewUrl').value = p.gmbReviewUrl || '';
+      const revLink = p.gmbReviewUrl || p.mapsUrl || 'https://maps.google.com/';
+      const revTxt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
+      document.getElementById('opWaReviewLink').href = `https://wa.me/?text=${encodeURIComponent(revTxt)}`;
+      document.getElementById('opGmbPostsList').innerHTML = (p.gmbPosts || []).map((gp, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+          <span>${esc(gp.text)} <span class="text-[10px] text-slate-400">(${esc(gp.date)})</span></span>
+          <button type="button" data-del-gmb="${idx}" class="text-[11px] text-rose-600 hover:underline">Delete</button>
+        </div>
+      `).join('') || '<p class="text-[11px] text-slate-400">No GMB posts saved yet.</p>';
       document.getElementById('opTelegram').value = p.telegram || '';
       document.getElementById('opLinkedin').value = p.linkedin || '';
       document.getElementById('opInstagram').value = p.instagram || '';
@@ -2445,6 +2516,50 @@
     });
     document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
 
+        document.getElementById('opPillsNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-op-pill]');
+      if (!btn) return;
+      const target = btn.getAttribute('data-op-pill');
+      document.querySelectorAll('.op-pill-btn').forEach((b) => {
+        const active = b === btn;
+        b.className = active
+          ? 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
+          : 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      document.querySelectorAll('.op-tab').forEach((tab) => {
+        tab.classList.toggle('hidden', tab.id !== 'opTab-' + target);
+      });
+    });
+
+    document.getElementById('opCopyReviewMsgBtn').addEventListener('click', () => {
+      const p = getWorkspace().profile;
+      const revLink = document.getElementById('opGmbReviewUrl').value.trim() || p.mapsUrl || 'https://maps.google.com/';
+      const txt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
+      navigator.clipboard?.writeText(txt);
+      showToast('Google Review request copied!');
+    });
+
+    document.getElementById('opAddGmbPostBtn').addEventListener('click', () => {
+      const txt = document.getElementById('opGmbPostInput').value.trim();
+      if (!txt) return;
+      const p = getWorkspace().profile;
+      if (!p.gmbPosts) p.gmbPosts = [];
+      p.gmbPosts.unshift({ text: txt, date: new Date().toISOString().slice(0, 10) });
+      document.getElementById('opGmbPostInput').value = '';
+      saveState();
+      renderOwnerPortal();
+      showToast('GMB post draft saved!');
+    });
+
+    document.getElementById('opGmbPostsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-gmb]');
+      if (!btn) return;
+      const p = getWorkspace().profile;
+      p.gmbPosts.splice(Number(btn.getAttribute('data-del-gmb')), 1);
+      saveState();
+      renderOwnerPortal();
+    });
+
     document.getElementById('libExpiryInput').value = futureDate(30);
       showToast(`Onboarded "${name}"`);
     });
@@ -2675,6 +2790,8 @@
         refundConfirmed: document.getElementById('opRefundConfirmed').checked,
         contactText: document.getElementById('opContactText').value.trim(),
         contactConfirmed: document.getElementById('opContactConfirmed').checked,
+        gmbPlaceId: document.getElementById('opGmbPlaceId').value.trim(),
+        gmbReviewUrl: document.getElementById('opGmbReviewUrl').value.trim(),
         telegram: document.getElementById('opTelegram').value.trim(),
         linkedin: document.getElementById('opLinkedin').value.trim(),
         instagram: document.getElementById('opInstagram').value.trim(),
