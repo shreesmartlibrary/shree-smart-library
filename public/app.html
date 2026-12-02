@@ -108,7 +108,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.3</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v2.4</p>
         <p class="mt-0.5">Super Admin + Owner Portal</p>
       </div>
     </aside>
@@ -367,8 +367,8 @@
             <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p class="text-xs font-semibold text-slate-800">Library Photos (Up to 10 Photos — Saved to Google Drive)</p>
-                  <p class="text-[11px] text-slate-500">Upload photos of study hall, desks, AC, parking, etc. Stored in Drive to keep the app fast.</p>
+                  <p class="text-xs font-semibold text-slate-800">Library Photos (Up to 10 Photos)</p>
+                  <p class="text-[11px] text-slate-500">Upload photos of your study hall, desks, AC, parking, etc.</p>
                 </div>
                 <span id="opPhotosCount" class="text-[11px] font-semibold text-indigo-700">0 / 10</span>
               </div>
@@ -443,7 +443,7 @@
             </div>
             <div class="sm:col-span-12 flex flex-wrap justify-end gap-2">
               <button id="useGpsBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">📍 Use Current GPS</button>
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Branch</button>
+              <button id="obSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Branch</button>
             </div>
           </form>
 
@@ -458,7 +458,7 @@
           <form id="ownerFloorForm" class="flex flex-wrap gap-2 mt-3 mb-4">
             <select id="ofBranchSelect" class="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select>
             <input id="ofName" type="text" required placeholder="Floor No. / Name (e.g. Floor 1)" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Floor</button>
+            <button id="ofSubmitBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Floor</button>
           </form>
           <div id="ownerFloorsList" class="space-y-2"></div>
         </div>
@@ -480,7 +480,7 @@
             </select>
             <input id="ozPurpose" type="text" placeholder="Purpose (Silent Study)" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <div class="sm:col-span-12 flex justify-end">
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Zone</button>
+              <button id="ozSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Zone</button>
             </div>
           </form>
           <div id="ownerZonesList" class="space-y-2"></div>
@@ -516,7 +516,7 @@
               </select>
             </div>
             <div class="sm:col-span-1">
-              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-2 rounded-lg">+ Add</button>
+              <button id="osSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-2 rounded-lg">+ Add</button>
             </div>
           </form>
           <div id="ownerSlotsList" class="space-y-2"></div>
@@ -538,7 +538,7 @@
               <div id="ownerPlanSlotsChecks" class="flex flex-wrap gap-2"></div>
             </div>
             <div class="flex justify-end">
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Save Plan</button>
+              <button id="oplSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Save Plan</button>
             </div>
           </form>
           <div id="ownerPlansList" class="space-y-2"></div>
@@ -744,6 +744,11 @@
     let state = loadLocal();
     let activePortal = 'super';
     let activeLibId = state.libraries[0].id;
+    let editBranchId = null;
+    let editFloorId = null;
+    let editZoneId = null;
+    let editSlotId = null;
+    let editPlanId = null;
     let toastTimer = null;
 
     function saveState() {
@@ -978,7 +983,7 @@
             <p class="text-xs font-semibold text-slate-900">${esc(b.name)}</p>
             <p class="text-[11px] text-slate-500">${esc(b.address)} &bull; 📍 GPS: ${esc(b.lat)}, ${esc(b.lng)} (${b.radius}m radius)</p>
           </div>
-          <button type="button" data-del-ob="${esc(b.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          <div class="flex gap-1.5"><button type="button" data-edit-ob="${esc(b.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-ob="${esc(b.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
         </div>
       `).join('');
 
@@ -989,7 +994,7 @@
         return `
           <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-800">${esc(br ? br.name : 'Branch')} &rarr; ${esc(f.name)}</span>
-            <button type="button" data-del-of="${esc(f.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+            <div class="flex gap-1.5"><button type="button" data-edit-of="${esc(f.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-of="${esc(f.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
         `;
       }).join('');
@@ -1007,7 +1012,7 @@
               <p class="text-xs font-semibold text-slate-900">${esc(fl ? fl.name : '')} &rarr; ${esc(z.name)} (${z.seats} seats)</p>
               <p class="text-[11px] text-slate-500">${esc(z.cooling)} &bull; ${esc(z.gender)} &bull; ${esc(z.purpose)}</p>
             </div>
-            <button type="button" data-del-oz="${esc(z.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+            <div class="flex gap-1.5"><button type="button" data-edit-oz="${esc(z.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-oz="${esc(z.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
         `;
       }).join('');
@@ -1020,7 +1025,7 @@
             <span class="ml-2 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${sl.seats || 60} Seats</span>
             <span class="ml-1 px-2 py-0.5 rounded ${sl.isFixed !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'} text-[10px] font-semibold">${sl.isFixed !== false ? 'Fixed Seat' : 'Flexible'}</span>
           </div>
-          <button type="button" data-del-osl="${esc(sl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+          <div class="flex gap-1.5"><button type="button" data-edit-osl="${esc(sl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-osl="${esc(sl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
         </div>
       `).join('');
 
@@ -1039,7 +1044,7 @@
               <p class="text-xs font-semibold text-slate-900">${esc(pl.name)} &bull; ₹${pl.price}/mo <span class="font-normal text-slate-500">(Reg: ₹${pl.regFee})</span></p>
               <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; Discount: ${pl.discountAllowed ? 'Allowed' : 'No'}</p>
             </div>
-            <button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
+            <div class="flex gap-1.5"><button type="button" data-edit-opl="${esc(pl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
         `;
       }).join('');
@@ -1394,127 +1399,228 @@
     document.getElementById('ownerBranchForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      ws.branches.push({
-        id: 'b_' + Date.now(),
+      const payload = {
         name: document.getElementById('obName').value.trim(),
         address: document.getElementById('obAddr').value.trim(),
         lat: document.getElementById('obLat').value.trim(),
         lng: document.getElementById('obLng').value.trim(),
         radius: Number(document.getElementById('obRadius').value) || 50
-      });
+      };
+      if (editBranchId) {
+        const idx = ws.branches.findIndex((b) => b.id === editBranchId);
+        if (idx !== -1) ws.branches[idx] = { ...ws.branches[idx], ...payload };
+        editBranchId = null;
+        document.getElementById('obSubmitBtn').textContent = '+ Add Branch';
+        showToast('Branch updated');
+      } else {
+        ws.branches.push({ id: 'b_' + Date.now(), ...payload });
+        showToast('Branch added');
+      }
       saveState();
       renderAll();
       e.target.reset();
-      showToast('Branch added');
     });
 
     document.getElementById('ownerBranchesList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-ob]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-ob]');
+      const delBtn = e.target.closest('button[data-del-ob]');
       const ws = getWorkspace();
-      ws.branches = ws.branches.filter((b) => b.id !== btn.getAttribute('data-del-ob'));
-      saveState();
-      renderAll();
+      if (editBtn) {
+        const b = ws.branches.find((x) => x.id === editBtn.getAttribute('data-edit-ob'));
+        if (!b) return;
+        editBranchId = b.id;
+        document.getElementById('obName').value = b.name;
+        document.getElementById('obAddr').value = b.address;
+        document.getElementById('obLat').value = b.lat;
+        document.getElementById('obLng').value = b.lng;
+        document.getElementById('obRadius').value = b.radius;
+        document.getElementById('obSubmitBtn').textContent = 'Save Branch';
+      } else if (delBtn) {
+        ws.branches = ws.branches.filter((b) => b.id !== delBtn.getAttribute('data-del-ob'));
+        saveState();
+        renderAll();
+      }
     });
 
     document.getElementById('ownerFloorForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      ws.floors.push({ id: 'f_' + Date.now(), branchId: document.getElementById('ofBranchSelect').value, name: document.getElementById('ofName').value.trim() });
+      const payload = { branchId: document.getElementById('ofBranchSelect').value, name: document.getElementById('ofName').value.trim() };
+      if (editFloorId) {
+        const idx = ws.floors.findIndex((f) => f.id === editFloorId);
+        if (idx !== -1) ws.floors[idx] = { ...ws.floors[idx], ...payload };
+        editFloorId = null;
+        document.getElementById('ofSubmitBtn').textContent = '+ Add Floor';
+        showToast('Floor updated');
+      } else {
+        ws.floors.push({ id: 'f_' + Date.now(), ...payload });
+        showToast('Floor added');
+      }
       saveState();
       renderAll();
       e.target.reset();
-      showToast('Floor added');
     });
 
     document.getElementById('ownerFloorsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-of]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-of]');
+      const delBtn = e.target.closest('button[data-del-of]');
       const ws = getWorkspace();
-      ws.floors = ws.floors.filter((f) => f.id !== btn.getAttribute('data-del-of'));
-      saveState();
-      renderAll();
+      if (editBtn) {
+        const f = ws.floors.find((x) => x.id === editBtn.getAttribute('data-edit-of'));
+        if (!f) return;
+        editFloorId = f.id;
+        document.getElementById('ofBranchSelect').value = f.branchId;
+        document.getElementById('ofName').value = f.name;
+        document.getElementById('ofSubmitBtn').textContent = 'Save Floor';
+      } else if (delBtn) {
+        ws.floors = ws.floors.filter((f) => f.id !== delBtn.getAttribute('data-del-of'));
+        saveState();
+        renderAll();
+      }
     });
 
     document.getElementById('ownerZoneForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      ws.zones.push({
-        id: 'z_' + Date.now(),
+      const payload = {
         floorId: document.getElementById('ozFloorSelect').value,
         name: document.getElementById('ozName').value.trim(),
         seats: Number(document.getElementById('ozSeats').value) || 60,
         cooling: document.getElementById('ozCooling').value,
         gender: document.getElementById('ozGender').value,
         purpose: document.getElementById('ozPurpose').value.trim() || 'Silent Study'
-      });
+      };
+      if (editZoneId) {
+        const idx = ws.zones.findIndex((z) => z.id === editZoneId);
+        if (idx !== -1) ws.zones[idx] = { ...ws.zones[idx], ...payload };
+        editZoneId = null;
+        document.getElementById('ozSubmitBtn').textContent = '+ Add Zone';
+        showToast('Zone updated');
+      } else {
+        ws.zones.push({ id: 'z_' + Date.now(), ...payload });
+        showToast('Zone added');
+      }
       saveState();
       renderAll();
       e.target.reset();
-      showToast('Zone added');
     });
 
     document.getElementById('ownerZonesList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-oz]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-oz]');
+      const delBtn = e.target.closest('button[data-del-oz]');
       const ws = getWorkspace();
-      ws.zones = ws.zones.filter((z) => z.id !== btn.getAttribute('data-del-oz'));
-      saveState();
-      renderAll();
+      if (editBtn) {
+        const z = ws.zones.find((x) => x.id === editBtn.getAttribute('data-edit-oz'));
+        if (!z) return;
+        editZoneId = z.id;
+        document.getElementById('ozFloorSelect').value = z.floorId;
+        document.getElementById('ozName').value = z.name;
+        document.getElementById('ozSeats').value = z.seats;
+        document.getElementById('ozCooling').value = z.cooling;
+        document.getElementById('ozGender').value = z.gender;
+        document.getElementById('ozPurpose').value = z.purpose;
+        document.getElementById('ozSubmitBtn').textContent = 'Save Zone';
+      } else if (delBtn) {
+        ws.zones = ws.zones.filter((z) => z.id !== delBtn.getAttribute('data-del-oz'));
+        saveState();
+        renderAll();
+      }
     });
 
     // Slots & Plans
     document.getElementById('ownerSlotForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
-      ws.slots.push({
-        id: 'sl_' + Date.now(),
+      const payload = {
         name: document.getElementById('osName').value.trim(),
         start: document.getElementById('osStart').value,
         end: document.getElementById('osEnd').value,
         seats: Number(document.getElementById('osSeats').value) || 60,
         isFixed: document.getElementById('osFixed').value === 'yes'
-      });
+      };
+      if (editSlotId) {
+        const idx = ws.slots.findIndex((sl) => sl.id === editSlotId);
+        if (idx !== -1) ws.slots[idx] = { ...ws.slots[idx], ...payload };
+        editSlotId = null;
+        document.getElementById('osSubmitBtn').textContent = '+ Add';
+        showToast('Slot updated');
+      } else {
+        ws.slots.push({ id: 'sl_' + Date.now(), ...payload });
+        showToast('Slot added');
+      }
       saveState();
       renderOwnerPortal();
       e.target.reset();
-      showToast('Slot added');
     });
 
     document.getElementById('ownerSlotsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-osl]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-osl]');
+      const delBtn = e.target.closest('button[data-del-osl]');
       const ws = getWorkspace();
-      ws.slots = ws.slots.filter((s) => s.id !== btn.getAttribute('data-del-osl'));
-      saveState();
-      renderOwnerPortal();
+      if (editBtn) {
+        const sl = ws.slots.find((x) => x.id === editBtn.getAttribute('data-edit-osl'));
+        if (!sl) return;
+        editSlotId = sl.id;
+        document.getElementById('osName').value = sl.name;
+        document.getElementById('osStart').value = sl.start;
+        document.getElementById('osEnd').value = sl.end;
+        document.getElementById('osSeats').value = sl.seats || 60;
+        document.getElementById('osFixed').value = sl.isFixed !== false ? 'yes' : 'no';
+        document.getElementById('osSubmitBtn').textContent = 'Save';
+      } else if (delBtn) {
+        ws.slots = ws.slots.filter((s) => s.id !== delBtn.getAttribute('data-del-osl'));
+        saveState();
+        renderOwnerPortal();
+      }
     });
 
     document.getElementById('ownerPlanForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const ws = getWorkspace();
       const slotIds = [...document.querySelectorAll('input[name="oplSlotChk"]:checked')].map((c) => c.value);
-      ws.plans.push({
-        id: 'pl_' + Date.now(),
+      const payload = {
         name: document.getElementById('oplName').value.trim(),
         price: Number(document.getElementById('oplPrice').value) || 0,
         regFee: Number(document.getElementById('oplRegFee').value) || 0,
         discountAllowed: document.getElementById('oplDiscAllowed').checked,
         slotIds
-      });
+      };
+      if (editPlanId) {
+        const idx = ws.plans.findIndex((p) => p.id === editPlanId);
+        if (idx !== -1) ws.plans[idx] = { ...ws.plans[idx], ...payload };
+        editPlanId = null;
+        document.getElementById('oplSubmitBtn').textContent = '+ Save Plan';
+        showToast('Plan updated');
+      } else {
+        ws.plans.push({ id: 'pl_' + Date.now(), ...payload });
+        showToast('Plan saved');
+      }
       saveState();
       renderOwnerPortal();
       e.target.reset();
-      showToast('Plan saved');
     });
 
     document.getElementById('ownerPlansList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-opl]');
-      if (!btn) return;
+      const editBtn = e.target.closest('button[data-edit-opl]');
+      const delBtn = e.target.closest('button[data-del-opl]');
       const ws = getWorkspace();
-      ws.plans = ws.plans.filter((p) => p.id !== btn.getAttribute('data-del-opl'));
-      saveState();
-      renderOwnerPortal();
+      if (editBtn) {
+        const pl = ws.plans.find((x) => x.id === editBtn.getAttribute('data-edit-opl'));
+        if (!pl) return;
+        editPlanId = pl.id;
+        document.getElementById('oplName').value = pl.name;
+        document.getElementById('oplPrice').value = pl.price;
+        document.getElementById('oplRegFee').value = pl.regFee;
+        document.getElementById('oplDiscAllowed').checked = !!pl.discountAllowed;
+        document.querySelectorAll('input[name="oplSlotChk"]').forEach((c) => {
+          c.checked = (pl.slotIds || []).includes(c.value);
+        });
+        document.getElementById('oplSubmitBtn').textContent = 'Save Changes';
+      } else if (delBtn) {
+        ws.plans = ws.plans.filter((p) => p.id !== delBtn.getAttribute('data-del-opl'));
+        saveState();
+        renderOwnerPortal();
+      }
     });
 
     // Branch Roles & Staff
