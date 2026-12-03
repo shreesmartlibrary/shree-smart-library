@@ -15,7 +15,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; transition: background-color 0.2s, color 0.2s; }
+    /* Indigo Focus Theme */
+    body[data-theme="Indigo Focus"] { background-color: #eef2ff !important; }
     /* Emerald Calm Theme */
+    body[data-theme="Emerald Calm"] { background-color: #ecfdf5 !important; }
     body[data-theme="Emerald Calm"] .bg-indigo-600 { background-color: #059669 !important; }
     body[data-theme="Emerald Calm"] .hover\:bg-indigo-700:hover { background-color: #047857 !important; }
     body[data-theme="Emerald Calm"] .bg-indigo-50 { background-color: #ecfdf5 !important; }
@@ -204,7 +207,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.16</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.18</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -376,6 +379,38 @@
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <p class="text-xs font-medium text-amber-600">Branch Staff</p>
             <p id="ownKpiStaff" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Owner Audit &amp; Subscription Health</h2>
+              <p class="text-xs text-slate-500">Live subscription status, deposits, lockers, pending approvals, and dependency audit trail.</p>
+            </div>
+            <span id="ownSaasDaysBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">30 Days Left</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-[11px] text-slate-500">Active Students</p>
+              <p id="ownAuditActiveStu" class="text-lg font-bold text-slate-900">0</p>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+              <p class="text-[11px] text-amber-700">Pending Approvals</p>
+              <p id="ownAuditPending" class="text-lg font-bold text-amber-800">0</p>
+            </div>
+            <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+              <p class="text-[11px] text-indigo-700">Lockers Assigned</p>
+              <p id="ownAuditLockers" class="text-lg font-bold text-indigo-800">0</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+              <p class="text-[11px] text-emerald-700">Deposit Held (Liability)</p>
+              <p id="ownAuditDeposit" class="text-lg font-bold text-emerald-800">₹0</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-800 mb-1.5">Recent Audit &amp; Exception Log</p>
+            <div id="ownAuditLogsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -795,7 +830,19 @@
               <label for="ozPurpose" class="block text-[11px] font-medium text-slate-600 mb-1">Purpose</label>
               <input id="ozPurpose" type="text" placeholder="Silent Study" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-12 flex justify-end">
+            <div class="sm:col-span-8 flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
+                <input id="ozHasLockers" type="checkbox" class="rounded text-indigo-600" />
+                <span>Lockers Available in this Zone?</span>
+              </label>
+              <div id="ozLockerRangeWrap" class="hidden flex items-center gap-2 text-xs">
+                <span class="text-slate-500">From:</span>
+                <input id="ozLockerFrom" type="number" min="1" value="1" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+                <span class="text-slate-500">To:</span>
+                <input id="ozLockerTo" type="number" min="1" value="30" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+              </div>
+            </div>
+            <div class="sm:col-span-4 flex justify-end">
               <button id="ozSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">+ Add Zone</button>
             </div>
           </form>
@@ -819,6 +866,9 @@
           </button>
           <button type="button" data-pill="plans" class="sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
             3. Plans &amp; Pricing
+          </button>
+          <button id="spLockersPillBtn" type="button" data-pill="lockers" class="hidden sp-pill px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            4. Lockers &amp; Deposit
           </button>
         </div>
 
@@ -974,6 +1024,22 @@
             <button type="button" data-sec-jump="owner-staff" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Staff &amp; Roles &rarr;</button>
           </div>
         </div>
+
+        <!-- Pill 4: Zone-Wise & Plan-Wise Lockers & Refundable Security Deposit -->
+        <div id="pill-lockers" class="sp-panel hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Pill 4 — Zone &amp; Plan Locker + Security Deposit Setup</h2>
+              <p class="text-xs text-slate-500">Enable lockers per Zone &amp; Plan, set monthly locker rent and one-time refundable security deposit.</p>
+            </div>
+            <button id="saveLockerRulesBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Save Locker Rules</button>
+          </div>
+          <div id="ownerLockerRulesList" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button type="button" data-next-pill="plans" class="next-pill-btn text-xs font-semibold text-slate-600 hover:underline">&larr; Back: Plans &amp; Pricing</button>
+            <button type="button" data-sec-jump="owner-staff" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Staff &amp; Roles &rarr;</button>
+          </div>
+        </div>
       </section>
 
       <!-- OWNER: BRANCH ROLES & STAFF (HIRING + OWNER DEFAULT ADMIN) -->
@@ -1104,6 +1170,8 @@
                   <option value="monthly">Monthly / Plan Fee (Periodic Offer)</option>
                   <option value="registration">Registration Fee (e.g. REGFREE: ₹100 &rarr; ₹0)</option>
                   <option value="both">Both (Registration + Monthly Fee)</option>
+                  <option value="locker">Locker Monthly Rent</option>
+                  <option value="all">All Fees (Reg + Monthly + Locker)</option>
                 </select>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -1260,6 +1328,14 @@
                 <label for="stAdmSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Fixed Seat Number</label>
                 <select id="stAdmSeat" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
               </div>
+            </div>
+
+            <div id="stAdmLockerRow" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                <input id="stAdmWantLocker" type="checkbox" class="rounded text-indigo-600" />
+                <span id="stAdmLockerLabel">Add Locker?</span>
+              </label>
+              <select id="stAdmLockerNum" class="hidden rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"></select>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-2 border-t border-slate-100">
@@ -1790,6 +1866,7 @@
         discounts: [],
         students: [],
         enquiries: [],
+        auditLogs: [],
         expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
         expenses: []
       };
@@ -2029,6 +2106,31 @@
       document.getElementById('ownKpiZones').textContent = ws.zones.length;
       document.getElementById('ownKpiSeats').textContent = totalSeats;
       document.getElementById('ownKpiStaff').textContent = ws.staff.length;
+      const libMeta = state.libraries.find((l) => l.id === activeLibId);
+      const daysLeft = libMeta && libMeta.validTill ? Math.ceil((new Date(libMeta.validTill).getTime() - Date.now()) / 86400000) : 30;
+      const saasBadge = document.getElementById('ownSaasDaysBadge');
+      if (saasBadge) {
+        saasBadge.textContent = daysLeft > 0 ? `${daysLeft} SaaS Days Left` : 'SaaS Expired';
+        saasBadge.className = daysLeft > 30
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : daysLeft > 5
+            ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200'
+            : 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+      }
+      const actStu = ws.students.filter((s) => s.status === 'Active').length;
+      const pendStu = ws.students.filter((s) => s.status === 'Pending UPI Verification' || s.status === 'Pending Cash Approval').length;
+      const lockCnt = ws.students.filter((s) => isSeatHoldingStatus(s.status) && s.lockerNum).length;
+      const depHeld = ws.students.filter((s) => isSeatHoldingStatus(s.status)).reduce((sum, s) => sum + (Number(s.secDep) || 0), 0);
+      if (document.getElementById('ownAuditActiveStu')) {
+        document.getElementById('ownAuditActiveStu').textContent = actStu;
+        document.getElementById('ownAuditPending').textContent = pendStu;
+        document.getElementById('ownAuditLockers').textContent = lockCnt;
+        document.getElementById('ownAuditDeposit').textContent = `₹${depHeld.toLocaleString('en-IN')}`;
+        const logs = ws.auditLogs || [];
+        document.getElementById('ownAuditLogsList').innerHTML = logs.length
+          ? logs.slice(0, 15).map((lg) => `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex justify-between gap-2"><span><strong>${esc(lg.action)}:</strong> ${esc(lg.detail)}</span><span class="text-slate-400 shrink-0">${esc(lg.at)}</span></div>`).join('')
+          : '<p class="text-[11px] text-slate-400">No audit events recorded yet.</p>';
+      }
       document.getElementById('ownSummaryText').textContent =
         `${ws.profile.name}${ws.profile.address ? " (" + ws.profile.address + ")" : ""} is configured with ${ws.branches.length} branch(es), ${ws.floors.length} floor(s), ${ws.zones.length} zone(s), ${totalSeats} total seats, ${ws.slots.length} slots, and ${ws.plans.length} pricing plans.`;
 
@@ -2169,7 +2271,7 @@
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-semibold text-slate-900">${esc(fl ? fl.name : '')} &rarr; ${esc(z.name)} (Seats ${z.startSeat || 1}–${z.endSeat || z.seats} &bull; ${z.seats} total)</p>
-              <p class="text-[11px] text-slate-500">${esc(z.cooling)} &bull; ${esc(z.gender)} &bull; ${esc(z.purpose)}</p>
+              <p class="text-[11px] text-slate-500">${esc(z.cooling)} &bull; ${esc(z.gender)} &bull; ${esc(z.purpose)}${z.hasLockers ? ` &bull; Lockers ${z.lockerFrom}–${z.lockerTo}` : ''}</p>
             </div>
             <div class="flex gap-1.5"><button type="button" data-edit-oz="${esc(z.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-oz="${esc(z.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
@@ -2229,7 +2331,7 @@
               <p class="text-xs font-semibold text-slate-900">${esc(pl.name)} &bull; ₹${pl.price}/Month <span class="font-normal text-slate-500">(Reg: ₹${pl.regFee})</span></p>
               <p class="text-[11px] text-slate-500">Slots: ${esc(sNames || 'None')} &bull; ${esc(offers.join(' • ') || 'Monthly Only')} &bull; Coupon: ${pl.discountAllowed ? 'Yes' : 'No'}</p>
             </div>
-            <div class="flex gap-1.5"><button type="button" data-edit-opl="${esc(pl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
+            <div class="flex gap-1.5">${pl.archived ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Archived</span>` : ''}<button type="button" data-arch-opl="${esc(pl.id)}" class="text-[11px] text-amber-700 hover:underline px-2 py-1 rounded bg-white border border-slate-200">${pl.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-edit-opl="${esc(pl.id)}" class="text-[11px] text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-white border border-slate-200 font-medium">Edit</button><button type="button" data-del-opl="${esc(pl.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button></div>
           </div>
         `;
       }).join('');
@@ -2281,6 +2383,7 @@
         `;
       }).join('');
 
+      renderLockerRules(ws);
       renderReviewScreen(ws);
 
       // Discounts
@@ -2301,6 +2404,42 @@
           </div>
         `;
       }).join('');
+    }
+
+        function renderLockerRules(ws) {
+      const lockerZones = ws.zones.filter((z) => z.hasLockers);
+      const pillBtn = document.getElementById('spLockersPillBtn');
+      if (pillBtn) pillBtn.classList.toggle('hidden', lockerZones.length === 0);
+      const list = document.getElementById('ownerLockerRulesList');
+      if (!list) return;
+      if (!lockerZones.length || !ws.plans.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500">Enable Lockers in Floors & Zones and create at least 1 Plan first.</p>';
+        return;
+      }
+      if (!ws.lockerRules) ws.lockerRules = {};
+      let rows = '';
+      lockerZones.forEach((z) => {
+        ws.plans.forEach((pl) => {
+          const key = `${z.id}__${pl.id}`;
+          const rule = ws.lockerRules[key] || { allowed: true, rent: 150, deposit: 500 };
+          rows += `
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center" data-lrule-key="${esc(key)}">
+              <div class="sm:col-span-4 text-xs font-semibold text-slate-900">${esc(z.name)} (L${z.lockerFrom}–${z.lockerTo}) &times; ${esc(pl.name)}</div>
+              <label class="sm:col-span-2 inline-flex items-center gap-1.5 text-xs text-slate-700">
+                <input type="checkbox" class="lr-allowed rounded text-indigo-600" ${rule.allowed ? 'checked' : ''} /> Allowed
+              </label>
+              <div class="sm:col-span-3 flex items-center gap-1 text-xs">
+                <span class="text-slate-500">Rent ₹</span>
+                <input type="number" min="0" value="${Number(rule.rent) || 0}" class="lr-rent w-20 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+              </div>
+              <div class="sm:col-span-3 flex items-center gap-1 text-xs">
+                <span class="text-slate-500">Deposit ₹</span>
+                <input type="number" min="0" value="${Number(rule.deposit) || 0}" class="lr-dep w-20 rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
+              </div>
+            </div>`;
+        });
+      });
+      list.innerHTML = rows;
     }
 
     function renderReviewScreen(ws) {
@@ -2485,6 +2624,24 @@
       showToast(`Live theme preview: ${e.target.value}`);
     });
 
+        document.getElementById('ozHasLockers').addEventListener('change', (e) => {
+      document.getElementById('ozLockerRangeWrap').classList.toggle('hidden', !e.target.checked);
+    });
+    document.getElementById('saveLockerRulesBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      if (!ws.lockerRules) ws.lockerRules = {};
+      document.querySelectorAll('#ownerLockerRulesList [data-lrule-key]').forEach((row) => {
+        const key = row.getAttribute('data-lrule-key');
+        ws.lockerRules[key] = {
+          allowed: row.querySelector('.lr-allowed').checked,
+          rent: Number(row.querySelector('.lr-rent').value) || 0,
+          deposit: Number(row.querySelector('.lr-dep').value) || 0
+        };
+      });
+      saveState();
+      showToast('Zone & Plan Locker rules saved!');
+    });
+
     document.getElementById('libExpiryInput').value = futureDate(30);
       showToast(`Onboarded "${name}"`);
     });
@@ -2556,8 +2713,13 @@
         const name = document.getElementById('opName').value.trim();
         const addr = document.getElementById('opAddress').value.trim();
         const rawUrl = document.getElementById('opMapsUrl').value.trim();
-        const q = encodeURIComponent(`${name} ${addr}`.trim() || 'Ranchi');
-        iframe.src = `https://maps.google.com/maps?q=${q}&output=embed`;
+        const ws = getWorkspace();
+        const pid = (document.getElementById('opGmbPlaceId')?.value || ws.profile.gmbPlaceId || '').trim();
+        const br = ws.branches[0];
+        const q = pid.startsWith('ChIJ')
+          ? `place_id:${encodeURIComponent(pid)}`
+          : (br && br.lat && br.lng ? `${br.lat},${br.lng}` : encodeURIComponent(`${name} ${addr}`.trim() || 'Ranchi'));
+        iframe.src = `https://maps.google.com/maps?q=${q}&z=17&output=embed`;
         openLink.href = rawUrl || `https://www.google.com/maps/search/?api=1&query=${q}`;
         btn.textContent = 'Hide Map';
       } else {
@@ -2855,7 +3017,10 @@
         seats: (endSeat - startSeat + 1),
         cooling: document.getElementById('ozCooling').value,
         gender: document.getElementById('ozGender').value,
-        purpose: document.getElementById('ozPurpose').value.trim() || 'Silent Study'
+        purpose: document.getElementById('ozPurpose').value.trim() || 'Silent Study',
+        hasLockers: document.getElementById('ozHasLockers').checked,
+        lockerFrom: document.getElementById('ozHasLockers').checked ? (Number(document.getElementById('ozLockerFrom').value) || 1) : 0,
+        lockerTo: document.getElementById('ozHasLockers').checked ? Math.max(Number(document.getElementById('ozLockerFrom').value) || 1, Number(document.getElementById('ozLockerTo').value) || 30) : 0
       };
       if (editZoneId) {
         const idx = ws.zones.findIndex((z) => z.id === editZoneId);
@@ -3104,7 +3269,15 @@
         document.getElementById('osFixed').checked = sl.isFixed !== false;
         document.getElementById('osSubmitBtn').textContent = 'Save Slot';
       } else if (delBtn) {
-        ws.slots = ws.slots.filter((s) => s.id !== delBtn.getAttribute('data-del-osl'));
+        const sid = delBtn.getAttribute('data-del-osl');
+        const usedByStu = ws.students.filter((s) => isSeatHoldingStatus(s.status) && (ws.plans.find((p) => p.id === s.planId)?.slotIds || []).includes(sid)).length;
+        if (usedByStu > 0) {
+          logAudit(ws, 'Delete Blocked', `Slot has ${usedByStu} active/pending student(s). Transfer seats first.`);
+          saveState(); renderOwnerPortal();
+          showToast(`Blocked: ${usedByStu} student(s) active in this Slot! Transfer first.`);
+          return;
+        }
+        ws.slots = ws.slots.filter((s) => s.id !== sid);
         saveState();
         renderOwnerPortal();
       }
@@ -3147,6 +3320,7 @@
 
     document.getElementById('ownerPlansList').addEventListener('click', (e) => {
       const editBtn = e.target.closest('button[data-edit-opl]');
+      const archBtn = e.target.closest('button[data-arch-opl]');
       const delBtn = e.target.closest('button[data-del-opl]');
       const ws = getWorkspace();
       if (editBtn) {
@@ -3170,8 +3344,24 @@
           c.checked = (pl.slotIds || []).includes(c.value);
         });
         document.getElementById('oplSubmitBtn').textContent = 'Save Changes';
+      } else if (archBtn) {
+        const pl = ws.plans.find((p) => p.id === archBtn.getAttribute('data-arch-opl'));
+        if (pl) {
+          pl.archived = !pl.archived;
+          logAudit(ws, pl.archived ? 'Plan Archived' : 'Plan Unarchived', pl.name);
+          saveState(); renderAll();
+          showToast(pl.archived ? `Archived "${pl.name}" (existing students unaffected)` : `Restored "${pl.name}"`);
+        }
       } else if (delBtn) {
-        ws.plans = ws.plans.filter((p) => p.id !== delBtn.getAttribute('data-del-opl'));
+        const pid = delBtn.getAttribute('data-del-opl');
+        const usedCnt = ws.students.filter((s) => isSeatHoldingStatus(s.status) && s.planId === pid).length;
+        if (usedCnt > 0) {
+          logAudit(ws, 'Delete Blocked', `Plan in use by ${usedCnt} active/pending student(s). Use Archive instead.`);
+          saveState(); renderOwnerPortal();
+          showToast(`Blocked: ${usedCnt} student(s) enrolled! Use Archive instead.`);
+          return;
+        }
+        ws.plans = ws.plans.filter((p) => p.id !== pid);
         saveState();
         renderOwnerPortal();
       }
@@ -3331,7 +3521,18 @@
           }
         }
       }
-      return { total: regFee + planFee, regFee, planFee, months };
+      const lockerZone = ws.zones.find((z) => z.hasLockers);
+      const lRule = lockerZone && ws.lockerRules ? (ws.lockerRules[`${lockerZone.id}__${plan.id}`] || { allowed: true, rent: 150, deposit: 500 }) : null;
+      const wantLocker = document.getElementById('stAdmWantLocker')?.checked;
+      const lockerRent = wantLocker && lRule && lRule.allowed ? (Number(lRule.rent) || 0) * months : 0;
+      const secDep = wantLocker && lRule && lRule.allowed ? (Number(lRule.deposit) || 0) : 0;
+      return { total: regFee + planFee + lockerRent + secDep, regFee, planFee, lockerRent, secDep, months };
+    }
+
+        function logAudit(ws, action, detail) {
+      if (!ws.auditLogs) ws.auditLogs = [];
+      ws.auditLogs.unshift({ action, detail, at: new Date().toLocaleString('en-IN') });
+      if (ws.auditLogs.length > 50) ws.auditLogs.length = 50;
     }
 
     function isSeatHoldingStatus(status) {
@@ -3486,7 +3687,25 @@
         }
       }
       const fee = computeAdmissionFee(ws);
-      document.getElementById('stAdmFeeSummary').textContent = `Total: ₹${fee.total} (Reg: ₹${fee.regFee} + Plan: ₹${fee.planFee})`;
+      const lRow = document.getElementById('stAdmLockerRow');
+      const lZone = ws.zones.find((z) => z.hasLockers);
+      const lRule = lZone && ws.lockerRules ? (ws.lockerRules[`${lZone.id}__${plan?.id}`] || { allowed: true, rent: 150, deposit: 500 }) : null;
+      if (lRow && lZone && lRule && lRule.allowed) {
+        lRow.classList.remove('hidden');
+        document.getElementById('stAdmLockerLabel').textContent = `Add Locker? (+₹${lRule.rent}/mo, Deposit ₹${lRule.deposit})`;
+        const lSel = document.getElementById('stAdmLockerNum');
+        const wantL = document.getElementById('stAdmWantLocker').checked;
+        lSel.classList.toggle('hidden', !wantL);
+        if (wantL && !lSel.options.length) {
+          const usedL = new Set(ws.students.filter((st) => isSeatHoldingStatus(st.status) && st.lockerNum).map((st) => Number(st.lockerNum)));
+          let opts = '';
+          for (let ln = lZone.lockerFrom; ln <= lZone.lockerTo; ln++) {
+            if (!usedL.has(ln)) opts += `<option value="${ln}">Locker #${ln}</option>`;
+          }
+          lSel.innerHTML = opts || '<option value="">No Free Lockers</option>';
+        }
+      } else if (lRow) { lRow.classList.add('hidden'); }
+      document.getElementById('stAdmFeeSummary').textContent = `Total: ₹${fee.total} (Reg: ₹${fee.regFee} + Plan: ₹${fee.planFee}${fee.lockerRent ? ' + Locker: ₹' + fee.lockerRent : ''}${fee.secDep ? ' + Deposit: ₹' + fee.secDep : ''})`;
     }
 
     document.getElementById('boBranchSelect').addEventListener('change', renderBranchOps);
@@ -3494,6 +3713,7 @@
     document.getElementById('boMapSlot').addEventListener('change', renderBranchOps);
     document.getElementById('boOwnerViewToggle').addEventListener('change', renderBranchOps);
     document.getElementById('stAdmPlan').addEventListener('change', updateAdmissionSeatsAndFee);
+    document.getElementById('stAdmWantLocker')?.addEventListener('change', updateAdmissionSeatsAndFee);
     document.getElementById('stAdmDuration').addEventListener('change', updateAdmissionSeatsAndFee);
     document.getElementById('stAdmPayMode').addEventListener('change', (e) => {
       document.getElementById('stAdmUpiBox').classList.toggle('hidden', e.target.value !== 'UPI');
@@ -3582,13 +3802,13 @@
       const ws = getWorkspace();
       if (appUpiBtn) {
         const st = ws.students.find((x) => x.id === appUpiBtn.getAttribute('data-bo-approve-upi'));
-        if (st) { st.status = 'Active'; saveState(); renderBranchOps(); showToast(`UPI verified! ${st.name} is now Active.`); }
+        if (st) { st.status = 'Active'; logAudit(ws, 'UPI Verified', `${st.name} (UTR: ${st.utr || 'N/A'})`); saveState(); renderBranchOps(); showToast(`UPI verified! ${st.name} is now Active.`); }
       } else if (rejUpiBtn) {
         const st = ws.students.find((x) => x.id === rejUpiBtn.getAttribute('data-bo-reject-upi'));
         if (st) { st.status = 'Paused'; st.seatNum = null; saveState(); renderBranchOps(); showToast(`UPI rejected & seat released.`); }
       } else if (appCashBtn) {
         const st = ws.students.find((x) => x.id === appCashBtn.getAttribute('data-bo-approve-cash'));
-        if (st) { st.status = 'Active'; saveState(); renderBranchOps(); showToast(`Cash approved! ${st.name} is now Active.`); }
+        if (st) { st.status = 'Active'; logAudit(ws, 'Cash Approved', `${st.name} (₹${st.paid})`); saveState(); renderBranchOps(); showToast(`Cash approved! ${st.name} is now Active.`); }
       } else if (renewBtn) {
         const st = ws.students.find((x) => x.id === renewBtn.getAttribute('data-bo-renew'));
         const pl = ws.plans.find((p) => p.id === st?.planId);
@@ -3630,7 +3850,7 @@
       st.seatNum = freeSeat;
       saveState();
       renderBranchOps();
-      showToast(`Seat Changed: ${st.name} moved from Seat ${oldSeat} to Seat ${freeSeat}`);
+      logAudit(ws, 'Seat Transfer', `${st.name}: Seat ${oldSeat} -> Seat ${freeSeat}`); saveState(); showToast(`Seat Changed: ${st.name} moved from Seat ${oldSeat} to Seat ${freeSeat}`);
     });
 
     document.getElementById('boFlexCheckInBtn').addEventListener('click', () => {
@@ -3977,7 +4197,7 @@
       renderStudentSeatGrid(ws);
 
       const srPlanSel = document.getElementById('srPlan');
-      srPlanSel.innerHTML = ws.plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ₹${p.price}/mo</option>`).join('');
+      srPlanSel.innerHTML = ws.plans.filter((p) => !p.archived).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ₹${p.price}/mo</option>`).join('');
       updateSelfRegSeatAndFee(ws);
 
       // Check-In mode
