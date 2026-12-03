@@ -2009,82 +2009,63 @@
           <img src="/icon-192.png" alt="KailashaTech Library" class="w-10 h-10 rounded-xl object-cover border border-slate-200" />
           <div>
             <h2 class="text-base font-bold text-slate-900">KailashaTech Library</h2>
-            <p class="text-[11px] text-slate-500">Secure Role-Based Email OTP Login</p>
+            <p class="text-[11px] text-slate-500">Email OTP Login</p>
           </div>
         </div>
         <button id="lgCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-        <button type="button" data-lg-tab="student" class="lg-tab-btn py-2 rounded-lg bg-white text-indigo-700 shadow-sm">🎓 Student</button>
-        <button type="button" data-lg-tab="staff" class="lg-tab-btn py-2 rounded-lg text-slate-600">🏢 Owner / Staff</button>
-        <button type="button" data-lg-tab="super" class="lg-tab-btn py-2 rounded-lg text-slate-600">🛡️ Super Admin</button>
-      </div>
+      <!-- Step 1: Unified Email + Role Dropdown Login -->
+      <div id="lgStep1" class="space-y-3">
+        <div>
+          <label for="lgEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Email ID</label>
+          <input id="lgEmail" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+        </div>
+        <div>
+          <label for="lgRoleSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Login As</label>
+          <select id="lgRoleSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs bg-white font-medium">
+            <option value="auto">Auto-Detect from Email</option>
+            <option value="student">Student</option>
+            <option value="owner">Library Owner</option>
+            <option value="branch">Branch Admin / Staff (Geo-Fenced)</option>
+            <option value="super">Super Admin</option>
+          </select>
+        </div>
+        <button id="lgSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Email OTP</button>
 
-      <!-- Student Tab -->
-      <div id="lgPane-student" class="lg-pane space-y-3">
-        <div>
-          <label for="lgStuLib" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
-          <select id="lgStuLib" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"></select>
-        </div>
-        <div>
-          <label for="lgStuEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Student Email</label>
-          <input id="lgStuEmail" type="email" placeholder="student@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-        </div>
-        <button id="lgStuSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Student Email OTP</button>
-        <div id="lgStuOtpBox" class="hidden space-y-2 pt-1">
+        <div id="lgOtpBox" class="hidden space-y-2 pt-1">
           <div class="flex gap-2">
-            <input id="lgStuOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
-            <button id="lgStuVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
+            <input id="lgOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="lgVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Login</button>
           </div>
         </div>
-        <div class="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">New to this library?</span>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">New student?</span>
           <button id="lgNewStuBtn" type="button" class="font-semibold text-indigo-700 hover:underline">Self-Register / Enquiry &rarr;</button>
         </div>
       </div>
 
-      <!-- Owner / Staff Tab -->
-      <div id="lgPane-staff" class="lg-pane hidden space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label for="lgStaffLib" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
-            <select id="lgStaffLib" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"></select>
-          </div>
-          <div>
-            <label for="lgStaffRole" class="block text-[11px] font-medium text-slate-600 mb-1">Role</label>
-            <select id="lgStaffRole" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
-              <option value="owner">Library Owner (Full Access)</option>
-              <option value="branch">Branch Admin / Staff (Geo-Fenced)</option>
-            </select>
+      <!-- Step 2: Owner Post-Login Selection Screen -->
+      <div id="lgOwnerSelectScreen" class="hidden space-y-4">
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-center">
+          <p class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600">Verified Library Owner</p>
+          <h3 id="lgSingleLibName" class="text-base font-bold text-slate-900 mt-0.5">Shree Smart Library</h3>
+          <div id="lgMultiLibWrap" class="hidden mt-2 text-left">
+            <label for="lgMultiLibSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+            <select id="lgMultiLibSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold"></select>
           </div>
         </div>
-        <div>
-          <label for="lgStaffEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Owner / Staff Email</label>
-          <input id="lgStaffEmail" type="email" placeholder="owner@library.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-        </div>
-        <button id="lgStaffSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Location &amp; Send Email OTP</button>
-        <div id="lgStaffOtpBox" class="hidden space-y-2 pt-1">
-          <div class="flex gap-2">
-            <input id="lgStaffOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
-            <button id="lgStaffVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
-          </div>
-        </div>
-      </div>
 
-      <!-- Super Admin Tab -->
-      <div id="lgPane-super" class="lg-pane hidden space-y-3">
         <div>
-          <label for="lgSaEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Platform Super Admin Email</label>
-          <input id="lgSaEmail" type="email" placeholder="kailashatech01@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <label for="lgOwnerPortalRole" class="block text-[11px] font-medium text-slate-600 mb-1">Select Portal Mode</label>
+          <select id="lgOwnerPortalRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs bg-white font-semibold">
+            <option value="owner">Login as Owner (Setup, Billing &amp; All Branches)</option>
+            <option value="branch">Login as Branch Admin (Live Seat Map &amp; Operations)</option>
+          </select>
         </div>
-        <button id="lgSaSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Send Super Admin OTP</button>
-        <div id="lgSaOtpBox" class="hidden space-y-2 pt-1">
-          <div class="flex gap-2">
-            <input id="lgSaOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
-            <button id="lgSaVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
-          </div>
-        </div>
+
+        <button id="lgOwnerContinueBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Continue to Dashboard &rarr;</button>
       </div>
 
       <p id="lgStatusMsg" class="hidden text-[11px] font-medium rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700"></p>
@@ -5569,9 +5550,10 @@
       );
     });
 
-    // --- Unified Role-Based Login Gate & Session Management (v3.28) ---
+    // --- Unified Email Auto-Detect Login & Owner Selection Screen (v3.29) ---
     let activeAuthSession = null;
     try { activeAuthSession = JSON.parse(sessionStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
+    let pendingLoginMatch = null;
 
     function setLgStatus(msg, isErr = false) {
       const el = document.getElementById('lgStatusMsg');
@@ -5582,12 +5564,55 @@
       else el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
     }
 
-    function populateLoginLibraries() {
-      const opts = state.libraries.map((l) => `<option value="${esc(l.id)}" ${l.id === activeLibId ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
-      const s1 = document.getElementById('lgStuLib');
-      const s2 = document.getElementById('lgStaffLib');
-      if (s1) s1.innerHTML = opts;
-      if (s2) s2.innerHTML = opts;
+    function resolveEmailAccess(email, chosenRole) {
+      const em = (email || '').trim().toLowerCase();
+      if (!em) return null;
+
+      // Collect all libraries where this email is Owner
+      const ownedLibs = state.libraries.filter((l) => {
+        const ws = state.workspaces[l.id];
+        const pEmail = (ws?.profile?.email || '').trim().toLowerCase();
+        const mEmail = (l.ownerEmail || '').trim().toLowerCase();
+        return (pEmail && pEmail === em) || (mEmail && mEmail === em);
+      });
+
+      // Collect library where this email is Staff
+      let staffMatch = null;
+      for (const l of state.libraries) {
+        const ws = state.workspaces[l.id];
+        const st = (ws?.staff || []).find((s) => (s.email || '').trim().toLowerCase() === em && s.active !== false);
+        if (st) { staffMatch = { lib: l, staff: st }; break; }
+      }
+
+      // Collect library where this email is Student
+      let stuMatch = null;
+      for (const l of state.libraries) {
+        const ws = state.workspaces[l.id];
+        const stu = (ws?.students || []).find((s) => (s.email || '').trim().toLowerCase() === em);
+        if (stu) { stuMatch = { lib: l, student: stu }; break; }
+      }
+
+      const isSuperEmail = em === 'kailashatech01@gmail.com';
+
+      if (chosenRole === 'super' || (chosenRole === 'auto' && isSuperEmail)) {
+        return { role: 'super', email: em, label: 'Super Admin' };
+      }
+      if (chosenRole === 'owner' || (chosenRole === 'auto' && ownedLibs.length > 0)) {
+        if (!ownedLibs.length) return null;
+        return { role: 'owner', email: em, ownedLibs };
+      }
+      if (chosenRole === 'branch' || (chosenRole === 'auto' && staffMatch)) {
+        if (!staffMatch && ownedLibs.length > 0) {
+          return { role: 'branch', email: em, lib: ownedLibs[0], staff: { name: 'Owner' } };
+        }
+        if (!staffMatch) return null;
+        return { role: 'branch', email: em, lib: staffMatch.lib, staff: staffMatch.staff };
+      }
+      if (chosenRole === 'student' || (chosenRole === 'auto' && stuMatch)) {
+        if (!stuMatch) return null;
+        return { role: 'student', email: em, lib: stuMatch.lib, student: stuMatch.student };
+      }
+      return null;
     }
 
     function syncSessionHeaderUi() {
@@ -5609,7 +5634,10 @@
     }
 
     function openLoginGate(forceLock = false) {
-      populateLoginLibraries();
+      document.getElementById('lgStep1')?.classList.remove('hidden');
+      document.getElementById('lgOwnerSelectScreen')?.classList.add('hidden');
+      document.getElementById('lgOtpBox')?.classList.add('hidden');
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
       document.getElementById('lgCloseBtn')?.classList.toggle('hidden', !!forceLock);
       document.getElementById('loginGateOverlay')?.classList.remove('hidden');
     }
@@ -5629,22 +5657,6 @@
       showToast(`Welcome, ${sessionObj.label || sessionObj.email}!`);
     }
 
-    document.querySelectorAll('.lg-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.getAttribute('data-lg-tab');
-        document.querySelectorAll('.lg-tab-btn').forEach((b) => {
-          const active = b.getAttribute('data-lg-tab') === tab;
-          b.className = active
-            ? 'lg-tab-btn py-2 rounded-lg bg-white text-indigo-700 shadow-sm'
-            : 'lg-tab-btn py-2 rounded-lg text-slate-600';
-        });
-        document.querySelectorAll('.lg-pane').forEach((pEl) => {
-          pEl.classList.toggle('hidden', pEl.id !== `lgPane-${tab}`);
-        });
-        document.getElementById('lgStatusMsg')?.classList.add('hidden');
-      });
-    });
-
     document.getElementById('openLoginBtn')?.addEventListener('click', () => openLoginGate(false));
     document.getElementById('lgCloseBtn')?.addEventListener('click', closeLoginGate);
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
@@ -5657,137 +5669,131 @@
     });
 
     document.getElementById('lgNewStuBtn')?.addEventListener('click', () => {
-      const libId = document.getElementById('lgStuLib')?.value;
-      if (libId) activeLibId = libId;
       document.getElementById('loginGateOverlay')?.classList.add('hidden');
       setPortal('student');
       renderAll();
       setTimeout(() => document.querySelector('#sec-stu-seats')?.scrollIntoView({ behavior: 'smooth' }), 150);
     });
 
-    // Student OTP
-    document.getElementById('lgStuSendOtpBtn')?.addEventListener('click', async () => {
-      const libId = document.getElementById('lgStuLib')?.value || activeLibId;
-      const email = document.getElementById('lgStuEmail')?.value.trim().toLowerCase();
-      if (!email) { setLgStatus('Enter your registered student email.', true); return; }
-      const ws = state.workspaces[libId] || getWorkspace();
-      const stu = ws.students.find((s) => (s.email || '').toLowerCase() === email);
-      if (!stu) { setLgStatus('Email not found in this library. Use Self-Register below.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.signInWithOtp({ email });
-        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
-      }
-      document.getElementById('lgStuOtpBox')?.classList.remove('hidden');
-      setLgStatus(`6-digit OTP sent to ${email}.`);
-    });
+    document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
+      const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
+      const chosenRole = document.getElementById('lgRoleSelect')?.value || 'auto';
+      if (!email) { setLgStatus('Please enter your Email ID.', true); return; }
 
-    document.getElementById('lgStuVerifyBtn')?.addEventListener('click', async () => {
-      const libId = document.getElementById('lgStuLib')?.value || activeLibId;
-      const email = document.getElementById('lgStuEmail')?.value.trim().toLowerCase();
-      const token = document.getElementById('lgStuOtpCode')?.value.trim();
-      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
-      }
-      activeLibId = libId;
-      const ws = getWorkspace();
-      const stu = ws.students.find((s) => (s.email || '').toLowerCase() === email);
-      if (stu) activeStudentId = stu.id;
-      completeLoginSession({ email, label: stu?.name || email, role: 'student', roleLabel: 'Student', libId }, 'student');
-    });
-
-    // Owner / Staff OTP
-    document.getElementById('lgStaffSendOtpBtn')?.addEventListener('click', async () => {
-      const libId = document.getElementById('lgStaffLib')?.value || activeLibId;
-      const role = document.getElementById('lgStaffRole')?.value || 'owner';
-      const email = document.getElementById('lgStaffEmail')?.value.trim().toLowerCase();
-      if (!email) { setLgStatus('Enter registered Owner or Staff email.', true); return; }
-      const ws = state.workspaces[libId] || getWorkspace();
-      const ownerEmail = (ws.profile.email || '').toLowerCase();
-      const staffMatch = (ws.staff || []).find((s) => (s.email || '').toLowerCase() === email && s.active !== false);
-      if (role === 'owner' && ownerEmail && email !== ownerEmail && !staffMatch) {
-        setLgStatus('Email does not match Library Owner email.', true);
+      const match = resolveEmailAccess(email, chosenRole);
+      if (!match) {
+        setLgStatus('No matching Student, Staff, Owner, or Admin account found for this email.', true);
         return;
       }
-      if (role === 'branch' && !staffMatch && email !== ownerEmail) {
-        setLgStatus('Email not found in Branch Staff list.', true);
-        return;
-      }
-      const sendNow = async (info) => {
+      pendingLoginMatch = match;
+
+      const sendNow = async (prefixMsg) => {
         if (sbClient) {
           const { error } = await sbClient.auth.signInWithOtp({ email });
           if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
         }
-        document.getElementById('lgStaffOtpBox')?.classList.remove('hidden');
-        setLgStatus(`${info} 6-digit OTP sent to ${email}.`);
+        document.getElementById('lgOtpBox')?.classList.remove('hidden');
+        setLgStatus(`${prefixMsg} 6-digit OTP sent to ${email}.`);
       };
-      if (role === 'owner') {
-        await sendNow('Owner verified.');
-      } else {
-        const branch = ws.branches[0];
+
+      if (match.role === 'branch') {
+        const ws = state.workspaces[match.lib.id];
+        const branch = ws?.branches?.[0];
         if (!branch || !branch.lat || !branch.lng || !navigator.geolocation) {
-          await sendNow('Staff verified.');
+          await sendNow(`Matched ${match.lib.name} (Staff).`);
         } else {
-          setLgStatus('Checking 30–40m branch GPS geo-fence...');
+          setLgStatus(`Checking ${match.lib.name} 30–40m GPS geo-fence...`);
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               const dist = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, branch.lat, branch.lng));
               const allowed = branch.radius || 35;
-              if (dist > allowed) setLgStatus(`Outside branch geo-fence (${dist}m > ${allowed}m).`, true);
-              else sendNow(`Location OK (${dist}m).`);
+              if (dist > allowed) setLgStatus(`Outside ${branch.name} geo-fence (${dist}m > ${allowed}m).`, true);
+              else sendNow(`Location OK (${dist}m at ${match.lib.name}).`);
             },
             () => setLgStatus('Enable GPS permission for Branch Staff login.', true),
             { enableHighAccuracy: true, timeout: 7000 }
           );
         }
+      } else if (match.role === 'owner') {
+        await sendNow(`Matched Owner (${match.ownedLibs.map((l) => l.name).join(', ')}).`);
+      } else if (match.role === 'student') {
+        await sendNow(`Matched Student at ${match.lib.name}.`);
+      } else {
+        await sendNow('Matched Platform Super Admin.');
       }
     });
 
-    document.getElementById('lgStaffVerifyBtn')?.addEventListener('click', async () => {
-      const libId = document.getElementById('lgStaffLib')?.value || activeLibId;
-      const role = document.getElementById('lgStaffRole')?.value || 'owner';
-      const email = document.getElementById('lgStaffEmail')?.value.trim().toLowerCase();
-      const token = document.getElementById('lgStaffOtpCode')?.value.trim();
+    document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
+      const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
+      const token = document.getElementById('lgOtpCode')?.value.trim();
+      const chosenRole = document.getElementById('lgRoleSelect')?.value || 'auto';
       if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
+
+      const match = pendingLoginMatch || resolveEmailAccess(email, chosenRole);
+      if (!match) { setLgStatus('Session expired. Send OTP again.', true); return; }
+
       if (sbClient) {
         const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
         if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
       }
-      activeLibId = libId;
-      const ws = getWorkspace();
+
+      if (match.role === 'owner') {
+        // Show Post-Login Owner Selection Screen!
+        document.getElementById('lgStep1')?.classList.add('hidden');
+        document.getElementById('lgStatusMsg')?.classList.add('hidden');
+        document.getElementById('lgOwnerSelectScreen')?.classList.remove('hidden');
+
+        const libs = match.ownedLibs;
+        const singleNameEl = document.getElementById('lgSingleLibName');
+        const multiWrap = document.getElementById('lgMultiLibWrap');
+        const multiSel = document.getElementById('lgMultiLibSelect');
+
+        if (libs.length === 1) {
+          singleNameEl.textContent = libs[0].name;
+          singleNameEl.classList.remove('hidden');
+          multiWrap.classList.add('hidden');
+        } else {
+          singleNameEl.textContent = `${libs.length} Libraries Managed`;
+          multiWrap.classList.remove('hidden');
+          multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+        }
+        return;
+      }
+
+      if (match.role === 'student') {
+        activeLibId = match.lib.id;
+        activeStudentId = match.student.id;
+        completeLoginSession({ email, label: match.student.name, role: 'student', roleLabel: 'Student', libId: match.lib.id }, 'student');
+      } else if (match.role === 'branch') {
+        activeLibId = match.lib.id;
+        completeLoginSession({ email, label: match.staff?.name || match.lib.name, role: 'branch', roleLabel: 'Branch Admin', libId: match.lib.id }, 'branch');
+      } else if (match.role === 'super') {
+        completeLoginSession({ email, label: 'Super Admin', role: 'super', roleLabel: 'Super Admin' }, 'super');
+      }
+    });
+
+    document.getElementById('lgOwnerContinueBtn')?.addEventListener('click', () => {
+      if (!pendingLoginMatch || pendingLoginMatch.role !== 'owner') return;
+      const libs = pendingLoginMatch.ownedLibs;
+      const selectedLibId = libs.length === 1 ? libs[0].id : document.getElementById('lgMultiLibSelect')?.value;
+      const lib = libs.find((l) => l.id === selectedLibId) || libs[0];
+      const portalMode = document.getElementById('lgOwnerPortalRole')?.value || 'owner';
+      activeLibId = lib.id;
       completeLoginSession(
-        { email, label: ws.profile.name, role, roleLabel: role === 'owner' ? 'Owner' : 'Branch Staff', libId },
-        role === 'owner' ? 'owner' : 'branch'
+        {
+          email: pendingLoginMatch.email,
+          label: lib.name,
+          role: portalMode,
+          roleLabel: portalMode === 'owner' ? 'Owner' : 'Branch Admin',
+          libId: lib.id
+        },
+        portalMode
       );
     });
 
-    // Super Admin OTP
-    document.getElementById('lgSaSendOtpBtn')?.addEventListener('click', async () => {
-      const email = document.getElementById('lgSaEmail')?.value.trim().toLowerCase();
-      if (!email) { setLgStatus('Enter Super Admin email.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.signInWithOtp({ email });
-        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
-      }
-      document.getElementById('lgSaOtpBox')?.classList.remove('hidden');
-      setLgStatus(`6-digit Super Admin OTP sent to ${email}.`);
-    });
-
-    document.getElementById('lgSaVerifyBtn')?.addEventListener('click', async () => {
-      const email = document.getElementById('lgSaEmail')?.value.trim().toLowerCase();
-      const token = document.getElementById('lgSaOtpCode')?.value.trim();
-      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
-      }
-      completeLoginSession({ email, label: email, role: 'super', roleLabel: 'Super Admin' }, 'super');
-    });
-
     syncSessionHeaderUi();
-    if (state.requireOtpLock && !activeAuthSession && !urlLib) {
-      openLoginGate(true);
+    if (!activeAuthSession && !urlLib) {
+      openLoginGate(!!state.requireOtpLock);
     } else if (activeAuthSession) {
       if (activeAuthSession.libId && state.workspaces[activeAuthSession.libId]) activeLibId = activeAuthSession.libId;
       if (activeAuthSession.role === 'student') setPortal('student');
