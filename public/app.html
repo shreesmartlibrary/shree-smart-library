@@ -214,7 +214,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.25</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.32</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -1792,7 +1792,7 @@
             <button id="stuSendOtpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send OTP</button>
           </div>
           <div id="stuOtpVerifyBox" class="hidden flex items-center gap-2 pt-1">
-            <input id="stuOtpCode" type="text" maxlength="6" placeholder="6-digit Email OTP" class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 tracking-widest" />
+            <input id="stuOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 tracking-widest" />
             <button id="stuVerifyOtpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
           </div>
           <p id="stuOtpStatus" class="hidden text-[11px]"></p>
@@ -2025,7 +2025,7 @@
 
         <div id="lgOtpBox" class="hidden space-y-2 pt-1">
           <div class="flex gap-2">
-            <input id="lgOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <input id="lgOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
             <button id="lgVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Login</button>
           </div>
         </div>
@@ -4368,7 +4368,7 @@
           if (error) {
             box.textContent = `${distText} Note: ${error.message}`;
           } else {
-            box.textContent = `${distText} 6-digit OTP sent to ${email}!`;
+            box.textContent = `${distText} Email OTP sent to ${email}!`;
           }
         }
         document.getElementById('stOtpVerifyBox').classList.remove('hidden');
@@ -4755,11 +4755,11 @@
         return;
       }
       statusEl.className = 'text-[11px] text-emerald-700';
-      statusEl.textContent = `Sending 6-digit OTP to ${email}...`;
+      statusEl.textContent = `Sending Email OTP to ${email}...`;
       statusEl.classList.remove('hidden');
       if (sbClient) {
         const { error } = await sbClient.auth.signInWithOtp({ email });
-        statusEl.textContent = error ? `Note: ${error.message}` : `✓ 6-digit OTP sent to ${email}!`;
+        statusEl.textContent = error ? `Note: ${error.message}` : `✓ Email OTP sent to ${email}!`;
       }
       document.getElementById('stuOtpVerifyBox').classList.remove('hidden');
     });
@@ -5775,7 +5775,7 @@
     document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
       const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
       const token = document.getElementById('lgOtpCode')?.value.trim();
-      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
+      if (!token) { setLgStatus('Enter the Email OTP.', true); return; }
 
       const match = pendingLoginMatch || resolveEmailAccess(email);
       if (!match) { setLgStatus('Session expired. Send OTP again.', true); return; }
