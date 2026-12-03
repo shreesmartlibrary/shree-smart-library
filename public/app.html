@@ -112,7 +112,7 @@
 
         <!-- Library Owner Menu -->
         <div id="ownerMenuWrap" class="hidden">
-          <div class="px-1 mb-3">
+          <div id="activeLibSelectWrap" class="px-1 mb-3">
             <label for="activeLibSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Active Library</label>
             <select id="activeLibSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50"></select>
           </div>
@@ -214,7 +214,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.37</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.38</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -375,58 +375,49 @@
 
       <!-- OWNER: OVERVIEW -->
       <section id="sec-owner-overview" class="main-section hidden space-y-5 pb-24">
-        <!-- AgraSetu-Style Owner Mobile Hero Banner -->
-        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 text-white p-4 shadow-md space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div id="ownHeroLogo" class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-inner overflow-hidden">SL</div>
-              <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Library Owner App</p>
-                <h2 id="ownHeroName" class="text-base font-bold text-white truncate">Shree Smart Library</h2>
-                <p id="ownHeroSub" class="text-[11px] text-indigo-100 truncate">Owner Portal</p>
-              </div>
-            </div>
-            <button id="ownHeroDeskBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-semibold text-white shrink-0 transition">🪑 Live Desk</button>
+        <!-- Clutter-Free Owner Live Strip & Daily Operations Shortcuts (v3.38) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-3.5 shadow-sm">
+            <p class="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Active / Total Seats</p>
+            <p id="ownHeroSeatsStat" class="text-base font-bold text-white mt-0.5 truncate">0 Active / 0 Seats</p>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2 border border-white/15">
-              <p class="text-[10px] text-indigo-200 uppercase">Active / Total Seats</p>
-              <p id="ownHeroSeatsStat" class="text-xs font-bold text-white truncate">0 / 0</p>
-            </div>
-            <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2 border border-white/15">
-              <p class="text-[10px] text-indigo-200 uppercase">Pending / Subscription</p>
-              <p id="ownHeroHealthStat" class="text-xs font-bold text-white truncate">0 Pending</p>
-            </div>
+          <div class="rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white p-3.5 shadow-sm">
+            <p class="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Pending / Subscription</p>
+            <p id="ownHeroHealthStat" class="text-base font-bold text-white mt-0.5 truncate">0 Pending</p>
           </div>
         </div>
 
-        <!-- AgraSetu-Style 3x2 Owner Quick Action Grid -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <button type="button" data-jump="owner-profile" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🎨</span>
-            <span class="text-[11px] font-semibold text-slate-800">Profile &amp; QR</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-owner-desk="bo-seatmap" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex items-center gap-2.5 text-left">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">🪑</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Live Seat Map</p>
+              <p class="text-[10px] text-slate-500">Branch Admin</p>
+            </div>
           </button>
-          <button type="button" data-jump="owner-branches" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">📍</span>
-            <span class="text-[11px] font-semibold text-slate-800">Branches</span>
+          <button type="button" data-owner-desk="bo-admission" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex items-center gap-2.5 text-left">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">🎓</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">New Admission</p>
+              <p class="text-[10px] text-slate-500">Frontdesk</p>
+            </div>
           </button>
-          <button type="button" data-jump="owner-zones" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">🏢</span>
-            <span class="text-[11px] font-semibold text-slate-800">Floors &amp; Zones</span>
+          <button type="button" data-owner-desk="bo-fees" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex items-center gap-2.5 text-left">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0">💰</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Fees &amp; Pending</p>
+              <p class="text-[10px] text-slate-500">Verify UPI/Cash</p>
+            </div>
           </button>
-          <button type="button" data-jump="owner-slots" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-base">⏰</span>
-            <span class="text-[11px] font-semibold text-slate-800">Slots &amp; Plans</span>
-          </button>
-          <button type="button" data-jump="owner-staff" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">👥</span>
-            <span class="text-[11px] font-semibold text-slate-800">Staff &amp; Roles</span>
-          </button>
-          <button type="button" data-jump="owner-discounts" class="jump-btn bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex flex-col items-center gap-1.5 text-center">
-            <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">🏷️</span>
-            <span class="text-[11px] font-semibold text-slate-800">Promos &amp; Offers</span>
+          <button type="button" data-owner-desk="bo-expenses" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm hover:border-indigo-300 transition flex items-center gap-2.5 text-left">
+            <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base shrink-0">🧾</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Expenses</p>
+              <p class="text-[10px] text-slate-500">Net Profit</p>
+            </div>
           </button>
         </div>
+
         <div id="getStartedCard" class="bg-indigo-600 text-white rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded mb-1.5">First-Time Setup</span>
@@ -1464,6 +1455,7 @@
             <button type="button" data-sec-jump="bo-fees" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">💰 Fees</button>
             <button type="button" data-sec-jump="bo-checkin" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">✅ QR</button>
             <button type="button" data-sec-jump="bo-expenses" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">🧾 Expense</button>
+            <button id="boBackToOwnerBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">← Owner Portal</button>
           </div>
         </div>
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
@@ -2505,7 +2497,18 @@
     }
 
     function renderOwnerPortal() {
-      document.getElementById('activeLibSelect').innerHTML = state.libraries.map(
+      let visibleLibs = state.libraries;
+      if (typeof activeAuthSession !== 'undefined' && activeAuthSession && !activeAuthSession.overallAccess) {
+        const em = (activeAuthSession.email || '').trim().toLowerCase();
+        const owned = state.libraries.filter((l) => {
+          const w = state.workspaces[l.id];
+          return (w?.profile?.ownerEmail || '').toLowerCase() === em || (w?.profile?.email || '').toLowerCase() === em || (l.ownerEmail || '').toLowerCase() === em;
+        });
+        visibleLibs = owned.length ? owned : state.libraries.filter((l) => l.id === activeLibId);
+      }
+      const libWrap = document.getElementById('activeLibSelectWrap');
+      if (libWrap) libWrap.classList.toggle('hidden', visibleLibs.length <= 1);
+      document.getElementById('activeLibSelect').innerHTML = visibleLibs.map(
         (l) => `<option value="${esc(l.id)}" ${l.id === activeLibId ? 'selected' : ''}>${esc(l.name)}</option>`
       ).join('');
 
@@ -2540,7 +2543,10 @@
         if (promoEl) promoEl.textContent = promoBenCount;
         const logs = ws.auditLogs || [];
         document.getElementById('ownAuditLogsList').innerHTML = logs.length
-          ? logs.slice(0, 15).map((lg) => `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex justify-between gap-2"><span><strong>${esc(lg.action)}:</strong> ${esc(lg.detail)}</span><span class="text-slate-400 shrink-0">${esc(lg.at)}</span></div>`).join('')
+          ? logs.slice(0, 15).map((lg) => {
+              const actorTag = lg.actor ? `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold mr-1">${esc(lg.actor)} (${esc(lg.actorRole || 'Owner')})</span>` : '';
+              return `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex justify-between gap-2"><span>${actorTag}<strong>${esc(lg.action)}:</strong> ${esc(lg.detail)}</span><span class="text-slate-400 shrink-0">${esc(lg.at)}</span></div>`;
+            }).join('')
           : '<p class="text-[11px] text-slate-400">No audit events recorded yet.</p>';
       }
       const ownHeroLogo = document.getElementById('ownHeroLogo');
@@ -2684,6 +2690,10 @@
       const doneSteps = stepChecks.filter((st) => st.done).length;
       const pct = Math.round((doneSteps / stepChecks.length) * 100);
       document.getElementById('setupPctLabel').textContent = `${pct}% Complete (${doneSteps}/${stepChecks.length} Steps)`;
+      if (activePortal === 'owner') {
+        document.getElementById('ownerProgressBar')?.classList.toggle('hidden', pct >= 100);
+        document.getElementById('getStartedCard')?.classList.toggle('hidden', pct >= 100);
+      }
       document.getElementById('setupPctFill').style.width = `${pct}%`;
       document.getElementById('setupStepBadges').innerHTML = stepChecks.map((st) => `
         <button type="button" data-step-jump="${st.sec}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ${st.done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'}">
@@ -3045,10 +3055,10 @@
       } else if (portal === 'owner') {
         const tabs = [
           ['owner-overview', '🏠', 'Home'],
-          ['owner-profile', '🎨', 'Profile'],
-          ['owner-branches', '📍', 'Branch'],
-          ['owner-slots', '⏰', 'Slots'],
-          ['owner-staff', '👥', 'Staff']
+          ['bo-seatmap', '🪑', 'Seats'],
+          ['bo-admission', '🎓', 'Admit'],
+          ['bo-fees', '💰', 'Fees'],
+          ['owner-profile', '⚙️', 'Setup']
         ];
         nav.innerHTML = tabs.map(([sec, ico, lbl]) => `<button type="button" data-sec="${sec}" class="pwa-tab flex flex-col items-center px-2.5 py-1 text-[10px] font-semibold text-slate-600 hover:text-indigo-600"><span class="text-base">${ico}</span><span>${lbl}</span></button>`).join('');
         nav.classList.remove('hidden');
@@ -3057,9 +3067,31 @@
       }
     }
 
+    function openOwnerAsBranchAdmin(targetSec) {
+      setPortal('branch');
+      if (targetSec) switchSection(targetSec);
+      const backBtn = document.getElementById('boBackToOwnerBtn');
+      if (backBtn) backBtn.classList.remove('hidden');
+    }
+
     document.getElementById('mobilePwaNav').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-sec]');
-      if (btn) switchSection(btn.getAttribute('data-sec'));
+      if (!btn) return;
+      const sec = btn.getAttribute('data-sec');
+      if (activePortal === 'owner' && sec.startsWith('bo-')) {
+        openOwnerAsBranchAdmin(sec);
+      } else {
+        switchSection(sec);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const deskBtn = e.target.closest('button[data-owner-desk]');
+      if (deskBtn) openOwnerAsBranchAdmin(deskBtn.getAttribute('data-owner-desk'));
+    });
+
+    document.getElementById('boBackToOwnerBtn')?.addEventListener('click', () => {
+      setPortal('owner');
     });
 
     function setPortal(portal) {
@@ -4021,9 +4053,16 @@
       return { total: regFee + planFee + lockerRent + secDep, regFee, planFee, lockerRent, secDep, months };
     }
 
-        function logAudit(ws, action, detail) {
+    function logAudit(ws, action, detail) {
       if (!ws.auditLogs) ws.auditLogs = [];
-      ws.auditLogs.unshift({ action, detail, at: new Date().toLocaleString('en-IN') });
+      const actor = (typeof activeAuthSession !== 'undefined' && activeAuthSession)
+        ? (activeAuthSession.ownerName || ws.profile.ownerName || activeAuthSession.label || activeAuthSession.email)
+        : (ws.profile.ownerName || 'Owner');
+      const actorEmail = (typeof activeAuthSession !== 'undefined' && activeAuthSession?.email) || ws.profile.ownerEmail || '';
+      const actorRole = activePortal === 'branch'
+        ? 'Branch Admin / Frontdesk'
+        : ((typeof activeAuthSession !== 'undefined' && activeAuthSession?.roleLabel) || 'Owner');
+      ws.auditLogs.unshift({ action, detail, actor, actorEmail, actorRole, at: new Date().toLocaleString('en-IN') });
       if (ws.auditLogs.length > 50) ws.auditLogs.length = 50;
     }
 
@@ -4042,6 +4081,8 @@
       boBranch.innerHTML = ws.branches.length ? ws.branches.map((b) => `<option value="${esc(b.id)}" ${b.id === curBr ? 'selected' : ''}>${esc(b.name)}</option>`).join('') : '<option value="">No Branches</option>';
 
       const activeBranch = ws.branches.find((b) => b.id === curBr);
+      const isOwnerSession = typeof activeAuthSession !== 'undefined' && activeAuthSession && (activeAuthSession.role === 'owner' || activeAuthSession.overallAccess);
+      document.getElementById('boBackToOwnerBtn')?.classList.toggle('hidden', !isOwnerSession);
       document.getElementById('boDeskQrCard').classList.toggle('hidden', activeBranch && activeBranch.hasDeskQr === false);
 
       const mz = document.getElementById('boMapZone');
