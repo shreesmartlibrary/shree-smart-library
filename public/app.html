@@ -214,7 +214,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.32</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.34</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -4570,7 +4570,10 @@
       if (pWrap && pCar) {
         const photos = ws.profile.photos || [];
         pWrap.classList.toggle('hidden', !photos.length);
-        pCar.innerHTML = photos.map((src) => `<img src="${esc(src)}" alt="Library" class="w-28 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />`).join('');
+        pCar.innerHTML = photos.map((ph) => {
+          const src = typeof ph === 'string' ? ph : (ph?.thumb || ph?.url || '');
+          return src ? `<img src="${esc(src)}" alt="Library" class="w-28 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />` : '';
+        }).join('');
       }
       if (heroSeat && heroStatus) {
         if (stu) {
@@ -4583,8 +4586,9 @@
         }
       }
       const badge = document.getElementById('stuLibBadge');
-      if (ws.profile.logoData) {
-        badge.innerHTML = `<img src="${esc(ws.profile.logoData)}" class="w-10 h-10 rounded-xl object-cover" />`;
+      const stuLogoSrc = ws.profile.logoDataUrl || ws.profile.logoData || '';
+      if (stuLogoSrc) {
+        badge.innerHTML = `<img src="${esc(stuLogoSrc)}" alt="${esc(ws.profile.name)}" class="w-11 h-11 rounded-2xl object-cover" />`;
       } else {
         badge.textContent = (ws.profile.name || 'SL').slice(0, 2).toUpperCase();
       }
@@ -5035,14 +5039,66 @@
       el.textContent = `${m}:${s}`;
     }, 1000);
 
+    function isNowWithinHHMM(startStr, endStr) {
+      if (!startStr || !endStr) return false;
+      const toMin = (s) => {
+        const [h, m] = String(s).split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      };
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const s = toMin(startStr), e = toMin(endStr);
+      if (s === e) return true; // 24h slot
+      return s < e ? (cur >= s && cur <= e) : (cur >= s || cur <= e);
+    }
+
+    function shouldKeepSessionAliveOnIdle() {
+      if (!activeAuthSession) return true;
+      const role = activeAuthSession.role;
+      // 1. Super Admin & Library Owner NEVER auto-logout (manual logout only)
+      if (role === 'super' || role === 'owner' || activeAuthSession.overallAccess) return true;
+
+      const ws = getWorkspace();
+      // 2. Branch Staff: stay logged in during their shift (default 10h from login if no shift set)
+      if (role === 'branch') {
+        const st = (ws.staff || []).find((x) => (x.email || '').toLowerCase() === (activeAuthSession.email || '').toLowerCase());
+        if (st && st.shiftStart && st.shiftEnd) return isNowWithinHHMM(st.shiftStart, st.shiftEnd);
+        const loginAgeMs = Date.now() - (activeAuthSession.loginAt || Date.now());
+        return loginAgeMs < (10 * 60 * 60 * 1000);
+      }
+
+      // 3. Student: stay logged in during their active Slot Time; 10-min idle logout when outside slot/premises
+      if (role === 'student') {
+        const stu = getActiveStudent(ws);
+        if (stu) {
+          const plan = ws.plans.find((pl) => pl.id === stu.planId);
+          const slots = (plan?.slotIds || []).map((id) => ws.slots.find((sl) => sl.id === id)).filter(Boolean);
+          if (slots.some((sl) => isNowWithinHHMM(sl.startTime, sl.endTime))) return true;
+        }
+        return false;
+      }
+      return false;
+    }
+
     let idleTimer = null;
     function resetIdleTimer() {
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
+      idleTimer = setTimeout(async () => {
+        if (shouldKeepSessionAliveOnIdle()) {
+          resetIdleTimer();
+          return;
+        }
         activeStudentId = null;
+        if (typeof activeAuthSession !== 'undefined' && activeAuthSession) {
+          activeAuthSession = null;
+          try { localStorage.removeItem('kailasha_auth_session'); } catch {}
+          if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
+          if (typeof syncSessionHeaderUi === 'function') syncSessionHeaderUi();
+          if (typeof openLoginGate === 'function') openLoginGate(!!state.requireOtpLock);
+        }
         document.getElementById('stuOtpVerifyBox')?.classList.add('hidden');
         document.getElementById('stOtpVerifyBox')?.classList.add('hidden');
-        showToast('Session expired due to 10 min inactivity.');
+        showToast('Session expired (outside slot/shift & 10 min inactivity).');
       }, 10 * 60 * 1000);
     }
     ['click', 'keydown', 'mousemove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
@@ -5544,7 +5600,7 @@
     // --- Unified Email-Only Login, gaurav6152 Overall Access & Selection Screen (v3.30) ---
     const SUPER_ADMIN_EMAILS = ['gaurav6152@gmail.com', 'kailashatech01@gmail.com'];
     let activeAuthSession = null;
-    try { activeAuthSession = JSON.parse(sessionStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
+    try { activeAuthSession = JSON.parse(localStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
     let pendingLoginMatch = null;
 
     function setLgStatus(msg, isErr = false) {
@@ -5694,8 +5750,9 @@
     }
 
     function completeLoginSession(sessionObj, targetPortal) {
+      sessionObj.loginAt = sessionObj.loginAt || Date.now();
       activeAuthSession = sessionObj;
-      try { sessionStorage.setItem('kailasha_auth_session', JSON.stringify(sessionObj)); } catch {}
+      try { localStorage.setItem('kailasha_auth_session', JSON.stringify(sessionObj)); } catch {}
       syncSessionHeaderUi();
       document.getElementById('loginGateOverlay')?.classList.add('hidden');
       setPortal(targetPortal);
@@ -5707,7 +5764,7 @@
     document.getElementById('lgCloseBtn')?.addEventListener('click', closeLoginGate);
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
       activeAuthSession = null;
-      try { sessionStorage.removeItem('kailasha_auth_session'); } catch {}
+      try { localStorage.removeItem('kailasha_auth_session'); } catch {}
       if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
       syncSessionHeaderUi();
       openLoginGate(!!state.requireOtpLock);
