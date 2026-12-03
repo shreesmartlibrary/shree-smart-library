@@ -207,7 +207,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.20</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.22</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -227,7 +227,7 @@
       </div>
       <!-- SUPER ADMIN: OVERVIEW -->
       <section id="sec-overview" class="main-section space-y-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Total Libraries</p>
             <p id="kpiLibraries" class="text-2xl font-bold text-slate-900 mt-1">0</p>
@@ -417,6 +417,10 @@
             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
               <p class="text-[11px] text-emerald-700">Deposit Held (Liability)</p>
               <p id="ownAuditDeposit" class="text-lg font-bold text-emerald-800">₹0</p>
+            </div>
+            <div class="rounded-xl bg-violet-50 border border-violet-200 p-3">
+              <p class="text-[11px] text-violet-700">Promo Beneficiaries</p>
+              <p id="ownAuditPromos" class="text-lg font-bold text-violet-800">0</p>
             </div>
           </div>
           <div>
@@ -1223,6 +1227,10 @@
                 </label>
                 <input id="odMaxUsers" type="number" min="1" value="20" placeholder="Max Count" class="hidden w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
               </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 cursor-pointer w-full">
+                <input id="odAutoApply" type="checkbox" class="rounded text-indigo-600" />
+                <span>Auto-Apply by Default on Student Registration</span>
+              </label>
               <div id="odChainWrap" class="hidden">
                 <label for="odChainCode" class="block text-[11px] font-medium text-slate-600 mb-1">Auto-Activate Next Code When Exhausted</label>
                 <select id="odChainCode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
@@ -1232,9 +1240,15 @@
               <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publish Code</button>
             </form>
           </div>
-          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <h2 class="text-base font-semibold text-slate-900 mb-3">Discount Codes</h2>
-            <div id="ownerDiscountsList" class="space-y-2"></div>
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900 mb-3">Discount Codes</h2>
+              <div id="ownerDiscountsList" class="space-y-2"></div>
+            </div>
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Promo Campaign History (When Codes Ran)</h3>
+              <div id="ownerPromoHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
             <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
               <button type="button" data-sec-jump="owner-staff" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Staff &amp; Roles</button>
               <button type="button" data-sec-jump="owner-review" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Review &amp; Validate &rarr;</button>
@@ -1935,6 +1949,7 @@
         enquiries: [],
         auditLogs: [],
         handovers: [],
+        promoHistory: [],
         expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
         expenses: []
       };
@@ -2194,6 +2209,9 @@
         document.getElementById('ownAuditPending').textContent = pendStu;
         document.getElementById('ownAuditLockers').textContent = lockCnt;
         document.getElementById('ownAuditDeposit').textContent = `₹${depHeld.toLocaleString('en-IN')}`;
+        const promoBenCount = ws.students.filter((s) => !!s.promoCode).length;
+        const promoEl = document.getElementById('ownAuditPromos');
+        if (promoEl) promoEl.textContent = promoBenCount;
         const logs = ws.auditLogs || [];
         document.getElementById('ownAuditLogsList').innerHTML = logs.length
           ? logs.slice(0, 15).map((lg) => `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex justify-between gap-2"><span><strong>${esc(lg.action)}:</strong> ${esc(lg.detail)}</span><span class="text-slate-400 shrink-0">${esc(lg.at)}</span></div>`).join('')
@@ -2469,7 +2487,7 @@
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between">
             <div>
               <span class="text-sm font-bold text-slate-900">${esc(d.code)}</span>
-              <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${st}</span>
+              <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${st}</span>${d.autoApply ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-600 text-white">Auto-Apply</span>' : ''}
               <span class="ml-2 text-xs font-semibold text-indigo-700">${d.type === 'flat' ? '₹' + d.value + ' OFF' : d.type === 'days' ? '+' + d.value + ' Extra Days' : d.value + '% OFF'}${d.hasLimit ? ` • ${d.usedCount || 0}/${d.maxUsers} Used` : ''}</span>
               <span class="ml-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${d.appliesTo === 'registration' ? 'Registration Fee' : d.appliesTo === 'both' ? 'Reg + Monthly' : d.appliesTo === 'locker' ? 'Locker Rent' : d.appliesTo === 'all' ? 'All Fees' : 'Monthly Fee'}</span>
               <p class="text-[11px] text-slate-500 mt-0.5">Starts: ${esc(startText)} • Expires: ${esc(new Date(d.expiresAt).toLocaleString())}</p>
@@ -2478,12 +2496,23 @@
           </div>
         `;
       }).join('');
+      const phList = ws.promoHistory || [];
+      const phEl = document.getElementById('ownerPromoHistoryList');
+      if (phEl) {
+        phEl.innerHTML = phList.length
+          ? phList.map((h) => `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex flex-wrap justify-between gap-2"><span><strong>${esc(h.code)}</strong> (${esc(h.reward)})</span><span class="text-slate-500">Ran: ${esc(h.startAt || h.createdAt)} &rarr; ${esc(h.expiresAt)}</span></div>`).join('')
+          : '<p class="text-[11px] text-slate-400">No promo history recorded yet.</p>';
+      }
     }
 
         function renderLockerRules(ws) {
       const lockerZones = ws.zones.filter((z) => z.hasLockers);
       const pillBtn = document.getElementById('spLockersPillBtn');
       if (pillBtn) pillBtn.classList.toggle('hidden', lockerZones.length === 0);
+      const pillLockersPanel = document.getElementById('pill-lockers');
+      if (lockerZones.length === 0 && pillLockersPanel && !pillLockersPanel.classList.contains('hidden')) {
+        switchSpPill('plans');
+      }
       const p3Next = document.getElementById('pill3NextBtn');
       if (p3Next) {
         p3Next.textContent = lockerZones.length > 0 ? 'Next: Lockers & Deposit →' : 'Next: Staff & Roles →';
@@ -3106,6 +3135,7 @@
       saveState();
       renderAll();
       e.target.reset();
+      document.getElementById('ozLockerRangeWrap').classList.add('hidden');
     });
 
     document.getElementById('ownerZonesList').addEventListener('click', (e) => {
@@ -3123,6 +3153,10 @@
         document.getElementById('ozCooling').value = z.cooling;
         document.getElementById('ozGender').value = z.gender;
         document.getElementById('ozPurpose').value = z.purpose;
+        document.getElementById('ozHasLockers').checked = !!z.hasLockers;
+        document.getElementById('ozLockerFrom').value = z.lockerFrom || 1;
+        document.getElementById('ozLockerTo').value = z.lockerTo || 30;
+        document.getElementById('ozLockerRangeWrap').classList.toggle('hidden', !z.hasLockers);
         document.getElementById('ozSubmitBtn').textContent = 'Save Zone';
       } else if (delBtn) {
         ws.zones = ws.zones.filter((z) => z.id !== delBtn.getAttribute('data-del-oz'));
@@ -3568,6 +3602,10 @@
       return isOwner ? clean : 'XXXX-XXXX-' + clean.slice(-4);
     }
 
+    function getAutoApplyCoupon(ws) {
+      return (ws.discounts || []).find((d) => d.autoApply && getDiscountStatus(d) === 'Active') || null;
+    }
+
     function computeAdmissionFee(ws) {
       const plan = ws.plans.find((p) => p.id === document.getElementById('stAdmPlan').value);
       if (!plan) return { total: 0, regFee: 0, planFee: 0, months: 1 };
@@ -3580,16 +3618,14 @@
       if (dur === '12' && plan.en12m !== false) planFee = Math.round(planFee * (1 - (plan.off12m || 0) / 100));
 
       let regFee = Number(plan.regFee || 0);
-      if (admAppliedCoupon) {
-        const active = new Date(admAppliedCoupon.expiresAt).getTime() > Date.now();
-        if (active) {
-          const calcDisc = (base) => admAppliedCoupon.type === 'flat' ? Math.min(admAppliedCoupon.value, base) : Math.round((base * admAppliedCoupon.value) / 100);
-          if (admAppliedCoupon.appliesTo === 'registration') regFee = Math.max(0, regFee - calcDisc(regFee));
-          else if (admAppliedCoupon.appliesTo === 'monthly' && plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
-          else if (admAppliedCoupon.appliesTo === 'both') {
-            regFee = Math.max(0, regFee - calcDisc(regFee));
-            if (plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
-          }
+      const effAdmCoupon = admAppliedCoupon || getAutoApplyCoupon(ws);
+      if (effAdmCoupon && getDiscountStatus(effAdmCoupon) === 'Active') {
+        const calcDisc = (base) => effAdmCoupon.type === 'flat' ? Math.min(effAdmCoupon.value, base) : effAdmCoupon.type === 'days' ? 0 : Math.round((base * effAdmCoupon.value) / 100);
+        if (effAdmCoupon.appliesTo === 'registration') regFee = Math.max(0, regFee - calcDisc(regFee));
+        else if (effAdmCoupon.appliesTo === 'monthly' && plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
+        else if (effAdmCoupon.appliesTo === 'both' || effAdmCoupon.appliesTo === 'all') {
+          regFee = Math.max(0, regFee - calcDisc(regFee));
+          if (plan.discountAllowed) planFee = Math.max(0, planFee - calcDisc(planFee));
         }
       }
       const lockerZone = ws.zones.find((z) => z.hasLockers);
@@ -3881,9 +3917,12 @@
         planId: plan.id,
         seatNum,
         paid: fee.total,
+        promoCode: (admAppliedCoupon || getAutoApplyCoupon(ws)) ? (admAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
         nextDue: due,
         status: 'Active'
       });
+      const usedBoCpn = admAppliedCoupon || getAutoApplyCoupon(ws);
+      if (usedBoCpn) { applyPromoUsageAndChain(ws, usedBoCpn); logAudit(ws, 'Promo Redeemed', `${document.getElementById('stAdmName').value.trim()} used ${usedBoCpn.code}`); }
       admAppliedCoupon = null;
       saveState();
       renderBranchOps();
@@ -4136,7 +4175,21 @@
         maxUsers: document.getElementById('odHasLimit').checked ? (Number(document.getElementById('odMaxUsers').value) || 20) : 0,
         usedCount: 0,
         chainCodeId: document.getElementById('odHasLimit').checked ? document.getElementById('odChainCode').value : '',
-        waiting: false
+        waiting: false,
+        autoApply: document.getElementById('odAutoApply').checked,
+        createdAt: new Date().toLocaleString('en-IN')
+      });
+      if (document.getElementById('odAutoApply').checked) {
+        const latestId = ws.discounts[0].id;
+        ws.discounts.forEach((x) => { if (x.id !== latestId) x.autoApply = false; });
+      }
+      if (!ws.promoHistory) ws.promoHistory = [];
+      ws.promoHistory.unshift({
+        code: document.getElementById('odCode').value.trim().toUpperCase(),
+        reward: document.getElementById('odType').value === 'flat' ? '₹' + (document.getElementById('odVal').value || 50) + ' OFF' : document.getElementById('odType').value === 'days' ? '+' + (document.getElementById('odVal').value || 5) + ' Days' : (document.getElementById('odVal').value || 10) + '% OFF',
+        createdAt: new Date().toLocaleString('en-IN'),
+        startAt: startAt ? new Date(startAt).toLocaleString('en-IN') : 'Immediate',
+        expiresAt: expiresAt ? new Date(expiresAt).toLocaleString('en-IN') : ''
       });
       const chainId = document.getElementById('odChainCode').value;
       if (document.getElementById('odHasLimit').checked && chainId) {
@@ -4192,10 +4245,11 @@
       if (months === 12 && plan.use12m) pct = Number(plan.off12m) || 0;
       let monthly = Math.round(baseMonthly * (1 - pct / 100));
       let disc = 0;
-      if (coupon && plan.allowCoupons && getDiscountStatus(coupon) === 'Active') {
-        const calcDisc = (amt) => coupon.type === 'flat' ? Math.min(amt, coupon.value) : Math.round(amt * coupon.value / 100);
-        if (coupon.appliesTo === 'registration') { disc = calcDisc(reg); reg -= disc; }
-        else if (coupon.appliesTo === 'monthly') { disc = calcDisc(monthly); monthly -= disc; }
+      const effCoupon = coupon || (!isRenewal ? getAutoApplyCoupon(ws) : null);
+      if (effCoupon && plan.allowCoupons && getDiscountStatus(effCoupon) === 'Active') {
+        const calcDisc = (amt) => effCoupon.type === 'flat' ? Math.min(amt, effCoupon.value) : Math.round(amt * effCoupon.value / 100);
+        if (effCoupon.appliesTo === 'registration') { disc = calcDisc(reg); reg -= disc; }
+        else if (effCoupon.appliesTo === 'monthly') { disc = calcDisc(monthly); monthly -= disc; }
         else { const d1 = calcDisc(reg); const d2 = calcDisc(monthly); disc = d1 + d2; reg -= d1; monthly -= d2; }
       }
       return { reg, monthly, disc, total: Math.max(0, reg + monthly), months };
@@ -4537,11 +4591,14 @@
         planId: plan.id,
         seatNum,
         paid: fee.total,
+        promoCode: (srAppliedCoupon || getAutoApplyCoupon(ws)) ? (srAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
         utr,
         paidAt,
         nextDue: new Date(Date.now() + months * 30 * 86400000).toISOString().slice(0, 10),
         status
       });
+      const usedSrCpn = srAppliedCoupon || getAutoApplyCoupon(ws);
+      if (usedSrCpn && status === 'Active') { applyPromoUsageAndChain(ws, usedSrCpn); logAudit(ws, 'Promo Redeemed', `${document.getElementById('srName').value.trim()} used ${usedSrCpn.code}`); }
       activeStudentId = id;
       srAppliedCoupon = null;
       saveState();
