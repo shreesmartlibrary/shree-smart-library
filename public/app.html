@@ -207,7 +207,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.22</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.25</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -451,6 +451,7 @@
             <button type="button" data-op-pill="payments" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Payments &amp; UPI</button>
             <button type="button" data-op-pill="policies" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4. Policies &amp; Socials</button>
             <button type="button" data-op-pill="gmb" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">5. Google Business (GMB)</button>
+            <button type="button" data-op-pill="stufields" class="op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">6. Student Form Fields</button>
           </div>
 
           <form id="ownerProfileForm" class="space-y-4">
@@ -748,6 +749,41 @@
               </div>
             </div>
 
+            <div id="opTab-stufields" class="op-tab hidden space-y-4">
+              <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+                <div>
+                  <h3 class="text-xs font-bold text-slate-900">Custom Student Admission Fields</h3>
+                  <p class="text-[11px] text-slate-500">Add or delete custom fields (e.g. Target Exam, Coaching Name, Vehicle No.) shown on Student Admission &amp; Self-Registration.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                  <div class="sm:col-span-4">
+                    <label for="ocfLabel" class="block text-[11px] font-medium text-slate-600 mb-1">Field Label</label>
+                    <input id="ocfLabel" type="text" placeholder="e.g. Target Exam" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="ocfType" class="block text-[11px] font-medium text-slate-600 mb-1">Type</label>
+                    <select id="ocfType" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                      <option value="text">Text</option>
+                      <option value="number">Number</option>
+                      <option value="date">Date</option>
+                      <option value="select">Dropdown</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="ocfOptions" class="block text-[11px] font-medium text-slate-600 mb-1">Options (if Dropdown)</label>
+                    <input id="ocfOptions" type="text" placeholder="UPSC, SSC, NEET" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                  <label class="sm:col-span-1 inline-flex items-center gap-1 text-xs text-slate-700 py-2">
+                    <input id="ocfReq" type="checkbox" class="rounded text-indigo-600" /> Req
+                  </label>
+                  <div class="sm:col-span-2">
+                    <button id="ocfAddBtn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-lg">+ Add Field</button>
+                  </div>
+                </div>
+                <div id="ownerCustomFieldsList" class="space-y-1.5 pt-1"></div>
+              </div>
+            </div>
+
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
               <button id="opBackBtn" type="button" class="hidden px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back</button>
               <button id="saveProfileBtn" type="submit" class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save &amp; Next: Logo, Photos &amp; QR &rarr;</button>
@@ -926,8 +962,9 @@
             </div>
           </form>
           <div id="ownerSlotsList" class="space-y-2"></div>
-          <div class="flex justify-end pt-2">
-            <button type="button" data-next-pill="assign" class="next-pill-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">Next: Seat Assignment &rarr;</button>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <button type="button" data-sec-jump="owner-zones" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Floors &amp; Zones</button>
+            <button type="button" data-next-pill="assign" class="next-pill-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Seat Assignment &rarr;</button>
           </div>
         </div>
 
@@ -969,9 +1006,12 @@
             <div id="slotSeatPickerGrid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
           </div>
 
-          <div class="flex items-center justify-between pt-1">
-            <button type="button" data-next-pill="plans" class="next-pill-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">Next: Plans &amp; Pricing &rarr;</button>
-            <button id="saveSeatAssignBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Save Seat Assignment</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <button type="button" data-next-pill="slots" class="next-pill-btn px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Create Slots</button>
+            <div class="flex items-center gap-2">
+              <button id="saveSeatAssignBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">Save Seat Assignment</button>
+              <button type="button" data-next-pill="plans" class="next-pill-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Plans &amp; Pricing &rarr;</button>
+            </div>
           </div>
         </div>
 
@@ -1285,7 +1325,19 @@
         </div>
       </section>
       <!-- BRANCH OPS 1: LIVE SEAT MAP & SEAT CHANGE -->
-      <section id="sec-bo-seatmap" class="main-section hidden space-y-5">
+      <section id="sec-bo-seatmap" class="main-section hidden space-y-5 pb-20">
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-700 text-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">KailashaLib Staff &amp; Admin App</p>
+            <h2 id="boStaffHeroTitle" class="text-sm font-bold text-white">Branch Quick Desk</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sec-jump="bo-admission" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">🎓 Admit</button>
+            <button type="button" data-sec-jump="bo-fees" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">💰 Fees</button>
+            <button type="button" data-sec-jump="bo-checkin" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">✅ QR</button>
+            <button type="button" data-sec-jump="bo-expenses" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">🧾 Expense</button>
+          </div>
+        </div>
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1354,6 +1406,8 @@
                 <p id="stAdmDocStatus" class="text-[10px] text-slate-500 mt-1"></p>
               </div>
             </div>
+
+            <div id="boCustomFieldsWrap" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
@@ -1602,6 +1656,16 @@
             </div>
             <a id="stuMapLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-semibold text-white shrink-0 transition">📍 Map</a>
           </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-indigo-200 uppercase">Seat / Availability</p>
+              <p id="stuHeroSeatStat" class="text-xs font-bold text-white truncate">Checking...</p>
+            </div>
+            <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-indigo-200 uppercase">Status / Validity</p>
+              <p id="stuHeroStatusStat" class="text-xs font-bold text-white truncate">Guest / New</p>
+            </div>
+          </div>
         </div>
 
         <!-- Privacy-Safe Library Lookup (Code / Official Mobile / Public GPS) -->
@@ -1657,6 +1721,11 @@
             <button id="stuVerifyOtpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
           </div>
           <p id="stuOtpStatus" class="hidden text-[11px]"></p>
+        </div>
+
+        <div id="stuPhotosCarouselWrap" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+          <p class="text-[11px] font-bold text-slate-700">📸 Library Gallery</p>
+          <div id="stuPhotosCarousel" class="flex gap-2 overflow-x-auto pb-1"></div>
         </div>
 
         <div id="stuIdCard" class="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-5 shadow-md space-y-3"></div>
@@ -1726,6 +1795,7 @@
             <input id="srEmail" type="email" required placeholder="Email Address (for OTP Login) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <input id="srPresAddr" type="text" required placeholder="Present Address *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             <input id="srPermAddr" type="text" required placeholder="Permanent Address (Aadhaar Match) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <div id="srCustomFieldsWrap" class="hidden grid grid-cols-1 gap-2"></div>
             <div class="grid grid-cols-2 gap-2">
               <select id="srPlan" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
               <select id="srDuration" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
@@ -1950,6 +2020,7 @@
         auditLogs: [],
         handovers: [],
         promoHistory: [],
+        customStudentFields: [],
         expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
         expenses: []
       };
@@ -2107,6 +2178,12 @@
     }
 
     function switchSection(sec) {
+      document.querySelectorAll('#mobilePwaNav .pwa-tab').forEach((t) => {
+        const act = t.getAttribute('data-sec') === sec;
+        t.className = act
+          ? 'pwa-tab flex flex-col items-center px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-[10px] font-bold'
+          : 'pwa-tab flex flex-col items-center px-3 py-1 text-[10px] font-semibold text-slate-600 hover:text-indigo-600';
+      });
       document.querySelectorAll('.side-btn').forEach((el) => {
         const act = el.getAttribute('data-sec') === sec;
         el.className = act
@@ -2272,6 +2349,18 @@
           <button type="button" data-copy-gmb-tpl="${esc(txt)}" class="shrink-0 px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">📋 Copy</button>
         </div>
       `).join('');
+      const cFields = ws.customStudentFields || [];
+      const cfEl = document.getElementById('ownerCustomFieldsList');
+      if (cfEl) {
+        cfEl.innerHTML = cFields.length
+          ? cFields.map((f) => `
+              <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+                <span><strong>${esc(f.label)}</strong> (${esc(f.type)})${f.required ? ' <span class="text-rose-600">*</span>' : ''}${f.type === 'select' && f.options ? ' — ' + esc(f.options) : ''}</span>
+                <button type="button" data-del-ocf="${esc(f.id)}" class="text-[11px] text-rose-600 hover:underline">Delete</button>
+              </div>
+            `).join('')
+          : '<p class="text-[11px] text-slate-400">No custom student fields added yet.</p>';
+      }
       document.getElementById('opGmbPostsList').innerHTML = (p.gmbPosts || []).map((gp, idx) => `
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
           <span>${esc(gp.text)} <span class="text-[10px] text-slate-400">(${esc(gp.date)})</span></span>
@@ -3710,6 +3799,24 @@
       if (upiUri && admUpiIntent) { admUpiIntent.href = upiUri; admUpiIntent.classList.remove('hidden'); }
       else if (admUpiIntent) { admUpiIntent.classList.add('hidden'); }
 
+      function renderCustomFieldInputs(containerId, prefix, fields) {
+        const wrap = document.getElementById(containerId);
+        if (!wrap) return;
+        if (!fields || !fields.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = fields.map((f) => {
+          const req = f.required ? 'required' : '';
+          const id = `${prefix}_${f.id}`;
+          if (f.type === 'select') {
+            const opts = String(f.options || '').split(',').map((o) => o.trim()).filter(Boolean);
+            return `<div><label for="${esc(id)}" class="block text-[11px] font-medium text-slate-600 mb-1">${esc(f.label)}${f.required ? ' *' : ''}</label><select id="${esc(id)}" data-cf-id="${esc(f.id)}" data-cf-label="${esc(f.label)}" ${req} class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">${opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>`;
+          }
+          return `<div><label for="${esc(id)}" class="block text-[11px] font-medium text-slate-600 mb-1">${esc(f.label)}${f.required ? ' *' : ''}</label><input id="${esc(id)}" type="${esc(f.type)}" data-cf-id="${esc(f.id)}" data-cf-label="${esc(f.label)}" ${req} placeholder="${esc(f.label)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" /></div>`;
+        }).join('');
+      }
+      renderCustomFieldInputs('boCustomFieldsWrap', 'bocf', ws.customStudentFields || []);
+      renderCustomFieldInputs('srCustomFieldsWrap', 'srcf', ws.customStudentFields || []);
+
       const isOwner = document.getElementById('boOwnerViewToggle').checked;
       const filteredStudents = ws.students.filter((st) => {
         const dLeft = Math.ceil((new Date(st.nextDue).getTime() - Date.now()) / 86400000);
@@ -3737,7 +3844,7 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${esc(st.status)}</span>
                     ${st.seatNum ? `<span class="text-xs font-semibold text-indigo-700">Seat ${st.seatNum}</span>` : '<span class="text-xs text-slate-500">Flexible</span>'}
                   </div>
-                  <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}${st.utr ? ` &bull; UTR: <span class="font-mono">${esc(st.utr)}</span>` : ''}${st.paidAt ? ` (${esc(st.paidAt)})` : ''}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}${st.utr ? ` &bull; UTR: <span class="font-mono">${esc(st.utr)}</span>` : ''}${st.paidAt ? ` (${esc(st.paidAt)})` : ''}${st.customSummary ? ` &bull; ${esc(st.customSummary)}` : ''}</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   ${st.status === 'Pending Cash Approval' ? `<button type="button" data-bo-approve-cash="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">✓ Approve Cash</button>` : ''}
@@ -3918,6 +4025,7 @@
         seatNum,
         paid: fee.total,
         promoCode: (admAppliedCoupon || getAutoApplyCoupon(ws)) ? (admAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
+        customSummary: [...document.querySelectorAll('#boCustomFieldsWrap [data-cf-label]')].map((el) => el.value.trim() ? `${el.getAttribute('data-cf-label')}: ${el.value.trim()}` : '').filter(Boolean).join(' | '),
         nextDue: due,
         status: 'Active'
       });
@@ -4268,6 +4376,25 @@
       document.getElementById('stuLibName').textContent = ws.profile.name;
       document.getElementById('stuBranchSub').textContent = branch.name + ' • ' + (ws.profile.is24Hours ? '24h Open' : ws.profile.openTime + '–' + ws.profile.closeTime);
       document.getElementById('stuMapLink').href = ws.profile.mapUrl || branch.mapUrl || '#';
+      const heroSeat = document.getElementById('stuHeroSeatStat');
+      const heroStatus = document.getElementById('stuHeroStatusStat');
+      const pWrap = document.getElementById('stuPhotosCarouselWrap');
+      const pCar = document.getElementById('stuPhotosCarousel');
+      if (pWrap && pCar) {
+        const photos = ws.profile.photos || [];
+        pWrap.classList.toggle('hidden', !photos.length);
+        pCar.innerHTML = photos.map((src) => `<img src="${esc(src)}" alt="Library" class="w-28 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />`).join('');
+      }
+      if (heroSeat && heroStatus) {
+        if (stu) {
+          heroSeat.textContent = stu.seatNum ? `Seat #${stu.seatNum}` : 'Flexible Seat';
+          heroStatus.textContent = `${stu.status} • Due ${stu.nextDue}`;
+        } else {
+          const totalS = ws.zones.reduce((sum, z) => sum + Number(z.seats || 0), 0);
+          heroSeat.textContent = `${totalS} Total Seats`;
+          heroStatus.textContent = 'Self-Register Open';
+        }
+      }
       const badge = document.getElementById('stuLibBadge');
       if (ws.profile.logoData) {
         badge.innerHTML = `<img src="${esc(ws.profile.logoData)}" class="w-10 h-10 rounded-xl object-cover" />`;
@@ -4592,6 +4719,7 @@
         seatNum,
         paid: fee.total,
         promoCode: (srAppliedCoupon || getAutoApplyCoupon(ws)) ? (srAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
+        customSummary: [...document.querySelectorAll('#srCustomFieldsWrap [data-cf-label]')].map((el) => el.value.trim() ? `${el.getAttribute('data-cf-label')}: ${el.value.trim()}` : '').filter(Boolean).join(' | '),
         utr,
         paidAt,
         nextDue: new Date(Date.now() + months * 30 * 86400000).toISOString().slice(0, 10),
@@ -4754,13 +4882,14 @@
     document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
 
     let activeOpPill = 'basic';
-    const OP_PILL_ORDER = ['basic', 'media', 'payments', 'policies', 'gmb'];
+    const OP_PILL_ORDER = ['basic', 'media', 'payments', 'policies', 'gmb', 'stufields'];
     const OP_NEXT_LABELS = {
       basic: 'Save & Next: Logo, Photos & QR →',
       media: 'Save & Next: Payments & UPI →',
       payments: 'Save & Next: Policies & Socials →',
       policies: 'Save & Next: Google Business (GMB) →',
-      gmb: 'Save & Go to Branches →'
+      gmb: 'Save & Next: Student Form Fields →',
+      stufields: 'Save & Go to Branches →'
     };
     function switchOpPill(target) {
       activeOpPill = target;
@@ -4980,6 +5109,34 @@
       document.getElementById('saOtpLockToggle').checked = true;
       document.getElementById('portalSwitch').classList.add('hidden');
     }
+
+    document.getElementById('ocfAddBtn').addEventListener('click', () => {
+      const label = document.getElementById('ocfLabel').value.trim();
+      if (!label) { showToast('Enter a field label'); return; }
+      const ws = getWorkspace();
+      if (!ws.customStudentFields) ws.customStudentFields = [];
+      ws.customStudentFields.push({
+        id: 'cf_' + Date.now(),
+        label,
+        type: document.getElementById('ocfType').value,
+        options: document.getElementById('ocfOptions').value.trim(),
+        required: document.getElementById('ocfReq').checked
+      });
+      document.getElementById('ocfLabel').value = '';
+      document.getElementById('ocfOptions').value = '';
+      document.getElementById('ocfReq').checked = false;
+      saveState(); renderAll();
+      showToast(`Added custom field "${label}"`);
+    });
+
+    document.getElementById('ownerCustomFieldsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-ocf]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      ws.customStudentFields = (ws.customStudentFields || []).filter((f) => f.id !== btn.getAttribute('data-del-ocf'));
+      saveState(); renderAll();
+      showToast('Custom field deleted');
+    });
 
     renderAll();
     initSupabase();
