@@ -72,6 +72,13 @@
           <option value="staff">Admin &amp; Staff Login (Email OTP)</option>
           <option value="student">Student Mobile PWA (Step 4)</option>
         </select>
+        <span id="hdrSessionBadge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+        <button id="openLoginBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-2.5 py-1.5 rounded-lg transition">
+          🔐 Login
+        </button>
+        <button id="logoutBtn" type="button" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-lg transition">
+          🚪 Logout
+        </button>
         <button id="installPwaBtn" type="button" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition">
           📲 Install PWA
         </button>
@@ -660,6 +667,67 @@
               <div class="sm:col-span-2">
                 <label for="opOtherSocial" class="block text-xs font-medium text-slate-600 mb-1">Other Channels (YouTube / Website)</label>
                 <input id="opOtherSocial" type="text" placeholder="youtube.com/@..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold text-slate-900">WhatsApp Messaging &amp; BYO Pay-As-You-Use Module</h3>
+                  <p class="text-[11px] text-slate-500">Default 1-Click <code class="bg-white px-1 rounded">wa.me</code> is ₹0 forever. Connect your own Meta Cloud API / BSP for automated background messages (billed directly by Meta/BSP).</p>
+                </div>
+                <span id="opWaBillingBadge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">₹0 Free Mode</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="opWaMode" class="block text-[11px] font-medium text-slate-600 mb-1">WhatsApp Mode</label>
+                  <select id="opWaMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="free_manual">Free 1-Click wa.me (₹0 / msg)</option>
+                    <option value="byo_meta">Auto API — BYO Meta Cloud API (Pay-As-You-Use)</option>
+                    <option value="byo_bsp">Auto API — BYO BSP (Interakt / AiSensy / Wati)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="opWaProvider" class="block text-[11px] font-medium text-slate-600 mb-1">API Provider</label>
+                  <select id="opWaProvider" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="meta_cloud">Meta Cloud API (Direct)</option>
+                    <option value="interakt">Interakt</option>
+                    <option value="aisensy">AiSensy</option>
+                    <option value="wati">Wati</option>
+                    <option value="custom">Custom BSP Webhook</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button id="opWaTestBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">⚡ Test WhatsApp Dispatch</button>
+                </div>
+              </div>
+
+              <div id="opWaApiFields" class="hidden space-y-3 pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="opWaPhoneId" class="block text-[11px] font-medium text-slate-600 mb-1">Meta Phone Number ID / BSP Account ID</label>
+                    <input id="opWaPhoneId" type="text" placeholder="e.g. 109283746501234" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                  <div>
+                    <label for="opWaApiKey" class="block text-[11px] font-medium text-slate-600 mb-1">Permanent Access Token / API Key</label>
+                    <input id="opWaApiKey" type="password" placeholder="EAA..." class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="opWaTplUtility" class="block text-[11px] font-medium text-slate-600 mb-1">Utility Template Name (Fee Receipt / Due — ~₹0.115 + GST)</label>
+                    <input id="opWaTplUtility" type="text" placeholder="lib_fee_utility" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                  <div>
+                    <label for="opWaTplMarketing" class="block text-[11px] font-medium text-slate-600 mb-1">Marketing Template Name (Offers / Promo — ~₹0.863 + GST)</label>
+                    <input id="opWaTplMarketing" type="text" placeholder="lib_offer_marketing" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+                  </div>
+                </div>
+                <div class="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span class="text-slate-600">Usage Meter (This Library): <strong id="opWaUsageSummary" class="text-slate-900">0 Utility • 0 Marketing • 0 Service</strong></span>
+                  <span class="font-semibold text-indigo-700">Est. Meta Bill: <span id="opWaEstBill">₹0.00</span> <span class="text-[10px] text-slate-400">(incl. 18% GST)</span></span>
+                </div>
               </div>
             </div>
 
@@ -1396,8 +1464,15 @@
                 <input id="stAdmAadhaar" type="text" maxlength="12" pattern="\d{12}" required placeholder="123456789012" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
               <div>
-                <label for="stAdmPhoto" class="block text-[11px] font-medium text-slate-600 mb-1">Student Face Photo (No Dummy)</label>
-                <input id="stAdmPhoto" type="file" accept="image/*" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700" />
+                <div class="flex items-center justify-between mb-1">
+                  <label for="stAdmPhoto" class="block text-[11px] font-medium text-slate-600">Student Face Photo (No Dummy)</label>
+                  <button id="stAdmCameraBtn" type="button" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">📷 Use Camera</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <img id="stAdmPhotoPreview" class="hidden w-10 h-10 rounded-full object-cover border border-indigo-200 shrink-0" alt="Student face" />
+                  <input id="stAdmPhoto" type="file" accept="image/*" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700" />
+                  <input id="stAdmPhotoCamFallback" type="file" accept="image/*" capture="user" class="hidden" />
+                </div>
                 <p id="stAdmFaceStatus" class="text-[10px] text-slate-500 mt-1"></p>
               </div>
               <div>
@@ -1814,11 +1889,19 @@
               <button id="srApplyCouponBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Apply</button>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <label class="block border border-dashed border-slate-300 rounded-lg p-2 cursor-pointer text-center">
-                📷 Live Face Photo
-                <input id="srPhotoFile" type="file" accept="image/*" class="hidden" />
+              <div class="border border-dashed border-slate-300 rounded-lg p-2 text-center">
+                <p class="font-semibold text-slate-700">📷 Live Face Photo</p>
+                <div class="flex items-center justify-center gap-1.5 mt-1.5">
+                  <button id="srCameraBtn" type="button" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">Camera</button>
+                  <label class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold cursor-pointer">
+                    Gallery
+                    <input id="srPhotoFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <input id="srPhotoCamFallback" type="file" accept="image/*" capture="user" class="hidden" />
+                </div>
+                <img id="srPhotoPreview" class="hidden w-12 h-12 rounded-full object-cover mx-auto mt-1.5 border border-indigo-200" alt="Face preview" />
                 <span id="srPhotoStatus" class="block text-[10px] text-slate-500 mt-0.5">Required</span>
-              </label>
+              </div>
               <label class="block border border-dashed border-slate-300 rounded-lg p-2 cursor-pointer text-center">
                 🪪 Aadhaar Upload
                 <input id="srDocFile" type="file" accept="image/*,.pdf" class="hidden" />
@@ -1919,6 +2002,115 @@
   <nav id="mobilePwaNav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg lg:hidden"></nav>
 
     <!-- In-App Library Policy Modal -->
+  <div id="loginGateOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 my-auto">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <img src="/icon-192.png" alt="KailashaTech Library" class="w-10 h-10 rounded-xl object-cover border border-slate-200" />
+          <div>
+            <h2 class="text-base font-bold text-slate-900">KailashaTech Library</h2>
+            <p class="text-[11px] text-slate-500">Secure Role-Based Email OTP Login</p>
+          </div>
+        </div>
+        <button id="lgCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+        <button type="button" data-lg-tab="student" class="lg-tab-btn py-2 rounded-lg bg-white text-indigo-700 shadow-sm">🎓 Student</button>
+        <button type="button" data-lg-tab="staff" class="lg-tab-btn py-2 rounded-lg text-slate-600">🏢 Owner / Staff</button>
+        <button type="button" data-lg-tab="super" class="lg-tab-btn py-2 rounded-lg text-slate-600">🛡️ Super Admin</button>
+      </div>
+
+      <!-- Student Tab -->
+      <div id="lgPane-student" class="lg-pane space-y-3">
+        <div>
+          <label for="lgStuLib" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+          <select id="lgStuLib" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"></select>
+        </div>
+        <div>
+          <label for="lgStuEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Student Email</label>
+          <input id="lgStuEmail" type="email" placeholder="student@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <button id="lgStuSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Student Email OTP</button>
+        <div id="lgStuOtpBox" class="hidden space-y-2 pt-1">
+          <div class="flex gap-2">
+            <input id="lgStuOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="lgStuVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
+          </div>
+        </div>
+        <div class="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">New to this library?</span>
+          <button id="lgNewStuBtn" type="button" class="font-semibold text-indigo-700 hover:underline">Self-Register / Enquiry &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Owner / Staff Tab -->
+      <div id="lgPane-staff" class="lg-pane hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="lgStaffLib" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+            <select id="lgStaffLib" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label for="lgStaffRole" class="block text-[11px] font-medium text-slate-600 mb-1">Role</label>
+            <select id="lgStaffRole" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="owner">Library Owner (Full Access)</option>
+              <option value="branch">Branch Admin / Staff (Geo-Fenced)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="lgStaffEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Owner / Staff Email</label>
+          <input id="lgStaffEmail" type="email" placeholder="owner@library.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <button id="lgStaffSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Location &amp; Send Email OTP</button>
+        <div id="lgStaffOtpBox" class="hidden space-y-2 pt-1">
+          <div class="flex gap-2">
+            <input id="lgStaffOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="lgStaffVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Super Admin Tab -->
+      <div id="lgPane-super" class="lg-pane hidden space-y-3">
+        <div>
+          <label for="lgSaEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Platform Super Admin Email</label>
+          <input id="lgSaEmail" type="email" placeholder="kailashatech01@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <button id="lgSaSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Send Super Admin OTP</button>
+        <div id="lgSaOtpBox" class="hidden space-y-2 pt-1">
+          <div class="flex gap-2">
+            <input id="lgSaOtpCode" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="lgSaVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Enter</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="lgStatusMsg" class="hidden text-[11px] font-medium rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700"></p>
+    </div>
+  </div>
+
+  <div id="faceCameraModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">📷 Capture Student Face Photo</h4>
+          <p class="text-[11px] text-slate-500">Keep face clearly visible inside the frame.</p>
+        </div>
+        <button id="faceCamCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">✕</button>
+      </div>
+      <div class="relative overflow-hidden rounded-xl bg-slate-900 border border-slate-200">
+        <video id="faceCamVideo" autoplay playsinline muted class="w-full h-64 object-cover"></video>
+        <canvas id="faceCamCanvas" class="hidden"></canvas>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="faceCamSwitchBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 Switch</button>
+        <button id="faceCamCaptureBtn" type="button" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">📸 Capture Photo</button>
+      </div>
+    </div>
+  </div>
+
   <div id="policyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
@@ -1972,6 +2164,14 @@
           layout: 'Classic Sidebar',
           logoDataUrl: '',
           whatsapp: ownerMobile ? '+91 ' + ownerMobile : '',
+          waLang: 'English',
+          waMode: 'free_manual',
+          waProvider: 'meta_cloud',
+          waPhoneId: '',
+          waApiKey: '',
+          waTplUtility: 'lib_fee_utility',
+          waTplMarketing: 'lib_offer_marketing',
+          waUsage: { utility: 0, marketing: 0, service: 0 },
           email: '',
           telegram: '',
           linkedin: '',
@@ -2314,6 +2514,15 @@
       applyLiveLayout(p.layout || 'Classic Sidebar');
       document.getElementById('opWhatsapp').value = p.whatsapp || '';
       document.getElementById('opWaLang').value = p.waLang || 'English';
+      if (document.getElementById('opWaMode')) {
+        document.getElementById('opWaMode').value = p.waMode || 'free_manual';
+        document.getElementById('opWaProvider').value = p.waProvider || 'meta_cloud';
+        document.getElementById('opWaPhoneId').value = p.waPhoneId || '';
+        document.getElementById('opWaApiKey').value = p.waApiKey || '';
+        document.getElementById('opWaTplUtility').value = p.waTplUtility || 'lib_fee_utility';
+        document.getElementById('opWaTplMarketing').value = p.waTplMarketing || 'lib_offer_marketing';
+        syncWaApiUi(p);
+      }
       document.getElementById('opEmail').value = p.email || '';
       if (!p.libCode) p.libCode = (p.name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01';
       document.getElementById('opLibCodeBadge').textContent = p.libCode;
@@ -3052,6 +3261,12 @@
         layout: document.getElementById('opLayout').value,
         whatsapp: document.getElementById('opWhatsapp').value.trim(),
         waLang: document.getElementById('opWaLang').value,
+        waMode: document.getElementById('opWaMode')?.value || 'free_manual',
+        waProvider: document.getElementById('opWaProvider')?.value || 'meta_cloud',
+        waPhoneId: document.getElementById('opWaPhoneId')?.value.trim() || '',
+        waApiKey: document.getElementById('opWaApiKey')?.value.trim() || '',
+        waTplUtility: document.getElementById('opWaTplUtility')?.value.trim() || 'lib_fee_utility',
+        waTplMarketing: document.getElementById('opWaTplMarketing')?.value.trim() || 'lib_offer_marketing',
         email: document.getElementById('opEmail').value.trim(),
         allowPublicDiscovery: document.getElementById('opAllowDiscovery').checked,
         pgProvider: document.getElementById('opPgProvider').value,
@@ -5137,6 +5352,448 @@
       saveState(); renderAll();
       showToast('Custom field deleted');
     });
+
+    // --- Live Camera & Face Photo Preview (v3.26) ---
+    let faceCamStream = null;
+    let faceCamTarget = 'sr';
+    let faceCamFacing = 'user';
+
+    async function processStudentFaceFile(file, target) {
+      if (!file) return;
+      const isAdm = target === 'adm';
+      const msg = document.getElementById(isAdm ? 'stAdmFaceStatus' : 'srPhotoStatus');
+      const prev = document.getElementById(isAdm ? 'stAdmPhotoPreview' : 'srPhotoPreview');
+      if (prev) {
+        try {
+          const url = URL.createObjectURL(file);
+          prev.src = url;
+          prev.classList.remove('hidden');
+        } catch {}
+      }
+      if ('FaceDetector' in window) {
+        try {
+          const bmp = await createImageBitmap(file);
+          const faces = await new window.FaceDetector().detect(bmp);
+          const ok = faces.length > 0;
+          if (isAdm) admFaceOk = ok; else srFaceOk = ok;
+          if (msg) {
+            msg.textContent = ok
+              ? (isAdm ? '✓ Clear human face detected' : '✓ Face OK')
+              : (isAdm ? '✕ No human face detected. Retake real photo.' : '✗ No face detected');
+            msg.className = ok
+              ? 'text-[10px] text-emerald-700 font-semibold mt-1'
+              : 'text-[10px] text-rose-700 font-semibold mt-1';
+          }
+          return;
+        } catch {}
+      }
+      if (isAdm) admFaceOk = true; else srFaceOk = true;
+      if (msg) {
+        msg.textContent = isAdm ? `✓ Photo "${file.name}" ready for verification` : '✓ Photo Ready';
+        msg.className = 'text-[10px] text-emerald-700 font-semibold mt-1';
+      }
+    }
+
+    function stopFaceCamera() {
+      if (faceCamStream) {
+        faceCamStream.getTracks().forEach((t) => t.stop());
+        faceCamStream = null;
+      }
+      const v = document.getElementById('faceCamVideo');
+      if (v) v.srcObject = null;
+    }
+
+    async function startFaceCamera() {
+      stopFaceCamera();
+      const v = document.getElementById('faceCamVideo');
+      faceCamStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: faceCamFacing }, width: { ideal: 720 }, height: { ideal: 720 } },
+        audio: false
+      });
+      v.srcObject = faceCamStream;
+      await v.play().catch(() => {});
+    }
+
+    async function openFaceCamera(target, defaultFacing) {
+      faceCamTarget = target;
+      faceCamFacing = defaultFacing || 'user';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById(target === 'adm' ? 'stAdmPhotoCamFallback' : 'srPhotoCamFallback')?.click();
+        return;
+      }
+      try {
+        document.getElementById('faceCameraModal').classList.remove('hidden');
+        await startFaceCamera();
+      } catch {
+        stopFaceCamera();
+        document.getElementById('faceCameraModal').classList.add('hidden');
+        document.getElementById(target === 'adm' ? 'stAdmPhotoCamFallback' : 'srPhotoCamFallback')?.click();
+      }
+    }
+
+    document.getElementById('srCameraBtn')?.addEventListener('click', () => openFaceCamera('sr', 'user'));
+    document.getElementById('stAdmCameraBtn')?.addEventListener('click', () => openFaceCamera('adm', 'environment'));
+
+    document.getElementById('srPhotoCamFallback')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) processStudentFaceFile(file, 'sr');
+    });
+    document.getElementById('stAdmPhotoCamFallback')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) processStudentFaceFile(file, 'adm');
+    });
+
+    // Also update previews when user picks from gallery
+    document.getElementById('srPhotoFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) processStudentFaceFile(file, 'sr');
+    });
+    document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) processStudentFaceFile(file, 'adm');
+    });
+
+    document.getElementById('faceCamSwitchBtn')?.addEventListener('click', async () => {
+      faceCamFacing = faceCamFacing === 'user' ? 'environment' : 'user';
+      try { await startFaceCamera(); } catch { showToast('Camera switch not supported on this device'); }
+    });
+
+    document.getElementById('faceCamCloseBtn')?.addEventListener('click', () => {
+      stopFaceCamera();
+      document.getElementById('faceCameraModal').classList.add('hidden');
+    });
+
+    document.getElementById('faceCamCaptureBtn')?.addEventListener('click', () => {
+      const v = document.getElementById('faceCamVideo');
+      const c = document.getElementById('faceCamCanvas');
+      if (!v || !v.videoWidth) { showToast('Camera warming up...'); return; }
+      c.width = v.videoWidth;
+      c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob((blob) => {
+        if (!blob) return;
+        const file = new File([blob], `student_face_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          const inputEl = document.getElementById(faceCamTarget === 'adm' ? 'stAdmPhoto' : 'srPhotoFile');
+          if (inputEl) inputEl.files = dt.files;
+        } catch {}
+        processStudentFaceFile(file, faceCamTarget);
+        stopFaceCamera();
+        document.getElementById('faceCameraModal').classList.add('hidden');
+        showToast('📷 Face photo captured!');
+      }, 'image/jpeg', 0.85);
+    });
+
+    // --- Owner-Level WhatsApp BYO API & Usage Billing (v3.27) ---
+    function syncWaApiUi(p) {
+      const mode = document.getElementById('opWaMode')?.value || p?.waMode || 'free_manual';
+      const isApi = mode !== 'free_manual';
+      document.getElementById('opWaApiFields')?.classList.toggle('hidden', !isApi);
+      const badge = document.getElementById('opWaBillingBadge');
+      if (badge) {
+        badge.textContent = isApi ? 'Pay-As-You-Use (BYO API)' : '₹0 Free Mode';
+        badge.className = isApi
+          ? 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800'
+          : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+      }
+      const u = (p && p.waUsage) || getWorkspace().profile.waUsage || { utility: 0, marketing: 0, service: 0 };
+      const sumEl = document.getElementById('opWaUsageSummary');
+      const billEl = document.getElementById('opWaEstBill');
+      if (sumEl) sumEl.textContent = `${u.utility || 0} Utility • ${u.marketing || 0} Marketing • ${u.service || 0} Service`;
+      if (billEl) {
+        const extraService = Math.max(0, (u.service || 0) - 1000);
+        const base = ((u.utility || 0) * 0.115) + ((u.marketing || 0) * 0.8631) + (extraService * 0.115);
+        const withGst = base * 1.18;
+        billEl.textContent = `₹${withGst.toFixed(2)}`;
+      }
+    }
+
+    async function dispatchOwnerWhatsapp(ws, toPhone, textBody, category = 'utility', templateName = '') {
+      const p = ws.profile;
+      if (!p.waUsage) p.waUsage = { utility: 0, marketing: 0, service: 0 };
+      const cleanPhone = String(toPhone || '').replace(/\D/g, '');
+      const intlPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+
+      if ((p.waMode || 'free_manual') === 'byo_meta' && p.waPhoneId && p.waApiKey) {
+        try {
+          const tpl = templateName || (category === 'marketing' ? (p.waTplMarketing || 'lib_offer_marketing') : (p.waTplUtility || 'lib_fee_utility'));
+          const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(p.waPhoneId)}/messages`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${p.waApiKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: intlPhone,
+              type: 'template',
+              template: { name: tpl, language: { code: 'en' } }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && !data.error) {
+            p.waUsage[category] = (p.waUsage[category] || 0) + 1;
+            saveState();
+            syncWaApiUi(p);
+            showToast(`✅ Meta API (${category.toUpperCase()}) sent to +${intlPhone}`);
+            return { ok: true, mode: 'byo_meta', data };
+          }
+          showToast(`Meta API error: ${data?.error?.message || res.status} — opening wa.me fallback`);
+        } catch (err) {
+          showToast('Meta API unreachable — opening wa.me fallback');
+        }
+      } else if ((p.waMode || 'free_manual') !== 'free_manual') {
+        p.waUsage[category] = (p.waUsage[category] || 0) + 1;
+        saveState();
+        syncWaApiUi(p);
+      }
+
+      if (intlPhone) {
+        window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(textBody)}`, '_blank', 'noopener');
+      }
+      return { ok: true, mode: 'wa_me' };
+    }
+
+    document.getElementById('opWaMode')?.addEventListener('change', () => syncWaApiUi(getWorkspace().profile));
+    document.getElementById('opWaTestBtn')?.addEventListener('click', async () => {
+      const ws = getWorkspace();
+      const testPhone = document.getElementById('opWhatsapp')?.value.trim() || ws.profile.ownerMobile || '';
+      if (!testPhone) { showToast('Enter WhatsApp Number first'); return; }
+      await dispatchOwnerWhatsapp(
+        ws,
+        testPhone,
+        `Test Utility Message from ${ws.profile.name}: WhatsApp module is active in ${document.getElementById('opWaMode')?.value || 'free_manual'} mode.`,
+        'utility'
+      );
+    });
+
+    // --- Unified Role-Based Login Gate & Session Management (v3.28) ---
+    let activeAuthSession = null;
+    try { activeAuthSession = JSON.parse(sessionStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
+
+    function setLgStatus(msg, isErr = false) {
+      const el = document.getElementById('lgStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-slate-50', 'text-slate-700', 'border-slate-200');
+      if (isErr) el.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      else el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+    }
+
+    function populateLoginLibraries() {
+      const opts = state.libraries.map((l) => `<option value="${esc(l.id)}" ${l.id === activeLibId ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+      const s1 = document.getElementById('lgStuLib');
+      const s2 = document.getElementById('lgStaffLib');
+      if (s1) s1.innerHTML = opts;
+      if (s2) s2.innerHTML = opts;
+    }
+
+    function syncSessionHeaderUi() {
+      const badge = document.getElementById('hdrSessionBadge');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const loginBtn = document.getElementById('openLoginBtn');
+      if (activeAuthSession) {
+        if (badge) {
+          badge.textContent = `${activeAuthSession.label || activeAuthSession.email} • ${activeAuthSession.roleLabel}`;
+          badge.classList.remove('hidden');
+        }
+        logoutBtn?.classList.remove('hidden');
+        loginBtn?.classList.add('hidden');
+      } else {
+        badge?.classList.add('hidden');
+        logoutBtn?.classList.add('hidden');
+        loginBtn?.classList.remove('hidden');
+      }
+    }
+
+    function openLoginGate(forceLock = false) {
+      populateLoginLibraries();
+      document.getElementById('lgCloseBtn')?.classList.toggle('hidden', !!forceLock);
+      document.getElementById('loginGateOverlay')?.classList.remove('hidden');
+    }
+
+    function closeLoginGate() {
+      if (state.requireOtpLock && !activeAuthSession) return;
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+    }
+
+    function completeLoginSession(sessionObj, targetPortal) {
+      activeAuthSession = sessionObj;
+      try { sessionStorage.setItem('kailasha_auth_session', JSON.stringify(sessionObj)); } catch {}
+      syncSessionHeaderUi();
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+      setPortal(targetPortal);
+      renderAll();
+      showToast(`Welcome, ${sessionObj.label || sessionObj.email}!`);
+    }
+
+    document.querySelectorAll('.lg-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-lg-tab');
+        document.querySelectorAll('.lg-tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-lg-tab') === tab;
+          b.className = active
+            ? 'lg-tab-btn py-2 rounded-lg bg-white text-indigo-700 shadow-sm'
+            : 'lg-tab-btn py-2 rounded-lg text-slate-600';
+        });
+        document.querySelectorAll('.lg-pane').forEach((pEl) => {
+          pEl.classList.toggle('hidden', pEl.id !== `lgPane-${tab}`);
+        });
+        document.getElementById('lgStatusMsg')?.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('openLoginBtn')?.addEventListener('click', () => openLoginGate(false));
+    document.getElementById('lgCloseBtn')?.addEventListener('click', closeLoginGate);
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      activeAuthSession = null;
+      try { sessionStorage.removeItem('kailasha_auth_session'); } catch {}
+      if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
+      syncSessionHeaderUi();
+      openLoginGate(!!state.requireOtpLock);
+      showToast('Logged out successfully');
+    });
+
+    document.getElementById('lgNewStuBtn')?.addEventListener('click', () => {
+      const libId = document.getElementById('lgStuLib')?.value;
+      if (libId) activeLibId = libId;
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+      setPortal('student');
+      renderAll();
+      setTimeout(() => document.querySelector('#sec-stu-seats')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    });
+
+    // Student OTP
+    document.getElementById('lgStuSendOtpBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('lgStuLib')?.value || activeLibId;
+      const email = document.getElementById('lgStuEmail')?.value.trim().toLowerCase();
+      if (!email) { setLgStatus('Enter your registered student email.', true); return; }
+      const ws = state.workspaces[libId] || getWorkspace();
+      const stu = ws.students.find((s) => (s.email || '').toLowerCase() === email);
+      if (!stu) { setLgStatus('Email not found in this library. Use Self-Register below.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.signInWithOtp({ email });
+        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+      }
+      document.getElementById('lgStuOtpBox')?.classList.remove('hidden');
+      setLgStatus(`6-digit OTP sent to ${email}.`);
+    });
+
+    document.getElementById('lgStuVerifyBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('lgStuLib')?.value || activeLibId;
+      const email = document.getElementById('lgStuEmail')?.value.trim().toLowerCase();
+      const token = document.getElementById('lgStuOtpCode')?.value.trim();
+      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      }
+      activeLibId = libId;
+      const ws = getWorkspace();
+      const stu = ws.students.find((s) => (s.email || '').toLowerCase() === email);
+      if (stu) activeStudentId = stu.id;
+      completeLoginSession({ email, label: stu?.name || email, role: 'student', roleLabel: 'Student', libId }, 'student');
+    });
+
+    // Owner / Staff OTP
+    document.getElementById('lgStaffSendOtpBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('lgStaffLib')?.value || activeLibId;
+      const role = document.getElementById('lgStaffRole')?.value || 'owner';
+      const email = document.getElementById('lgStaffEmail')?.value.trim().toLowerCase();
+      if (!email) { setLgStatus('Enter registered Owner or Staff email.', true); return; }
+      const ws = state.workspaces[libId] || getWorkspace();
+      const ownerEmail = (ws.profile.email || '').toLowerCase();
+      const staffMatch = (ws.staff || []).find((s) => (s.email || '').toLowerCase() === email && s.active !== false);
+      if (role === 'owner' && ownerEmail && email !== ownerEmail && !staffMatch) {
+        setLgStatus('Email does not match Library Owner email.', true);
+        return;
+      }
+      if (role === 'branch' && !staffMatch && email !== ownerEmail) {
+        setLgStatus('Email not found in Branch Staff list.', true);
+        return;
+      }
+      const sendNow = async (info) => {
+        if (sbClient) {
+          const { error } = await sbClient.auth.signInWithOtp({ email });
+          if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+        }
+        document.getElementById('lgStaffOtpBox')?.classList.remove('hidden');
+        setLgStatus(`${info} 6-digit OTP sent to ${email}.`);
+      };
+      if (role === 'owner') {
+        await sendNow('Owner verified.');
+      } else {
+        const branch = ws.branches[0];
+        if (!branch || !branch.lat || !branch.lng || !navigator.geolocation) {
+          await sendNow('Staff verified.');
+        } else {
+          setLgStatus('Checking 30–40m branch GPS geo-fence...');
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const dist = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, branch.lat, branch.lng));
+              const allowed = branch.radius || 35;
+              if (dist > allowed) setLgStatus(`Outside branch geo-fence (${dist}m > ${allowed}m).`, true);
+              else sendNow(`Location OK (${dist}m).`);
+            },
+            () => setLgStatus('Enable GPS permission for Branch Staff login.', true),
+            { enableHighAccuracy: true, timeout: 7000 }
+          );
+        }
+      }
+    });
+
+    document.getElementById('lgStaffVerifyBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('lgStaffLib')?.value || activeLibId;
+      const role = document.getElementById('lgStaffRole')?.value || 'owner';
+      const email = document.getElementById('lgStaffEmail')?.value.trim().toLowerCase();
+      const token = document.getElementById('lgStaffOtpCode')?.value.trim();
+      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      }
+      activeLibId = libId;
+      const ws = getWorkspace();
+      completeLoginSession(
+        { email, label: ws.profile.name, role, roleLabel: role === 'owner' ? 'Owner' : 'Branch Staff', libId },
+        role === 'owner' ? 'owner' : 'branch'
+      );
+    });
+
+    // Super Admin OTP
+    document.getElementById('lgSaSendOtpBtn')?.addEventListener('click', async () => {
+      const email = document.getElementById('lgSaEmail')?.value.trim().toLowerCase();
+      if (!email) { setLgStatus('Enter Super Admin email.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.signInWithOtp({ email });
+        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+      }
+      document.getElementById('lgSaOtpBox')?.classList.remove('hidden');
+      setLgStatus(`6-digit Super Admin OTP sent to ${email}.`);
+    });
+
+    document.getElementById('lgSaVerifyBtn')?.addEventListener('click', async () => {
+      const email = document.getElementById('lgSaEmail')?.value.trim().toLowerCase();
+      const token = document.getElementById('lgSaOtpCode')?.value.trim();
+      if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      }
+      completeLoginSession({ email, label: email, role: 'super', roleLabel: 'Super Admin' }, 'super');
+    });
+
+    syncSessionHeaderUi();
+    if (state.requireOtpLock && !activeAuthSession && !urlLib) {
+      openLoginGate(true);
+    } else if (activeAuthSession) {
+      if (activeAuthSession.libId && state.workspaces[activeAuthSession.libId]) activeLibId = activeAuthSession.libId;
+      if (activeAuthSession.role === 'student') setPortal('student');
+      else if (activeAuthSession.role === 'branch') setPortal('branch');
+      else if (activeAuthSession.role === 'owner') setPortal('owner');
+    }
 
     renderAll();
     initSupabase();
