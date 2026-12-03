@@ -75,9 +75,7 @@
         <span id="sbBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
           Connecting...
         </span>
-        <button id="resetBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition">
-          Reset
-        </button>
+
       </div>
     </div>
   </header>
@@ -206,7 +204,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.14</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.16</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -502,17 +500,21 @@
               <div id="opPhotosPreviewGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 pt-1"></div>
             </div>
 
-            <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-2">
                 <p class="text-xs font-bold text-slate-900">Library Invite Code: <span id="opLibCodeBadge" class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">SHREE1</span></p>
-                <label class="inline-flex items-center gap-2 text-xs text-slate-700 mt-2 cursor-pointer">
+                <p id="opLibInviteUrlText" class="text-[11px] text-indigo-700 font-mono break-all"></p>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input id="opAllowDiscovery" type="checkbox" class="rounded text-indigo-600" />
                   <span>Show on Public Discovery Map (GPS Nearby Search)</span>
                 </label>
               </div>
-              <button id="opDownloadQrBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
-                📲 Download Admission QR (PNG)
-              </button>
+              <div class="flex flex-col items-center gap-2">
+                <img id="opAdmQrPreview" src="" alt="Admission QR Preview" class="w-32 h-32 rounded-xl border border-indigo-200 bg-white p-1.5 shadow-sm" />
+                <button id="opDownloadQrBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
+                  📲 Download QR (PNG)
+                </button>
+              </div>
             </div>
             </div>
 
@@ -689,8 +691,9 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
-              <button id="saveProfileBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save Profile &amp; Theme &rarr;</button>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <button id="opBackBtn" type="button" class="hidden px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back</button>
+              <button id="saveProfileBtn" type="submit" class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Save &amp; Next: Logo, Photos &amp; QR &rarr;</button>
             </div>
           </form>
         </div>
@@ -735,6 +738,10 @@
           </form>
 
           <div id="ownerBranchesList" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+            <button type="button" data-sec-jump="owner-profile" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Profile</button>
+            <button type="button" data-sec-jump="owner-zones" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Floors &amp; Zones &rarr;</button>
+          </div>
         </div>
       </section>
 
@@ -793,6 +800,10 @@
             </div>
           </form>
           <div id="ownerZonesList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+            <button type="button" data-sec-jump="owner-branches" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Branches</button>
+            <button type="button" data-sec-jump="owner-plans" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Slots &amp; Plans &rarr;</button>
+          </div>
         </div>
       </section>
 
@@ -958,6 +969,10 @@
             </div>
           </form>
           <div id="ownerPlansList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+            <button type="button" data-sec-jump="owner-zones" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Floors &amp; Zones</button>
+            <button type="button" data-sec-jump="owner-staff" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Staff &amp; Roles &rarr;</button>
+          </div>
         </div>
       </section>
 
@@ -1063,6 +1078,10 @@
             </div>
           </form>
           <div id="ownerStaffList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+            <button type="button" data-sec-jump="owner-plans" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Slots &amp; Plans</button>
+            <button type="button" data-sec-jump="owner-discounts" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Discount Codes &rarr;</button>
+          </div>
         </div>
       </section>
 
@@ -1116,6 +1135,10 @@
           <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 class="text-base font-semibold text-slate-900 mb-3">Discount Codes</h2>
             <div id="ownerDiscountsList" class="space-y-2"></div>
+            <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+              <button type="button" data-sec-jump="owner-staff" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Staff &amp; Roles</button>
+              <button type="button" data-sec-jump="owner-review" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Review &amp; Validate &rarr;</button>
+            </div>
           </div>
         </div>
       </section>
@@ -1135,6 +1158,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
             <p id="reviewLockNote" class="text-xs text-slate-500"></p>
+            <button type="button" data-sec-jump="owner-discounts" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Discount Codes</button>
             <button id="proceedNextStageBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed">
               Confirm &amp; Proceed to Next Stage &rarr;
             </button>
@@ -1217,7 +1241,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="stAdmPlan" class="block text-[11px] font-medium text-slate-600 mb-1">Select Plan</label>
                 <select id="stAdmPlan" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
@@ -1236,7 +1260,15 @@
                 <label for="stAdmSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Fixed Seat Number</label>
                 <select id="stAdmSeat" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
               </div>
-              <div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-2 border-t border-slate-100">
+              <div class="sm:col-span-5 flex gap-2">
+                <input id="stAdmCoupon" type="text" placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <button id="stAdmApplyCouponBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Apply</button>
+              </div>
+              <div class="sm:col-span-4 text-xs font-semibold text-indigo-900 py-2" id="stAdmFeeSummary">Total: ₹0</div>
+              <div class="sm:col-span-3">
                 <label for="stAdmPayMode" class="block text-[11px] font-medium text-slate-600 mb-1">Payment Mode</label>
                 <select id="stAdmPayMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
                   <option value="UPI">UPI / QR</option>
@@ -1245,13 +1277,14 @@
               </div>
             </div>
 
-            <!-- UPI QR Preview & Screenshot Proof -->
-            <div id="stAdmUpiBox" class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-4">
+            <!-- UPI QR Preview, Phone UPI App Intent & Screenshot Proof -->
+            <div id="stAdmUpiBox" class="border border-indigo-200 rounded-xl p-4 bg-indigo-50/40 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-3">
-                <img id="stAdmUpiQrImg" src="" alt="Library UPI QR" class="hidden w-16 h-16 rounded-lg border border-slate-300 bg-white object-cover" />
-                <div>
-                  <p class="text-xs font-semibold text-slate-800">Pay via UPI: <span id="stAdmUpiIdTxt" class="text-indigo-700">Not configured</span></p>
-                  <p class="text-[11px] text-slate-500">Scan QR &amp; upload payment screenshot or UTR below.</p>
+                <img id="stAdmUpiQrImg" src="" alt="Library UPI QR" class="hidden w-24 h-24 rounded-xl border border-slate-300 bg-white p-1 object-contain" />
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-800">Pay via UPI: <span id="stAdmUpiIdTxt" class="text-indigo-700 font-mono">Not configured</span></p>
+                  <p class="text-[11px] text-slate-500">Scan QR or tap below on phone to open PhonePe / GPay / Paytm.</p>
+                  <a id="stAdmUpiIntentLink" href="#" class="hidden inline-block px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">📱 Open UPI App (PhonePe / GPay)</a>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1260,15 +1293,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-              <div class="sm:col-span-5 flex gap-2">
-                <input id="stAdmCoupon" type="text" placeholder="Discount Code (e.g. REGFREE)" class="flex-1 uppercase rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-                <button id="stAdmApplyCouponBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Apply</button>
-              </div>
-              <div class="sm:col-span-4 text-xs font-semibold text-indigo-900" id="stAdmFeeSummary">Total: ₹0</div>
-              <div class="sm:col-span-3">
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Complete Admission</button>
-              </div>
+            <div class="flex justify-end">
+              <button type="submit" class="w-full sm:w-auto px-6 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Complete Admission</button>
             </div>
           </form>
         </div>
@@ -1496,6 +1522,7 @@
               <div>
                 <p class="font-semibold text-slate-800">Pay via UPI</p>
                 <p id="stuRenewUpiIdText" class="text-[11px] text-indigo-700 font-mono"></p>
+                <a id="stuRenewUpiIntentLink" href="#" class="hidden inline-block mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold">📱 Pay via PhonePe / GPay / Paytm</a>
               </div>
             </div>
             <div class="grid grid-cols-1 gap-2">
@@ -1586,6 +1613,7 @@
                 <div>
                   <p class="font-semibold text-slate-800">Scan &amp; Pay via UPI</p>
                   <p id="srUpiIdText" class="text-[11px] font-mono text-indigo-700"></p>
+                  <a id="srUpiIntentLink" href="#" class="hidden inline-block mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold">📱 Pay via PhonePe / GPay / Paytm</a>
                 </div>
               </div>
               <input id="srUtr" type="text" placeholder="Enter UPI UTR / Ref No." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
@@ -2002,7 +2030,7 @@
       document.getElementById('ownKpiSeats').textContent = totalSeats;
       document.getElementById('ownKpiStaff').textContent = ws.staff.length;
       document.getElementById('ownSummaryText').textContent =
-        `${ws.profile.name} (${ws.profile.address}) is configured with ${ws.branches.length} branch(es), ${ws.floors.length} floor(s), ${ws.zones.length} zone(s), ${totalSeats} total seats, ${ws.slots.length} slots, and ${ws.plans.length} pricing plans.`;
+        `${ws.profile.name}${ws.profile.address ? " (" + ws.profile.address + ")" : ""} is configured with ${ws.branches.length} branch(es), ${ws.floors.length} floor(s), ${ws.zones.length} zone(s), ${totalSeats} total seats, ${ws.slots.length} slots, and ${ws.plans.length} pricing plans.`;
 
       // Profile form
       const p = ws.profile;
@@ -2022,6 +2050,9 @@
       document.getElementById('opEmail').value = p.email || '';
       if (!p.libCode) p.libCode = (p.name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01';
       document.getElementById('opLibCodeBadge').textContent = p.libCode;
+      const inviteUrl = `https://library.kailashatech.com/?lib=${encodeURIComponent(p.libCode)}`;
+      document.getElementById('opLibInviteUrlText').textContent = inviteUrl;
+      document.getElementById('opAdmQrPreview').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(inviteUrl)}`;
       document.getElementById('opAllowDiscovery').checked = !!p.allowPublicDiscovery;
       document.getElementById('opPgProvider').value = p.pgProvider || 'none';
       document.getElementById('opPgMode').value = p.pgMode || 'sandbox';
@@ -3357,8 +3388,19 @@
 
       document.getElementById('stAdmUpiIdTxt').textContent = ws.profile.upiId || 'Not set in Profile';
       const qrImg = document.getElementById('stAdmUpiQrImg');
-      if (ws.profile.upiQrDataUrlUrl) { qrImg.src = ws.profile.upiQrDataUrlUrl; qrImg.classList.remove('hidden'); }
-      else { qrImg.classList.add('hidden'); }
+      const admUpiIntent = document.getElementById('stAdmUpiIntentLink');
+      const feeObj = computeAdmissionFee(ws);
+      const upiUri = ws.profile.upiId ? `upi://pay?pa=${encodeURIComponent(ws.profile.upiId)}&pn=${encodeURIComponent(ws.profile.name)}&am=${feeObj.total}&cu=INR` : '';
+      if (ws.profile.upiQrDataUrl) {
+        qrImg.src = ws.profile.upiQrDataUrl; qrImg.classList.remove('hidden');
+      } else if (upiUri) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+        qrImg.classList.remove('hidden');
+      } else {
+        qrImg.classList.add('hidden');
+      }
+      if (upiUri && admUpiIntent) { admUpiIntent.href = upiUri; admUpiIntent.classList.remove('hidden'); }
+      else if (admUpiIntent) { admUpiIntent.classList.add('hidden'); }
 
       const isOwner = document.getElementById('boOwnerViewToggle').checked;
       document.getElementById('boStudentsList').innerHTML = ws.students.length
@@ -3803,13 +3845,7 @@
       setPortal('branch');
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      state = createInitialState();
-      activeLibId = state.libraries[0].id;
-      saveState();
-      renderAll();
-      showToast('Sample data restored');
-    });
+
 
     // STEP 4: STUDENT MOBILE PWA JS
     function getActiveStudent(ws) {
@@ -3901,8 +3937,13 @@
           upiBox.classList.remove('hidden');
           document.getElementById('stuRenewUpiIdText').textContent = ws.profile.upiId || 'Scan Library UPI QR';
           const qrImg = document.getElementById('stuRenewUpiQrImg');
+          const renIntent = document.getElementById('stuRenewUpiIntentLink');
+          const renUri = ws.profile.upiId ? `upi://pay?pa=${encodeURIComponent(ws.profile.upiId)}&pn=${encodeURIComponent(ws.profile.name)}&am=${renewFee.total}&cu=INR` : '';
           if (ws.profile.upiQrDataUrl) { qrImg.src = ws.profile.upiQrDataUrl; qrImg.classList.remove('hidden'); }
+          else if (renUri) { qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(renUri)}`; qrImg.classList.remove('hidden'); }
           else qrImg.classList.add('hidden');
+          if (renUri && renIntent) { renIntent.href = renUri; renIntent.classList.remove('hidden'); }
+          else if (renIntent) { renIntent.classList.add('hidden'); }
         } else {
           upiBox.classList.add('hidden');
         }
@@ -3983,8 +4024,13 @@
 
       document.getElementById('srUpiIdText').textContent = ws.profile.upiId || 'Library UPI QR';
       const qrImg = document.getElementById('srUpiQrImg');
+      const srIntent = document.getElementById('srUpiIntentLink');
+      const srUpiUri = ws.profile.upiId ? `upi://pay?pa=${encodeURIComponent(ws.profile.upiId)}&pn=${encodeURIComponent(ws.profile.name)}&am=${fee.total}&cu=INR` : '';
       if (ws.profile.upiQrDataUrl) { qrImg.src = ws.profile.upiQrDataUrl; qrImg.classList.remove('hidden'); }
+      else if (srUpiUri) { qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(srUpiUri)}`; qrImg.classList.remove('hidden'); }
       else qrImg.classList.add('hidden');
+      if (srUpiUri && srIntent) { srIntent.href = srUpiUri; srIntent.classList.remove('hidden'); }
+      else if (srIntent) { srIntent.classList.add('hidden'); }
     }
 
     document.getElementById('stuActiveSelect').addEventListener('change', (e) => { activeStudentId = e.target.value; renderStudentPwa(); });
@@ -4207,21 +4253,20 @@
     document.getElementById('stuPrintReceiptBtn').addEventListener('click', () => window.print());
 
           // v3.5: Download Admission QR + Library Lookup + Nearby Public + Enquiry + 10-min Idle Timeout
-    document.getElementById('opDownloadQrBtn').addEventListener('click', () => {
+    document.getElementById('opDownloadQrBtn').addEventListener('click', async () => {
       const ws = getWorkspace();
       const code = ws.profile.libCode || 'LIB01';
-      const url = `${location.origin || 'https://shree-smart-library.vercel.app'}/?lib=${encodeURIComponent(code)}`;
-      if (window.QRCode) {
-        QRCode.toDataURL(url, { width: 420, margin: 2 }, (err, dataUrl) => {
-          if (err) return;
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = `${code}-admission-qr.png`;
-          a.click();
-          showToast(`Downloaded Admission QR (${code})`);
-        });
-      } else {
-        showToast(`Library Code: ${code} (${url})`);
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=${encodeURIComponent('https://library.kailashatech.com/?lib=' + code)}`;
+      try {
+        const res = await fetch(qrSrc);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${code}-admission-qr.png`;
+        a.click();
+        showToast(`Downloaded ${code}-admission-qr.png`);
+      } catch {
+        window.open(qrSrc, '_blank');
       }
     });
 
@@ -4345,7 +4390,16 @@
       });
       const saveBtn = document.getElementById('saveProfileBtn');
       if (saveBtn) saveBtn.textContent = OP_NEXT_LABELS[target] || 'Save & Next →';
+      const backBtn = document.getElementById('opBackBtn');
+      if (backBtn) backBtn.classList.toggle('hidden', target === 'basic');
     }
+    document.getElementById('opBackBtn').addEventListener('click', () => {
+      const idx = OP_PILL_ORDER.indexOf(activeOpPill);
+      if (idx > 0) switchOpPill(OP_PILL_ORDER[idx - 1]);
+    });
+    document.querySelectorAll('button[data-sec-jump]').forEach((b) => {
+      b.addEventListener('click', () => switchSection(b.getAttribute('data-sec-jump')));
+    });
     document.getElementById('opPillsNav').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-op-pill]');
       if (btn) switchOpPill(btn.getAttribute('data-op-pill'));
