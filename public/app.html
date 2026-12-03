@@ -207,7 +207,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.18</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.20</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -249,7 +249,18 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-900">🔒 Production Email OTP Login Lock</p>
+            <p class="text-[11px] text-slate-500">Turn ON before public launch to hide the top portal switcher and require Email OTP login.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 cursor-pointer bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+            <input id="saOtpLockToggle" type="checkbox" class="rounded text-indigo-600" />
+            <span>Require OTP Lock</span>
+          </label>
+        </div>
+
+        <h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
               <p class="text-xs text-slate-500">Click "Open Owner Setup" on any library to configure its branches, zones &amp; plans.</p>
             </div>
             <button type="button" data-jump="libraries" class="jump-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">
@@ -611,8 +622,15 @@
             <div id="opTab-policies" class="op-tab hidden space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
-                <input id="opWhatsapp" type="tel" placeholder="+91 9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                <label for="opWhatsapp" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number &amp; Reminder Language</label>
+                <div class="flex gap-1.5">
+                  <input id="opWhatsapp" type="tel" placeholder="+91 9876543210" class="flex-1 min-w-0 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                  <select id="opWaLang" class="rounded-lg border border-slate-300 px-2 py-2 text-xs bg-white">
+                    <option value="English">EN</option>
+                    <option value="Hindi">हिंदी</option>
+                    <option value="Hinglish">Hinglish</option>
+                  </select>
+                </div>
               </div>
               <div>
                 <label for="opEmail" class="block text-xs font-medium text-slate-600 mb-1">Library Email</label>
@@ -1020,8 +1038,8 @@
           </form>
           <div id="ownerPlansList" class="space-y-2"></div>
           <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
-            <button type="button" data-sec-jump="owner-zones" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Floors &amp; Zones</button>
-            <button type="button" data-sec-jump="owner-staff" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Staff &amp; Roles &rarr;</button>
+            <button type="button" data-next-pill="assign" class="next-pill-btn px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&larr; Back: Seat Assignment</button>
+            <button id="pill3NextBtn" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Next: Staff &amp; Roles &rarr;</button>
           </div>
         </div>
 
@@ -1180,6 +1198,7 @@
                   <select id="odType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
                     <option value="flat">Flat ₹ Off</option>
                     <option value="percent">% Off</option>
+                    <option value="days">+ Extra Validity Days</option>
                   </select>
                 </div>
                 <div>
@@ -1196,6 +1215,19 @@
                   <label for="odExp" class="block text-[11px] font-medium text-slate-600 mb-1">Auto-Expire Date &amp; Time</label>
                   <input id="odExp" type="datetime-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
                 </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input id="odHasLimit" type="checkbox" class="rounded text-indigo-600" />
+                  <span>Limit Beneficiaries</span>
+                </label>
+                <input id="odMaxUsers" type="number" min="1" value="20" placeholder="Max Count" class="hidden w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+              <div id="odChainWrap" class="hidden">
+                <label for="odChainCode" class="block text-[11px] font-medium text-slate-600 mb-1">Auto-Activate Next Code When Exhausted</label>
+                <select id="odChainCode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="">None</option>
+                </select>
               </div>
               <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publish Code</button>
             </form>
@@ -1388,8 +1420,43 @@
               <input id="boOwnerViewToggle" type="checkbox" checked class="rounded text-indigo-600" /> Owner View (Show Full Aadhaar)
             </label>
           </div>
+          <div id="boFeeFilters" class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-fee-filter="all" class="bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white">All</button>
+            <button type="button" data-fee-filter="due3" class="bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Due in 3 Days</button>
+            <button type="button" data-fee-filter="overdue" class="bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Overdue</button>
+            <button type="button" data-fee-filter="pending" class="bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Pending Approval</button>
+            <button type="button" data-fee-filter="paused" class="bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Paused</button>
+          </div>
           <div id="boStudentsList" class="space-y-2.5"></div>
         </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Staff-to-Owner Cash Handover Ledger</h3>
+              <p class="text-[11px] text-slate-500">Unsettled Cash with Staff: <strong id="boCashInHandTxt" class="text-indigo-700">₹0</strong></p>
+            </div>
+            <button id="boSubmitHandoverBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Submit Cash Handover &rarr;</button>
+          </div>
+          <div id="boHandoversList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Bulk CSV Student Import &amp; Reports Export</h3>
+              <p class="text-[11px] text-slate-500">Import existing students (auto-tagged KYC Pending) or download monthly CSV reports.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="boDlSampleCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">📥 Sample CSV</button>
+              <button id="boExportStuCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-800">📊 Export Students CSV</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="boCsvUploadInput" type="file" accept=".csv" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
+            <span id="boCsvStatus" class="text-xs text-slate-600"></span>
+          </div>
+        </div>
+
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900 mb-2">Interested Candidates (Leads)</h3>
           <div id="boEnquiriesList" class="space-y-2"></div>
@@ -1867,6 +1934,7 @@
         students: [],
         enquiries: [],
         auditLogs: [],
+        handovers: [],
         expenseCategories: ['Electricity', 'Wi-Fi / Internet', 'Rent', 'Cleaning', 'Staff Salary'],
         expenses: []
       };
@@ -2148,7 +2216,9 @@
       document.getElementById('opTheme').value = p.theme || 'Indigo Focus';
       applyLiveTheme(p.theme || 'Indigo Focus');
       document.getElementById('opLayout').value = p.layout || 'Classic Sidebar';
+      applyLiveLayout(p.layout || 'Classic Sidebar');
       document.getElementById('opWhatsapp').value = p.whatsapp || '';
+      document.getElementById('opWaLang').value = p.waLang || 'English';
       document.getElementById('opEmail').value = p.email || '';
       if (!p.libCode) p.libCode = (p.name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01';
       document.getElementById('opLibCodeBadge').textContent = p.libCode;
@@ -2386,7 +2456,11 @@
       renderLockerRules(ws);
       renderReviewScreen(ws);
 
-      // Discounts
+      // Discounts + Chain Select
+      const chainSel = document.getElementById('odChainCode');
+      if (chainSel) {
+        chainSel.innerHTML = '<option value="">None</option>' + ws.discounts.map((d) => `<option value="${esc(d.id)}">${esc(d.code)}</option>`).join('');
+      }
       document.getElementById('ownerDiscountsList').innerHTML = ws.discounts.map((d) => {
         const st = getDiscountStatus(d);
         const badgeCls = st === 'Active' ? 'bg-emerald-50 text-emerald-700' : st === 'Scheduled' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
@@ -2396,8 +2470,8 @@
             <div>
               <span class="text-sm font-bold text-slate-900">${esc(d.code)}</span>
               <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${st}</span>
-              <span class="ml-2 text-xs font-semibold text-indigo-700">${d.type === 'flat' ? '₹' + d.value : d.value + '%'} OFF</span>
-              <span class="ml-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${d.appliesTo === 'registration' ? 'Registration Fee' : d.appliesTo === 'both' ? 'Reg + Monthly' : 'Monthly Fee'}</span>
+              <span class="ml-2 text-xs font-semibold text-indigo-700">${d.type === 'flat' ? '₹' + d.value + ' OFF' : d.type === 'days' ? '+' + d.value + ' Extra Days' : d.value + '% OFF'}${d.hasLimit ? ` • ${d.usedCount || 0}/${d.maxUsers} Used` : ''}</span>
+              <span class="ml-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${d.appliesTo === 'registration' ? 'Registration Fee' : d.appliesTo === 'both' ? 'Reg + Monthly' : d.appliesTo === 'locker' ? 'Locker Rent' : d.appliesTo === 'all' ? 'All Fees' : 'Monthly Fee'}</span>
               <p class="text-[11px] text-slate-500 mt-0.5">Starts: ${esc(startText)} • Expires: ${esc(new Date(d.expiresAt).toLocaleString())}</p>
             </div>
             <button type="button" data-del-odc="${esc(d.id)}" class="text-[11px] text-slate-500 hover:text-rose-600 px-2 py-1 rounded bg-white border border-slate-200">Delete</button>
@@ -2410,6 +2484,11 @@
       const lockerZones = ws.zones.filter((z) => z.hasLockers);
       const pillBtn = document.getElementById('spLockersPillBtn');
       if (pillBtn) pillBtn.classList.toggle('hidden', lockerZones.length === 0);
+      const p3Next = document.getElementById('pill3NextBtn');
+      if (p3Next) {
+        p3Next.textContent = lockerZones.length > 0 ? 'Next: Lockers & Deposit →' : 'Next: Staff & Roles →';
+        p3Next.onclick = () => lockerZones.length > 0 ? switchSpPill('lockers') : switchSection('owner-staff');
+      }
       const list = document.getElementById('ownerLockerRulesList');
       if (!list) return;
       if (!lockerZones.length || !ws.plans.length) {
@@ -2524,12 +2603,26 @@
     });
 
     function getDiscountStatus(d) {
+      if (d.waiting) return 'Waiting';
+      if (d.hasLimit && (Number(d.usedCount) || 0) >= (Number(d.maxUsers) || 1)) return 'Exhausted';
       const now = Date.now();
       const start = d.startAt ? new Date(d.startAt).getTime() : 0;
       const exp = new Date(d.expiresAt).getTime();
       if (now < start) return 'Scheduled';
       if (now <= exp) return 'Active';
       return 'Expired';
+    }
+
+    function applyPromoUsageAndChain(ws, coupon) {
+      if (!coupon) return;
+      coupon.usedCount = (Number(coupon.usedCount) || 0) + 1;
+      if (coupon.hasLimit && coupon.usedCount >= (Number(coupon.maxUsers) || 1) && coupon.chainCodeId) {
+        const nxt = ws.discounts.find((x) => x.id === coupon.chainCodeId);
+        if (nxt && nxt.waiting) {
+          nxt.waiting = false;
+          logAudit(ws, 'Promo Auto-Chained', `${coupon.code} exhausted (${coupon.usedCount}/${coupon.maxUsers}) -> ${nxt.code} Activated!`);
+        }
+      }
     }
 
     function renderMobilePwaNav(portal) {
@@ -2619,30 +2712,7 @@
       saveState();
       renderAll();
       e.target.reset();
-          document.getElementById('opTheme').addEventListener('change', (e) => {
-      applyLiveTheme(e.target.value);
-      showToast(`Live theme preview: ${e.target.value}`);
-    });
-
-        document.getElementById('ozHasLockers').addEventListener('change', (e) => {
-      document.getElementById('ozLockerRangeWrap').classList.toggle('hidden', !e.target.checked);
-    });
-    document.getElementById('saveLockerRulesBtn').addEventListener('click', () => {
-      const ws = getWorkspace();
-      if (!ws.lockerRules) ws.lockerRules = {};
-      document.querySelectorAll('#ownerLockerRulesList [data-lrule-key]').forEach((row) => {
-        const key = row.getAttribute('data-lrule-key');
-        ws.lockerRules[key] = {
-          allowed: row.querySelector('.lr-allowed').checked,
-          rent: Number(row.querySelector('.lr-rent').value) || 0,
-          deposit: Number(row.querySelector('.lr-dep').value) || 0
-        };
-      });
-      saveState();
-      showToast('Zone & Plan Locker rules saved!');
-    });
-
-    document.getElementById('libExpiryInput').value = futureDate(30);
+      document.getElementById('libExpiryInput').value = futureDate(30);
       showToast(`Onboarded "${name}"`);
     });
 
@@ -2863,6 +2933,7 @@
         theme: document.getElementById('opTheme').value,
         layout: document.getElementById('opLayout').value,
         whatsapp: document.getElementById('opWhatsapp').value.trim(),
+        waLang: document.getElementById('opWaLang').value,
         email: document.getElementById('opEmail').value.trim(),
         allowPublicDiscovery: document.getElementById('opAllowDiscovery').checked,
         pgProvider: document.getElementById('opPgProvider').value,
@@ -3604,10 +3675,24 @@
       else if (admUpiIntent) { admUpiIntent.classList.add('hidden'); }
 
       const isOwner = document.getElementById('boOwnerViewToggle').checked;
-      document.getElementById('boStudentsList').innerHTML = ws.students.length
-        ? ws.students.map((st) => {
+      const filteredStudents = ws.students.filter((st) => {
+        const dLeft = Math.ceil((new Date(st.nextDue).getTime() - Date.now()) / 86400000);
+        if (activeBoFeeFilter === 'due3') return st.status === 'Active' && dLeft >= 0 && dLeft <= 3;
+        if (activeBoFeeFilter === 'overdue') return st.status === 'Active' && dLeft < 0;
+        if (activeBoFeeFilter === 'pending') return st.status === 'Pending UPI Verification' || st.status === 'Pending Cash Approval';
+        if (activeBoFeeFilter === 'paused') return st.status === 'Paused';
+        return true;
+      });
+      document.getElementById('boStudentsList').innerHTML = filteredStudents.length
+        ? filteredStudents.map((st) => {
             const pl = ws.plans.find((p) => p.id === st.planId);
-            const waText = encodeURIComponent(`Hello ${st.name}, Receipt/Reminder from ${ws.profile.name} (${ws.profile.address}). Plan: ${pl ? pl.name : ''}, Seat: ${st.seatNum || 'Flexible'}, Due: ${st.nextDue}. Location: ${ws.profile.mapsUrl}`);
+            const lang = ws.profile.waLang || 'English';
+            const rawWa = lang === 'Hindi'
+              ? `नमस्ते ${st.name}, ${ws.profile.name} की ओर से रसीद/रिमाइंडर: प्लान ${pl ? pl.name : ''}, सीट ${st.seatNum || 'Flexible'}, देय तिथि: ${st.nextDue}. लोकेशन: ${ws.profile.mapsUrl}${ws.profile.gmbReviewUrl ? ' | रिव्यू दें: ' + ws.profile.gmbReviewUrl : ''}`
+              : lang === 'Hinglish'
+                ? `Namaste ${st.name}, ${ws.profile.name} se Receipt/Reminder: Plan ${pl ? pl.name : ''}, Seat ${st.seatNum || 'Flexible'}, Due Date: ${st.nextDue}. Map: ${ws.profile.mapsUrl}${ws.profile.gmbReviewUrl ? ' | Review: ' + ws.profile.gmbReviewUrl : ''}`
+                : `Hello ${st.name}, Receipt/Reminder from ${ws.profile.name} (${ws.profile.address}). Plan: ${pl ? pl.name : ''}, Seat: ${st.seatNum || 'Flexible'}, Due: ${st.nextDue}. Map: ${ws.profile.mapsUrl}${ws.profile.gmbReviewUrl ? ' | Review: ' + ws.profile.gmbReviewUrl : ''}`;
+            const waText = encodeURIComponent(rawWa);
             return `
               <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -3630,6 +3715,19 @@
           }).join('')
         : '<p class="text-xs text-slate-400 py-4 text-center">No students admitted yet.</p>';
 
+      const unsettledCash = ws.students.filter((s) => s.payMode === 'Cash' && !s.handedOver && s.status === 'Active').reduce((sum, s) => sum + (Number(s.paid) || 0), 0);
+      if (document.getElementById('boCashInHandTxt')) {
+        document.getElementById('boCashInHandTxt').textContent = `₹${unsettledCash.toLocaleString('en-IN')}`;
+        const hList = ws.handovers || [];
+        document.getElementById('boHandoversList').innerHTML = hList.length
+          ? hList.map((h) => `
+              <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between text-xs">
+                <span><strong>₹${h.amount}</strong> submitted on ${esc(h.date)} • <span class="${h.status === 'Settled' ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">${esc(h.status)}</span></span>
+                ${h.status !== 'Settled' ? `<button type="button" data-confirm-handover="${esc(h.id)}" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">✓ Owner Confirm</button>` : ''}
+              </div>
+            `).join('')
+          : '<p class="text-[11px] text-slate-400">No cash handovers submitted yet.</p>';
+      }
       const enqs = ws.enquiries || [];
       document.getElementById('boEnquiriesList').innerHTML = enqs.length
         ? enqs.map((q) => `
@@ -4033,8 +4131,18 @@
         type: document.getElementById('odType').value,
         value: Number(document.getElementById('odVal').value) || 50,
         startAt,
-        expiresAt
+        expiresAt,
+        hasLimit: document.getElementById('odHasLimit').checked,
+        maxUsers: document.getElementById('odHasLimit').checked ? (Number(document.getElementById('odMaxUsers').value) || 20) : 0,
+        usedCount: 0,
+        chainCodeId: document.getElementById('odHasLimit').checked ? document.getElementById('odChainCode').value : '',
+        waiting: false
       });
+      const chainId = document.getElementById('odChainCode').value;
+      if (document.getElementById('odHasLimit').checked && chainId) {
+        const targetCode = ws.discounts.find((x) => x.id === chainId);
+        if (targetCode) targetCode.waiting = true;
+      }
       saveState();
       renderOwnerPortal();
       e.target.reset();
@@ -4665,6 +4773,157 @@
     document.getElementById('libExpiryInput').value = futureDate(30);
     document.getElementById('odStart').value = futureDateTime(0);
     document.getElementById('odExp').value = futureDateTime(7);
+    function applyLiveLayout(layoutName) {
+      const aside = document.getElementById('sidebar');
+      if (!aside) return;
+      if (layoutName === 'Mobile Cards') {
+        aside.classList.add('lg:hidden');
+      } else {
+        aside.classList.remove('lg:hidden');
+      }
+    }
+
+    document.getElementById('opTheme').addEventListener('change', (e) => {
+      applyLiveTheme(e.target.value);
+      showToast(`Live theme preview: ${e.target.value}`);
+    });
+
+    document.getElementById('opLayout').addEventListener('change', (e) => {
+      applyLiveLayout(e.target.value);
+      showToast(`Live layout preview: ${e.target.value}`);
+    });
+
+    document.getElementById('ozHasLockers').addEventListener('change', (e) => {
+      document.getElementById('ozLockerRangeWrap').classList.toggle('hidden', !e.target.checked);
+    });
+
+    document.getElementById('saveLockerRulesBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      if (!ws.lockerRules) ws.lockerRules = {};
+      document.querySelectorAll('#ownerLockerRulesList [data-lrule-key]').forEach((row) => {
+        const key = row.getAttribute('data-lrule-key');
+        ws.lockerRules[key] = {
+          allowed: row.querySelector('.lr-allowed').checked,
+          rent: Number(row.querySelector('.lr-rent').value) || 0,
+          deposit: Number(row.querySelector('.lr-dep').value) || 0
+        };
+      });
+      saveState();
+      showToast('Zone & Plan Locker rules saved!');
+    });
+
+    let activeBoFeeFilter = 'all';
+
+    document.getElementById('boFeeFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-fee-filter]');
+      if (!btn) return;
+      activeBoFeeFilter = btn.getAttribute('data-fee-filter');
+      document.querySelectorAll('.bo-ff-btn').forEach((b) => {
+        const act = b === btn;
+        b.className = act ? 'bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white' : 'bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+      });
+      renderBranchOps();
+    });
+
+    document.getElementById('odHasLimit').addEventListener('change', (e) => {
+      document.getElementById('odMaxUsers').classList.toggle('hidden', !e.target.checked);
+      document.getElementById('odChainWrap').classList.toggle('hidden', !e.target.checked);
+    });
+
+    document.getElementById('boSubmitHandoverBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const pendingCash = ws.students.filter((s) => s.payMode === 'Cash' && !s.handedOver && s.status === 'Active');
+      const amt = pendingCash.reduce((sum, s) => sum + (Number(s.paid) || 0), 0);
+      if (amt <= 0) { showToast('No unsettled cash with staff'); return; }
+      pendingCash.forEach((s) => { s.handedOver = true; });
+      if (!ws.handovers) ws.handovers = [];
+      ws.handovers.unshift({ id: 'ho_' + Date.now(), amount: amt, date: new Date().toLocaleString('en-IN'), status: 'Pending Owner Confirm' });
+      logAudit(ws, 'Cash Handover Submitted', `₹${amt} submitted by Staff`);
+      saveState(); renderAll();
+      showToast(`Submitted ₹${amt} cash handover to Owner`);
+    });
+
+    document.getElementById('boHandoversList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-confirm-handover]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      const ho = (ws.handovers || []).find((h) => h.id === btn.getAttribute('data-confirm-handover'));
+      if (ho) {
+        ho.status = 'Settled';
+        logAudit(ws, 'Cash Handover Settled', `Owner confirmed ₹${ho.amount}`);
+        saveState(); renderAll();
+        showToast(`Confirmed ₹${ho.amount} received!`);
+      }
+    });
+
+    document.getElementById('boDlSampleCsvBtn').addEventListener('click', () => {
+      const csv = 'Name,FatherName,Mobile,Email,PlanName,SeatNo,PaidAmount,NextDueDate,PermanentAddress,AadhaarNo\nRahul Kumar,Suresh Kumar,9876543210,rahul@example.com,24/7 Full Access,15,1000,2026-12-31,Ratu Road Ranchi,123456789012\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'sample-students-import.csv';
+      a.click();
+    });
+
+    document.getElementById('boExportStuCsvBtn').addEventListener('click', () => {
+      const ws = getWorkspace();
+      const rows = ['Name,Mobile,Email,Seat,Paid,NextDue,Status'];
+      ws.students.forEach((s) => rows.push(`"${s.name}","${s.phone}","${s.email || ''}","${s.seatNum || 'Flex'}",${s.paid},"${s.nextDue}","${s.status}"`));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+      a.download = 'library-students-report.csv';
+      a.click();
+    });
+
+    document.getElementById('boCsvUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').trim().split(/\r?\n/).slice(1);
+        const ws = getWorkspace();
+        let added = 0, skipped = 0;
+        lines.forEach((ln) => {
+          const cols = ln.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+          if (!cols[0] || !cols[2]) return;
+          const dup = ws.students.some((s) => s.phone === cols[2] || (cols[3] && s.email === cols[3]));
+          const seat = Number(cols[5]) || null;
+          const seatTaken = seat && ws.students.some((s) => isSeatHoldingStatus(s.status) && s.seatNum === seat);
+          if (dup || seatTaken) { skipped++; return; }
+          const pl = ws.plans.find((p) => p.name.toLowerCase() === (cols[4] || '').toLowerCase()) || ws.plans[0];
+          ws.students.unshift({
+            id: 'stu_' + Date.now() + '_' + added,
+            name: cols[0], father: cols[1] || '', phone: cols[2], email: (cols[3] || '').toLowerCase(),
+            planId: pl ? pl.id : '', seatNum: seat, paid: Number(cols[6]) || 0,
+            nextDue: cols[7] || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+            permAddr: cols[8] || '', aadhaar: cols[9] || '', status: 'Active', kycPending: true
+          });
+          added++;
+        });
+        logAudit(ws, 'CSV Bulk Import', `Imported ${added} student(s), skipped ${skipped} conflict(s)`);
+        saveState(); renderAll();
+        document.getElementById('boCsvStatus').textContent = `✓ Imported ${added} (KYC Pending), skipped ${skipped} conflicts.`;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('saOtpLockToggle').addEventListener('change', (e) => {
+      state.requireOtpLock = e.target.checked;
+      document.getElementById('portalSwitch').classList.toggle('hidden', !!state.requireOtpLock);
+      saveState();
+      showToast(state.requireOtpLock ? 'Production OTP Lock Enabled (Switcher Hidden)' : 'Testing Mode: Portal Switcher Visible');
+    });
+
+    // Public Showcase Deep-Link (?lib=CODE)
+    const urlLib = new URLSearchParams(location.search).get('lib');
+    if (urlLib) {
+      const matchId = Object.keys(state.workspaces).find((id) => (state.workspaces[id].profile.libCode || '').toLowerCase() === urlLib.toLowerCase());
+      if (matchId) { activeLibId = matchId; setPortal('student'); }
+    }
+    if (state.requireOtpLock) {
+      document.getElementById('saOtpLockToggle').checked = true;
+      document.getElementById('portalSwitch').classList.add('hidden');
+    }
+
     renderAll();
     initSupabase();
   </script>
