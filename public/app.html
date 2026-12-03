@@ -214,7 +214,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.34</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.36</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -284,17 +284,21 @@
           <h2 class="text-base font-semibold text-slate-900">Onboard New Library</h2>
           <p class="text-xs text-slate-500 mb-4">Assign an Owner, SaaS Plan, and Predefined Theme.</p>
           <form id="libraryForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <label for="libNameInput" class="block text-xs font-medium text-slate-600 mb-1">Library Brand Name</label>
               <input id="libNameInput" type="text" required placeholder="e.g. Sankalp Study Zone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <label for="ownerNameInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Name</label>
               <input id="ownerNameInput" type="text" required placeholder="e.g. Amit Verma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <label for="ownerMobileInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
               <input id="ownerMobileInput" type="tel" required placeholder="9876543210" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="ownerEmailInput" class="block text-xs font-medium text-slate-600 mb-1">Owner Email ID (Login)</label>
+              <input id="ownerEmailInput" type="email" required placeholder="owner@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-2">
               <label for="libSaasPlanSelect" class="block text-xs font-medium text-slate-600 mb-1">SaaS Plan</label>
@@ -463,7 +467,7 @@
 
           <form id="ownerProfileForm" class="space-y-4">
             <div id="opTab-basic" class="op-tab space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label for="opName" class="block text-xs font-medium text-slate-600 mb-1">Library Name</label>
                 <input id="opName" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
@@ -475,6 +479,10 @@
               <div>
                 <label for="opOwnerMobile" class="block text-xs font-medium text-slate-600 mb-1">Owner Mobile</label>
                 <input id="opOwnerMobile" type="tel" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="opOwnerEmail" class="block text-xs font-medium text-slate-600 mb-1">Owner Email ID (For Login)</label>
+                <input id="opOwnerEmail" type="email" placeholder="owner@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
 
@@ -2030,9 +2038,10 @@
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">New student?</span>
-          <button id="lgNewStuBtn" type="button" class="font-semibold text-indigo-700 hover:underline">Self-Register / Enquiry &rarr;</button>
+        <div class="pt-2 border-t border-slate-100">
+          <button id="lgNewStuBtn" type="button" class="w-full py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+            🎓 New Student? Self-Register / Enquiry &rarr;
+          </button>
         </div>
       </div>
 
@@ -2056,6 +2065,21 @@
         </div>
 
         <button id="lgOwnerContinueBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Continue to Dashboard &rarr;</button>
+      </div>
+
+      <!-- Step 1b: New Student Find Library Screen (Privacy-Safe) -->
+      <div id="lgFindLibScreen" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-900">Find Your Library</h3>
+          <button id="lgBackToLoginBtn" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline">&larr; Back to Login</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Enter your library&apos;s Invite Code (e.g. SHRE01), Official Mobile, or search Nearby Public Libraries.</p>
+        <div class="flex gap-2">
+          <input id="lgLibSearchInput" type="text" placeholder="Library Code or Mobile..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <button id="lgLibSearchBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Find</button>
+        </div>
+        <button id="lgLibNearbyBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">📍 Show Nearby Public Libraries (GPS)</button>
+        <div id="lgLibResults" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
       </div>
 
       <p id="lgStatusMsg" class="hidden text-[11px] font-medium rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700"></p>
@@ -2120,7 +2144,7 @@
       return d.toISOString().slice(0, 16);
     }
 
-    function defaultWorkspace(name, ownerName, ownerMobile, theme) {
+    function defaultWorkspace(name, ownerName, ownerMobile, theme, ownerEmail = '') {
       return {
         profile: {
           name: name || '',
@@ -2143,7 +2167,8 @@
           waTplUtility: 'lib_fee_utility',
           waTplMarketing: 'lib_offer_marketing',
           waUsage: { utility: 0, marketing: 0, service: 0 },
-          email: '',
+          ownerEmail: ownerEmail || '',
+          email: ownerEmail || '',
           telegram: '',
           linkedin: '',
           instagram: '',
@@ -2474,6 +2499,9 @@
       document.getElementById('opName').value = p.name;
       document.getElementById('opOwnerName').value = p.ownerName;
       document.getElementById('opOwnerMobile').value = p.ownerMobile;
+      if (document.getElementById('opOwnerEmail')) {
+        document.getElementById('opOwnerEmail').value = p.ownerEmail || p.email || libMeta?.ownerEmail || '';
+      }
       document.getElementById('opAddress').value = p.address;
       document.getElementById('opMapsUrl').value = p.mapsUrl;
       document.getElementById('opIs24').value = p.is24Hours ? 'yes' : 'no';
@@ -2999,6 +3027,7 @@
       const name = document.getElementById('libNameInput').value.trim();
       const ownerName = document.getElementById('ownerNameInput').value.trim();
       const ownerMobile = document.getElementById('ownerMobileInput').value.trim();
+      const ownerEmail = document.getElementById('ownerEmailInput')?.value.trim().toLowerCase() || '';
       const saasPlanId = document.getElementById('libSaasPlanSelect').value;
       const billing = document.getElementById('libBillingSelect').value;
       const theme = document.getElementById('libThemeSelect').value;
@@ -3006,8 +3035,8 @@
       if (!name || !ownerName || !ownerMobile) return;
 
       const id = 'lib_' + Date.now();
-      state.libraries.unshift({ id, name, ownerName, ownerMobile, saasPlanId, billing, theme, validTill, status: 'active', isFlagship: false });
-      state.workspaces[id] = defaultWorkspace(name, ownerName, ownerMobile, theme);
+      state.libraries.unshift({ id, name, ownerName, ownerMobile, ownerEmail, saasPlanId, billing, theme, validTill, status: 'active', isFlagship: false });
+      state.workspaces[id] = defaultWorkspace(name, ownerName, ownerMobile, theme, ownerEmail);
       saveState();
       renderAll();
       e.target.reset();
@@ -3224,6 +3253,7 @@
         name: document.getElementById('opName').value.trim(),
         ownerName: document.getElementById('opOwnerName').value.trim(),
         ownerMobile: document.getElementById('opOwnerMobile').value.trim(),
+        ownerEmail: document.getElementById('opOwnerEmail')?.value.trim().toLowerCase() || '',
         address: document.getElementById('opAddress').value.trim(),
         mapsUrl: document.getElementById('opMapsUrl').value.trim(),
         is24Hours: document.getElementById('opIs24').value === 'yes',
@@ -5622,9 +5652,10 @@
 
       const ownedLibs = state.libraries.filter((l) => {
         const ws = state.workspaces[l.id];
+        const oEmail = (ws?.profile?.ownerEmail || '').trim().toLowerCase();
         const pEmail = (ws?.profile?.email || '').trim().toLowerCase();
         const mEmail = (l.ownerEmail || '').trim().toLowerCase();
-        return (pEmail && pEmail === em) || (mEmail && mEmail === em);
+        return (oEmail && oEmail === em) || (pEmail && pEmail === em) || (mEmail && mEmail === em);
       });
       if (ownedLibs.length > 0) {
         return { role: 'owner', email: em, ownedLibs };
@@ -5737,6 +5768,7 @@
 
     function openLoginGate(forceLock = false) {
       document.getElementById('lgStep1')?.classList.remove('hidden');
+      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
       document.getElementById('lgOwnerSelectScreen')?.classList.add('hidden');
       document.getElementById('lgOtpBox')?.classList.add('hidden');
       document.getElementById('lgStatusMsg')?.classList.add('hidden');
@@ -5771,11 +5803,79 @@
       showToast('Logged out successfully');
     });
 
-    document.getElementById('lgNewStuBtn')?.addEventListener('click', () => {
+    function openLibraryForSelfReg(libId) {
+      activeLibId = libId;
       document.getElementById('loginGateOverlay')?.classList.add('hidden');
       setPortal('student');
+      switchSection('stu-seats');
       renderAll();
-      setTimeout(() => document.querySelector('#sec-stu-seats')?.scrollIntoView({ behavior: 'smooth' }), 150);
+      showToast(`Opened ${getWorkspace().profile.name} — Self-Registration`);
+    }
+
+    document.getElementById('lgNewStuBtn')?.addEventListener('click', () => {
+      if (urlLib) {
+        openLibraryForSelfReg(activeLibId);
+        return;
+      }
+      document.getElementById('lgStep1')?.classList.add('hidden');
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
+      document.getElementById('lgLibResults').innerHTML = '';
+      document.getElementById('lgFindLibScreen')?.classList.remove('hidden');
+    });
+
+    document.getElementById('lgBackToLoginBtn')?.addEventListener('click', () => {
+      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
+      document.getElementById('lgStep1')?.classList.remove('hidden');
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
+    });
+
+    document.getElementById('lgLibSearchBtn')?.addEventListener('click', () => {
+      const q = (document.getElementById('lgLibSearchInput')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('lgLibResults');
+      if (!q) { setLgStatus('Enter Library Code or Official Mobile.', true); return; }
+      const matches = state.libraries.filter((l) => {
+        const ws = state.workspaces[l.id];
+        const code = (ws?.profile?.libCode || '').toLowerCase();
+        const mob = (ws?.profile?.ownerMobile || '').replace(/\D/g, '');
+        return code === q || (mob && mob.endsWith(q.replace(/\D/g, '')));
+      });
+      if (!matches.length) {
+        box.innerHTML = '<p class="text-[11px] text-rose-600 p-2 bg-rose-50 rounded-lg">No library found for that Code or Mobile.</p>';
+        return;
+      }
+      box.innerHTML = matches.map((l) => `
+        <button type="button" data-pick-lib="${esc(l.id)}" class="w-full text-left p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${esc(l.name)}</p>
+            <p class="text-[10px] text-slate-500">${esc(state.workspaces[l.id]?.profile?.address || '')}</p>
+          </div>
+          <span class="text-[11px] font-semibold text-indigo-700 shrink-0">Register &rarr;</span>
+        </button>
+      `).join('');
+    });
+
+    document.getElementById('lgLibNearbyBtn')?.addEventListener('click', () => {
+      const box = document.getElementById('lgLibResults');
+      const publicLibs = state.libraries.filter((l) => state.workspaces[l.id]?.profile?.allowPublicDiscovery);
+      if (!publicLibs.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-500 p-2 bg-slate-50 rounded-lg">No public libraries opted into GPS Discovery yet. Enter Library Code above.</p>';
+        return;
+      }
+      box.innerHTML = publicLibs.map((l) => `
+        <button type="button" data-pick-lib="${esc(l.id)}" class="w-full text-left p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${esc(l.name)}</p>
+            <p class="text-[10px] text-slate-500">${esc(state.workspaces[l.id]?.profile?.address || '')}</p>
+          </div>
+          <span class="text-[11px] font-semibold text-indigo-700 shrink-0">Select &rarr;</span>
+        </button>
+      `).join('');
+    });
+
+    document.getElementById('lgLibResults')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-lib]');
+      if (!btn) return;
+      openLibraryForSelfReg(btn.getAttribute('data-pick-lib'));
     });
 
     document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
