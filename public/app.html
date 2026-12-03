@@ -214,7 +214,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.39</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.42</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -824,6 +824,13 @@
                   </div>
                   <textarea id="opContactText" rows="2" placeholder="Support Phone, Email & Desk Hours" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
                 </div>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-3 space-y-1.5 bg-slate-50/50 mt-2">
+                <div class="flex items-center justify-between">
+                  <label for="opRulesText" class="text-[11px] font-semibold text-slate-700">Library Rules &amp; Student Declaration (14 Points — Editable)</label>
+                  <span class="text-[10px] font-semibold text-indigo-700">Shown on Student Registration</span>
+                </div>
+                <textarea id="opRulesText" rows="5" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] bg-white"></textarea>
               </div>
             </div>
 
@@ -1913,8 +1920,8 @@
             <select id="stuSeatZoneSel" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"></select>
             <select id="stuSeatSlotSel" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"></select>
           </div>
-          <div id="stuSeatStats" class="flex items-center justify-between text-[11px] text-slate-600 bg-slate-50 rounded-lg px-3 py-2"></div>
-          <div id="stuSeatGrid" class="grid grid-cols-6 gap-1.5"></div>
+          <div id="stuSeatStats" class="flex items-center justify-between text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
+          <div id="stuSeatGrid" class="hidden"></div>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
@@ -1928,16 +1935,49 @@
           </div>
           <form id="stuSelfRegForm" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
-              <input id="srName" type="text" required placeholder="Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <input id="srName" type="text" required placeholder="Student's Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
               <input id="srFather" type="text" required placeholder="Father's Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="srPhone" type="tel" required placeholder="Mobile Number *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <input id="srPhone" type="tel" required placeholder="Student's Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <input id="srParentMobile" type="tel" required placeholder="Parent's Emergency Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="srEmail" type="email" required placeholder="Email Address (for Login) *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
               <input id="srAadhaar" type="text" maxlength="12" required placeholder="12-Digit Aadhaar *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
-            <input id="srEmail" type="email" required placeholder="Email Address (for OTP Login) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            <input id="srPresAddr" type="text" required placeholder="Present Address *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            <input id="srPermAddr" type="text" required placeholder="Permanent Address (Aadhaar Match) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="srExamSelect" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="">Preparing For (Select Exam)...</option>
+                <option value="UPSC CSE">UPSC CSE</option>
+                <option value="BPSC / State PCS">BPSC / State PCS</option>
+                <option value="SSC CGL / CHSL / MTS">SSC (CGL / CHSL / MTS)</option>
+                <option value="NEET UG">NEET UG</option>
+                <option value="JEE Main / Advanced">JEE (Main / Advanced)</option>
+                <option value="CUET">CUET</option>
+                <option value="CLAT">CLAT</option>
+                <option value="CA / CS / CMA">CA / CS / CMA</option>
+                <option value="Banking (IBPS / SBI)">Banking (IBPS / SBI PO)</option>
+                <option value="Railway (RRB NTPC)">Railway (RRB NTPC / Group D)</option>
+                <option value="Defence (NDA / CDS)">Defence (NDA / CDS / AFCAT)</option>
+                <option value="Teaching (CTET / B.Ed)">Teaching (CTET / STET / B.Ed)</option>
+                <option value="GATE / ESE">GATE / ESE</option>
+                <option value="CAT / MBA">CAT / MBA</option>
+                <option value="Board Exams (10th / 12th)">Board Exams (10th / 12th)</option>
+                <option value="Graduation / University">Graduation / University</option>
+                <option value="Other">Other (Specify Below)</option>
+              </select>
+              <input id="srCollege" type="text" required placeholder="School / College Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            </div>
+            <input id="srExamOther" type="text" placeholder="Enter Exam Name (if Other)" class="hidden w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <input id="srPresAddr" type="text" required placeholder="Address (Local / PG / Hostel) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+            <div>
+              <input id="srPermAddr" type="text" required placeholder="Address (Permanent — Matches Aadhaar) *" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <label class="inline-flex items-center gap-1.5 text-[10px] text-indigo-700 font-semibold mt-1 cursor-pointer">
+                <input id="srSameAsAadhaar" type="checkbox" checked class="rounded text-indigo-600" />
+                <span>Same as Aadhaar Address (OCR Match)</span>
+              </label>
+            </div>
             <div id="srCustomFieldsWrap" class="hidden grid grid-cols-1 gap-2"></div>
             <div class="grid grid-cols-2 gap-2">
               <select id="srPlan" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
@@ -1948,9 +1988,10 @@
                 <option value="12">12 Months</option>
               </select>
             </div>
-            <div id="srSeatWrap">
-              <label for="srSeat" class="block text-[11px] font-medium text-slate-600 mb-1">Select Seat (Fixed Plan)</label>
-              <select id="srSeat" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            <div id="srSeatWrap" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-800">🪑 Seat Allocation:</span>
+              <span id="srAllottedBadge" class="font-bold text-emerald-900">Fixed Seat Allotted ✓</span>
+              <select id="srSeat" class="hidden"></select>
             </div>
             <div class="flex gap-2">
               <input id="srCoupon" type="text" placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
@@ -2003,6 +2044,16 @@
                   <a id="srWaVerifyLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-semibold">💬 Send WhatsApp</a>
                 </div>
               </div>
+            </div>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+              <details class="text-[11px]">
+                <summary class="font-semibold text-slate-800 cursor-pointer">📜 View Library Rules &amp; Terms (14 Points)</summary>
+                <pre id="srRulesPreview" class="whitespace-pre-wrap font-sans text-[10px] text-slate-600 mt-1.5 leading-relaxed max-h-36 overflow-y-auto"></pre>
+              </details>
+              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-800 cursor-pointer">
+                <input id="srRulesAgree" type="checkbox" required class="mt-0.5 rounded text-indigo-600" />
+                <span>I have read and completely agree to the Library Rules &amp; Terms. I have entered correct data to my knowledge.</span>
+              </label>
             </div>
             <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">Complete Self-Registration</button>
           </form>
@@ -2157,6 +2208,136 @@
         <button id="lgOwnerContinueBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Continue to Dashboard &rarr;</button>
       </div>
 
+      <!-- Step 1b: New Student Registration (Nearest Library + OTP -> Instant Lead Capture) -->
+      <div id="lgFindLibScreen" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-900">New Student Registration</h3>
+          <button id="lgBackToLoginBtn" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline">&larr; Back to Login</button>
+        </div>
+
+        <div id="regStepIdentity" class="space-y-2.5">
+          <!-- Library Selection Right at Registration Start -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
+            <div class="flex gap-1.5">
+              <input id="regLibCodeInput" type="text" placeholder="Invite Code, City, Area or Name (e.g. Ranchi)" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+              <button id="regApplyCodeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">Find</button>
+              <button id="regFindNearby3KmBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-semibold" title="Find Nearby 3 km">📍 3km</button>
+            </div>
+            <select id="regLibDropdown" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-semibold">
+              <option value="">-- Select Nearest / Invite Library --</option>
+            </select>
+          </div>
+
+          <input id="regStuName" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="regStuMobile" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <input id="regStuEmail" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <button id="regSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Email via OTP &amp; Continue &rarr;</button>
+          <div id="regOtpBox" class="hidden flex gap-2">
+            <input id="regOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="regVerifyOtpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Proceed</button>
+          </div>
+          <div id="regExistingChoiceCard" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+            <p id="regExistingText" class="text-[11px] font-semibold text-amber-900">Already registered at another library.</p>
+            <div class="flex gap-2">
+              <button id="regKeepExistingBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">Continue Existing</button>
+              <button id="regSwitchNewLibBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Join Selected Library</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Owner Post-Login Selection Screen -->
+      <div id="lgOwnerSelectScreen" class="hidden space-y-4">
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-center">
+          <p id="lgSelScreenBadge" class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600">Verified Library Owner</p>
+          <h3 id="lgSingleLibName" class="text-base font-bold text-slate-900 mt-0.5">Shree Smart Library</h3>
+          <div id="lgMultiLibWrap" class="hidden mt-2 text-left">
+            <label for="lgMultiLibSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+            <select id="lgMultiLibSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="lgOwnerPortalRole" class="block text-[11px] font-medium text-slate-600 mb-1">Select Portal Mode</label>
+          <select id="lgOwnerPortalRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs bg-white font-semibold">
+            <option value="owner">Login as Owner (Setup, Billing &amp; All Branches)</option>
+            <option value="branch">Login as Branch Admin (Live Seat Map &amp; Operations)</option>
+          </select>
+        </div>
+
+        <button id="lgOwnerContinueBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Continue to Dashboard &rarr;</button>
+      </div>
+
+      <!-- Step 1b: New Student 2-Step Identity & 3km Library Picker -->
+      <div id="lgFindLibScreen" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-900">New Student Registration</h3>
+          <button id="lgBackToLoginBtn" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline">&larr; Back to Login</button>
+        </div>
+
+        <!-- Wizard Part A: Name, Mobile, Email -> Email OTP Verification -->
+        <div id="regStepIdentity" class="space-y-2.5">
+          <input id="regStuName" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="regStuMobile" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <input id="regStuEmail" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <button id="regSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Email via OTP &rarr;</button>
+          <div id="regOtpBox" class="hidden flex gap-2">
+            <input id="regOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <button id="regVerifyOtpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify</button>
+          </div>
+          <div id="regExistingChoiceCard" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+            <p id="regExistingText" class="text-[11px] font-semibold text-amber-900">Already registered at another library.</p>
+            <div class="flex gap-2">
+              <button id="regKeepExistingBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">Continue Existing</button>
+              <button id="regSwitchNewLibBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Join New Library</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Part B: Library Code OR Nearby 3km Subscribed Stores Dropdown -->
+        <div id="regStepLibrary" class="hidden space-y-2.5">
+          <p class="text-[11px] text-emerald-700 font-semibold">✓ Email Verified! Choose your library below:</p>
+          <div class="flex gap-2">
+            <input id="regLibCodeInput" type="text" placeholder="Enter Library Invite Code (e.g. SHRE01)" class="flex-1 uppercase rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <button id="regApplyCodeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Apply</button>
+          </div>
+          <button id="regFindNearby3KmBtn" type="button" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold">📍 Find Subscribed Libraries Within 3 km (GPS)</button>
+          <div>
+            <label for="regLibDropdown" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+            <select id="regLibDropdown" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+              <option value="">-- Enter Code or Click GPS Above --</option>
+            </select>
+          </div>
+          <button id="regProceedToFormBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Continue to Slot &amp; Registration &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Owner Post-Login Selection Screen -->
+      <div id="lgOwnerSelectScreen" class="hidden space-y-4">
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-center">
+          <p id="lgSelScreenBadge" class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600">Verified Library Owner</p>
+          <h3 id="lgSingleLibName" class="text-base font-bold text-slate-900 mt-0.5">Shree Smart Library</h3>
+          <div id="lgMultiLibWrap" class="hidden mt-2 text-left">
+            <label for="lgMultiLibSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
+            <select id="lgMultiLibSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="lgOwnerPortalRole" class="block text-[11px] font-medium text-slate-600 mb-1">Select Portal Mode</label>
+          <select id="lgOwnerPortalRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs bg-white font-semibold">
+            <option value="owner">Login as Owner (Setup, Billing &amp; All Branches)</option>
+            <option value="branch">Login as Branch Admin (Live Seat Map &amp; Operations)</option>
+          </select>
+        </div>
+
+        <button id="lgOwnerContinueBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Continue to Dashboard &rarr;</button>
+      </div>
+
       <!-- Step 1b: New Student Find Library Screen (Privacy-Safe) -->
       <div id="lgFindLibScreen" class="hidden space-y-3">
         <div class="flex items-center justify-between">
@@ -2234,6 +2415,21 @@
       return d.toISOString().slice(0, 16);
     }
 
+    const DEFAULT_LIBRARY_RULES = `1. Library is accessible ONLY to registered students during their allotted shift timings, 7 days a week.
+2. Eating, sleeping, and talking loudly in the library is STRICTLY PROHIBITED.
+3. Full Fee Payment must be paid 3 days prior to the due date.
+4. Instalment of fees is NOT acceptable. Fees once paid are NON-REFUNDABLE in any case.
+5. Mobile phones must be kept in SILENT / FLIGHT mode at all times inside the library area.
+6. Strict silence and proper decorum/discipline MUST be maintained in the study hall.
+7. Any damage to library property/furniture will be borne by the student (repair/replacement cost).
+8. Library management is NOT responsible for any loss or theft of personal belongings.
+9. No library material/equipment may be taken out without staff permission.
+10. Seat & Digital ID are strictly non-transferable (sharing or proxy attendance leads to cancellation).
+11. Zero tolerance for alcohol, illegal drugs, smoking, tobacco/gutka, or spitting on premises.
+12. Ensure proper watering/flushing of washroom after use and maintain hygiene at all times.
+13. Premises are under 24x7 CCTV surveillance; photography or video recording without permission is prohibited.
+14. Fixed seats release automatically if not renewed after expiry; locker keys must be returned on exit.`;
+
     function defaultWorkspace(name, ownerName, ownerMobile, theme, ownerEmail = '') {
       return {
         profile: {
@@ -2267,11 +2463,12 @@
           upiId: '',
           upiQrDataUrl: '',
           libCode: (name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'LIB') + '01',
-          allowPublicDiscovery: false,
+          allowPublicDiscovery: true,
           pgProvider: 'none',
           pgMode: 'sandbox',
           pgKeyId: '',
           pgSecret: '',
+          rulesText: DEFAULT_LIBRARY_RULES,
           privacyText: 'Student name, mobile, email, photo, and Aadhaar KYC are used strictly for library seat allocation, attendance, and fee receipts.',
           privacyConfirmed: false,
           termsText: 'Members must follow library silence rules, carry valid ID, and renew before due date to keep Fixed seats reserved.',
@@ -2655,6 +2852,7 @@
       document.getElementById('opPgMode').value = p.pgMode || 'sandbox';
       document.getElementById('opPgKeyId').value = p.pgKeyId || '';
       document.getElementById('opPgSecret').value = p.pgSecret || '';
+      if (document.getElementById('opRulesText')) document.getElementById('opRulesText').value = p.rulesText || DEFAULT_LIBRARY_RULES;
       document.getElementById('opPrivacyText').value = p.privacyText || 'Student name, mobile, email, photo, and Aadhaar KYC are used strictly for library seat allocation, attendance, and fee receipts.';
       document.getElementById('opPrivacyConfirmed').checked = !!p.privacyConfirmed;
       document.getElementById('opTermsText').value = p.termsText || 'Members must follow library silence rules, carry valid ID, and renew before due date to keep Fixed seats reserved.';
@@ -3432,6 +3630,7 @@
         pgMode: document.getElementById('opPgMode').value,
         pgKeyId: document.getElementById('opPgKeyId').value.trim(),
         pgSecret: document.getElementById('opPgSecret').value.trim(),
+        rulesText: document.getElementById('opRulesText')?.value.trim() || DEFAULT_LIBRARY_RULES,
         privacyText: document.getElementById('opPrivacyText').value.trim(),
         privacyConfirmed: document.getElementById('opPrivacyConfirmed').checked,
         termsText: document.getElementById('opTermsText').value.trim(),
@@ -6381,6 +6580,192 @@
     }
 
     document.getElementById('ownHeroDeskBtn')?.addEventListener('click', () => setPortal('branch'));
+
+    // --- v3.41: Nearest Library in Step 1 + Instant Lead/Enquiry Capture on OTP Verify ---
+    document.getElementById('srExamSelect')?.addEventListener('change', (e) => {
+      document.getElementById('srExamOther')?.classList.toggle('hidden', e.target.value !== 'Other');
+    });
+
+    function populateRegLibrariesDefault() {
+      const dd = document.getElementById('regLibDropdown');
+      if (!dd) return;
+      const eligible = state.libraries.filter((l) => l.status === 'active' && state.workspaces[l.id]?.profile?.allowPublicDiscovery !== false);
+      const list = eligible.length ? eligible : state.libraries.filter((l) => l.status === 'active');
+      dd.innerHTML = list.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('') || '<option value="">No active libraries</option>';
+    }
+
+    function autoDetectNearest3Km() {
+      const dd = document.getElementById('regLibDropdown');
+      const eligible = state.libraries.filter((l) => l.status === 'active' && state.workspaces[l.id]?.profile?.allowPublicDiscovery !== false);
+      if (!navigator.geolocation) { populateRegLibrariesDefault(); return; }
+      setLgStatus('Detecting nearest KailashaTech libraries...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const withDist = [];
+          eligible.forEach((l) => {
+            const br = state.workspaces[l.id]?.branches?.[0];
+            if (br && br.lat && br.lng) {
+              const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, br.lat, br.lng);
+              withDist.push({ lib: l, meters: d, km: (d / 1000).toFixed(1) });
+            } else {
+              withDist.push({ lib: l, meters: 9999999, km: null });
+            }
+          });
+          withDist.sort((a, b) => a.meters - b.meters);
+          const within3Km = withDist.filter((x) => x.meters <= 3000);
+          const showList = within3Km.length ? within3Km : withDist;
+          if (showList.length && dd) {
+            dd.innerHTML = showList.map((x) => `<option value="${esc(x.lib.id)}">${esc(x.lib.name)}${x.km ? ` (${x.km} km away)` : ''}</option>`).join('');
+            setLgStatus(within3Km.length
+              ? `Found ${within3Km.length} library(s) within 3 km.`
+              : `No library within 3 km — showing closest subscribed library(s) with distance.`);
+          } else {
+            populateRegLibrariesDefault();
+          }
+        },
+        () => { populateRegLibrariesDefault(); },
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    }
+
+    const oldLgNewBtn = document.getElementById('lgNewStuBtn');
+    if (oldLgNewBtn) {
+      const cloned = oldLgNewBtn.cloneNode(true);
+      oldLgNewBtn.parentNode.replaceChild(cloned, oldLgNewBtn);
+      cloned.addEventListener('click', () => {
+        if (urlLib) {
+          openLibraryForSelfReg(activeLibId);
+          return;
+        }
+        document.getElementById('lgStep1')?.classList.add('hidden');
+        document.getElementById('lgStatusMsg')?.classList.add('hidden');
+        document.getElementById('regStepIdentity')?.classList.remove('hidden');
+        document.getElementById('regOtpBox')?.classList.add('hidden');
+        document.getElementById('regExistingChoiceCard')?.classList.add('hidden');
+        document.getElementById('lgFindLibScreen')?.classList.remove('hidden');
+        populateRegLibrariesDefault();
+        autoDetectNearest3Km();
+      });
+    }
+
+    let regVerifiedIdentity = null;
+    let regExistingStuMatch = null;
+
+    document.getElementById('regApplyCodeBtn')?.addEventListener('click', () => {
+      const q = (document.getElementById('regLibCodeInput')?.value || '').trim().toLowerCase();
+      if (!q) { setLgStatus('Enter Invite Code, City, Area, or Library Name.', true); return; }
+      const matches = state.libraries.filter((l) => {
+        if (l.status !== 'active') return false;
+        const ws = state.workspaces[l.id];
+        const code = (ws?.profile?.libCode || '').toLowerCase();
+        if (code === q) return true;
+        if (ws?.profile?.allowPublicDiscovery === false) return false;
+        const hay = `${l.name || ''} ${ws?.profile?.address || ''} ${(ws?.branches || []).map((b) => b.name + ' ' + (b.address || '')).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      const dd = document.getElementById('regLibDropdown');
+      if (!matches.length) {
+        setLgStatus('No subscribed library found for that Code, City, or Area.', true);
+        return;
+      }
+      dd.innerHTML = matches.map((l) => `<option value="${esc(l.id)}">${esc(l.name)} — ${esc(state.workspaces[l.id]?.profile?.address || '')}</option>`).join('');
+      setLgStatus(`Found ${matches.length} matching library(s)!`);
+    });
+
+    document.getElementById('regFindNearby3KmBtn')?.addEventListener('click', autoDetectNearest3Km);
+
+    function captureOtpLeadInLibrary(libId, identity) {
+      const ws = state.workspaces[libId];
+      if (!ws) return;
+      if (!ws.enquiries) ws.enquiries = [];
+      const already = ws.enquiries.some((q) => (q.email || '').toLowerCase() === identity.email || q.phone === identity.mobile);
+      if (!already) {
+        ws.enquiries.unshift({
+          id: 'enq_' + Date.now(),
+          name: identity.name,
+          phone: identity.mobile,
+          email: identity.email,
+          note: 'OTP Verified — Registration Incomplete (Follow-Up Lead)',
+          at: new Date().toLocaleDateString('en-IN')
+        });
+        logAudit(ws, 'New OTP Lead Captured', `${identity.name} (${identity.mobile}) verified OTP; pending full registration`);
+        saveState();
+      }
+    }
+
+    function launchSelectedRegForm(libId, identity) {
+      openLibraryForSelfReg(libId);
+      if (identity) {
+        if (document.getElementById('srName')) document.getElementById('srName').value = identity.name;
+        if (document.getElementById('srPhone')) document.getElementById('srPhone').value = identity.mobile;
+        if (document.getElementById('srEmail')) document.getElementById('srEmail').value = identity.email;
+      }
+      const rulesEl = document.getElementById('srRulesPreview');
+      if (rulesEl) rulesEl.textContent = getWorkspace().profile.rulesText || DEFAULT_LIBRARY_RULES;
+    }
+
+    document.getElementById('regSendOtpBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('regLibDropdown')?.value;
+      const name = document.getElementById('regStuName')?.value.trim();
+      const mobile = document.getElementById('regStuMobile')?.value.trim();
+      const email = document.getElementById('regStuEmail')?.value.trim().toLowerCase();
+      if (!libId) { setLgStatus('Please select a library first.', true); return; }
+      if (!name || !mobile || !email) { setLgStatus('Enter Name, Mobile, and Email ID.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+      }
+      document.getElementById('regOtpBox')?.classList.remove('hidden');
+      setLgStatus(`Verification OTP sent to ${email}.`);
+    });
+
+    document.getElementById('regVerifyOtpBtn')?.addEventListener('click', async () => {
+      const libId = document.getElementById('regLibDropdown')?.value;
+      const name = document.getElementById('regStuName')?.value.trim();
+      const mobile = document.getElementById('regStuMobile')?.value.trim();
+      const email = document.getElementById('regStuEmail')?.value.trim().toLowerCase();
+      const token = document.getElementById('regOtpCode')?.value.trim();
+      if (!token) { setLgStatus('Enter Email OTP.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      }
+      regVerifiedIdentity = { name, mobile, email, libId };
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
+
+      // Immediately save as Enquiry/Lead in the selected library so Owner/Admin can follow up if student drops off!
+      if (libId) captureOtpLeadInLibrary(libId, regVerifiedIdentity);
+
+      regExistingStuMatch = null;
+      for (const l of state.libraries) {
+        const stu = (state.workspaces[l.id]?.students || []).find((s) => (s.email || '').toLowerCase() === email);
+        if (stu) { regExistingStuMatch = { lib: l, student: stu }; break; }
+      }
+      if (regExistingStuMatch) {
+        document.getElementById('regExistingText').textContent = `This email is already registered at "${regExistingStuMatch.lib.name}". Continue there or join selected library?`;
+        document.getElementById('regExistingChoiceCard')?.classList.remove('hidden');
+      } else {
+        launchSelectedRegForm(libId, regVerifiedIdentity);
+      }
+    });
+
+    document.getElementById('regKeepExistingBtn')?.addEventListener('click', () => {
+      if (!regExistingStuMatch) return;
+      activeLibId = regExistingStuMatch.lib.id;
+      activeStudentId = regExistingStuMatch.student.id;
+      completeLoginSession({
+        email: regVerifiedIdentity.email,
+        label: regExistingStuMatch.student.name,
+        role: 'student',
+        roleLabel: 'Student',
+        libId: regExistingStuMatch.lib.id
+      }, 'student');
+    });
+
+    document.getElementById('regSwitchNewLibBtn')?.addEventListener('click', () => {
+      const libId = document.getElementById('regLibDropdown')?.value || regVerifiedIdentity?.libId;
+      if (libId) launchSelectedRegForm(libId, regVerifiedIdentity);
+    });
 
     renderAll();
     initSupabase();
