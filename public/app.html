@@ -258,7 +258,7 @@
             <div>
               <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-xs font-bold text-slate-900">🔒 Production Email OTP Login Lock</p>
+            <p class="text-xs font-bold text-slate-900">🔒 Production Email Magic Link / OTP Login Lock</p>
             <p class="text-[11px] text-slate-500">Turn ON before public launch to hide the top portal switcher and require Email OTP login.</p>
           </div>
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 cursor-pointer bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
@@ -1702,7 +1702,7 @@
             <div id="stGeoStatusBox" class="hidden border rounded-xl p-3 text-xs"></div>
 
             <button id="stCheckAndSendOtpBtn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
-              📍 Check Branch Location &amp; Send Email OTP
+              📍 Check Branch Location &amp; Send Login Link / OTP
             </button>
 
             <div id="stOtpVerifyBox" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
@@ -2021,16 +2021,6 @@
           <label for="lgEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Email ID</label>
           <input id="lgEmail" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
         </div>
-        <div>
-          <label for="lgRoleSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Login As</label>
-          <select id="lgRoleSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs bg-white font-medium">
-            <option value="auto">Auto-Detect from Email</option>
-            <option value="student">Student</option>
-            <option value="owner">Library Owner</option>
-            <option value="branch">Branch Admin / Staff (Geo-Fenced)</option>
-            <option value="super">Super Admin</option>
-          </select>
-        </div>
         <button id="lgSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Email OTP</button>
 
         <div id="lgOtpBox" class="hidden space-y-2 pt-1">
@@ -2049,7 +2039,7 @@
       <!-- Step 2: Owner Post-Login Selection Screen -->
       <div id="lgOwnerSelectScreen" class="hidden space-y-4">
         <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-center">
-          <p class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600">Verified Library Owner</p>
+          <p id="lgSelScreenBadge" class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600">Verified Library Owner</p>
           <h3 id="lgSingleLibName" class="text-base font-bold text-slate-900 mt-0.5">Shree Smart Library</h3>
           <div id="lgMultiLibWrap" class="hidden mt-2 text-left">
             <label for="lgMultiLibSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Select Library</label>
@@ -2289,6 +2279,7 @@
         } else {
           await sbClient.from('app_state').upsert({ id: 'saas_platform_v2', payload: state, updated_at: new Date().toISOString() });
         }
+        if (typeof handleSupabaseMagicLinkSession === 'function') await handleSupabaseMagicLinkSession();
         badge.textContent = 'Supabase Connected';
         badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } catch (e) {
@@ -5550,7 +5541,8 @@
       );
     });
 
-    // --- Unified Email Auto-Detect Login & Owner Selection Screen (v3.29) ---
+    // --- Unified Email-Only Login, gaurav6152 Overall Access & Selection Screen (v3.30) ---
+    const SUPER_ADMIN_EMAILS = ['gaurav6152@gmail.com', 'kailashatech01@gmail.com'];
     let activeAuthSession = null;
     try { activeAuthSession = JSON.parse(sessionStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
     let pendingLoginMatch = null;
@@ -5564,61 +5556,112 @@
       else el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
     }
 
-    function resolveEmailAccess(email, chosenRole) {
+    function resolveEmailAccess(email) {
       const em = (email || '').trim().toLowerCase();
       if (!em) return null;
 
-      // Collect all libraries where this email is Owner
+      if (SUPER_ADMIN_EMAILS.includes(em)) {
+        return { role: 'super_overall', email: em, ownedLibs: state.libraries };
+      }
+
       const ownedLibs = state.libraries.filter((l) => {
         const ws = state.workspaces[l.id];
         const pEmail = (ws?.profile?.email || '').trim().toLowerCase();
         const mEmail = (l.ownerEmail || '').trim().toLowerCase();
         return (pEmail && pEmail === em) || (mEmail && mEmail === em);
       });
+      if (ownedLibs.length > 0) {
+        return { role: 'owner', email: em, ownedLibs };
+      }
 
-      // Collect library where this email is Staff
-      let staffMatch = null;
       for (const l of state.libraries) {
         const ws = state.workspaces[l.id];
         const st = (ws?.staff || []).find((s) => (s.email || '').trim().toLowerCase() === em && s.active !== false);
-        if (st) { staffMatch = { lib: l, staff: st }; break; }
+        if (st) return { role: 'branch', email: em, lib: l, staff: st };
       }
 
-      // Collect library where this email is Student
-      let stuMatch = null;
       for (const l of state.libraries) {
         const ws = state.workspaces[l.id];
         const stu = (ws?.students || []).find((s) => (s.email || '').trim().toLowerCase() === em);
-        if (stu) { stuMatch = { lib: l, student: stu }; break; }
+        if (stu) return { role: 'student', email: em, lib: l, student: stu };
       }
 
-      const isSuperEmail = em === 'kailashatech01@gmail.com';
-
-      if (chosenRole === 'super' || (chosenRole === 'auto' && isSuperEmail)) {
-        return { role: 'super', email: em, label: 'Super Admin' };
-      }
-      if (chosenRole === 'owner' || (chosenRole === 'auto' && ownedLibs.length > 0)) {
-        if (!ownedLibs.length) return null;
-        return { role: 'owner', email: em, ownedLibs };
-      }
-      if (chosenRole === 'branch' || (chosenRole === 'auto' && staffMatch)) {
-        if (!staffMatch && ownedLibs.length > 0) {
-          return { role: 'branch', email: em, lib: ownedLibs[0], staff: { name: 'Owner' } };
-        }
-        if (!staffMatch) return null;
-        return { role: 'branch', email: em, lib: staffMatch.lib, staff: staffMatch.staff };
-      }
-      if (chosenRole === 'student' || (chosenRole === 'auto' && stuMatch)) {
-        if (!stuMatch) return null;
-        return { role: 'student', email: em, lib: stuMatch.lib, student: stuMatch.student };
-      }
       return null;
+    }
+
+    function showOwnerOrOverallSelector(match) {
+      pendingLoginMatch = match;
+      document.getElementById('loginGateOverlay')?.classList.remove('hidden');
+      document.getElementById('lgStep1')?.classList.add('hidden');
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
+      document.getElementById('lgOwnerSelectScreen')?.classList.remove('hidden');
+
+      const badgeEl = document.getElementById('lgSelScreenBadge');
+      const singleNameEl = document.getElementById('lgSingleLibName');
+      const multiWrap = document.getElementById('lgMultiLibWrap');
+      const multiSel = document.getElementById('lgMultiLibSelect');
+      const portalRoleSel = document.getElementById('lgOwnerPortalRole');
+
+      const libs = match.ownedLibs || state.libraries;
+      if (match.role === 'super_overall') {
+        if (badgeEl) badgeEl.textContent = 'Verified Overall Admin';
+        singleNameEl.textContent = 'KailashaTech Platform (All Libraries)';
+        multiWrap.classList.remove('hidden');
+        multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+        portalRoleSel.innerHTML = `
+          <option value="super">Login as Super Admin (Overall Access)</option>
+          <option value="owner">Login as Library Owner</option>
+          <option value="branch">Login as Branch Admin</option>
+          <option value="student">Login as Student View</option>
+        `;
+      } else {
+        if (badgeEl) badgeEl.textContent = 'Verified Library Owner';
+        portalRoleSel.innerHTML = `
+          <option value="owner">Login as Owner (Setup, Billing &amp; All Branches)</option>
+          <option value="branch">Login as Branch Admin (Live Seat Map &amp; Operations)</option>
+        `;
+        if (libs.length === 1) {
+          singleNameEl.textContent = libs[0].name;
+          multiWrap.classList.add('hidden');
+        } else {
+          singleNameEl.textContent = `${libs.length} Libraries Managed`;
+          multiWrap.classList.remove('hidden');
+          multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+        }
+      }
+    }
+
+    async function handleSupabaseMagicLinkSession() {
+      if (!sbClient) return;
+      try {
+        const { data } = await sbClient.auth.getSession();
+        const sbEmail = data?.session?.user?.email;
+        if (sbEmail && (!activeAuthSession || activeAuthSession.email !== sbEmail.toLowerCase())) {
+          const match = resolveEmailAccess(sbEmail);
+          if (match) {
+            if (window.location.hash && window.location.hash.includes('access_token')) {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            if (match.role === 'owner' || match.role === 'super_overall') {
+              showOwnerOrOverallSelector(match);
+            } else if (match.role === 'student') {
+              activeLibId = match.lib.id;
+              activeStudentId = match.student.id;
+              completeLoginSession({ email: match.email, label: match.student.name, role: 'student', roleLabel: 'Student', libId: match.lib.id }, 'student');
+            } else if (match.role === 'branch') {
+              activeLibId = match.lib.id;
+              completeLoginSession({ email: match.email, label: match.staff?.name || match.lib.name, role: 'branch', roleLabel: 'Branch Admin', libId: match.lib.id }, 'branch');
+            }
+          }
+        }
+      } catch {}
     }
 
     function syncSessionHeaderUi() {
       const badge = document.getElementById('hdrSessionBadge');
       const logoutBtn = document.getElementById('logoutBtn');
       const loginBtn = document.getElementById('openLoginBtn');
+      const pSwitch = document.getElementById('portalSwitch');
       if (activeAuthSession) {
         if (badge) {
           badge.textContent = `${activeAuthSession.label || activeAuthSession.email} • ${activeAuthSession.roleLabel}`;
@@ -5626,6 +5669,9 @@
         }
         logoutBtn?.classList.remove('hidden');
         loginBtn?.classList.add('hidden');
+        if (pSwitch && activeAuthSession.overallAccess) {
+          pSwitch.classList.remove('hidden');
+        }
       } else {
         badge?.classList.add('hidden');
         logoutBtn?.classList.add('hidden');
@@ -5677,23 +5723,26 @@
 
     document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
       const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
-      const chosenRole = document.getElementById('lgRoleSelect')?.value || 'auto';
       if (!email) { setLgStatus('Please enter your Email ID.', true); return; }
 
-      const match = resolveEmailAccess(email, chosenRole);
+      const match = resolveEmailAccess(email);
       if (!match) {
-        setLgStatus('No matching Student, Staff, Owner, or Admin account found for this email.', true);
+        const siteName = window.location.hostname || 'library.kailashatech.com';
+        setLgStatus(`No registered email id found. Self register or contact admin at ${siteName}`, true);
         return;
       }
       pendingLoginMatch = match;
 
       const sendNow = async (prefixMsg) => {
         if (sbClient) {
-          const { error } = await sbClient.auth.signInWithOtp({ email });
+          const { error } = await sbClient.auth.signInWithOtp({
+            email,
+            options: { emailRedirectTo: window.location.origin }
+          });
           if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
         }
         document.getElementById('lgOtpBox')?.classList.remove('hidden');
-        setLgStatus(`${prefixMsg} 6-digit OTP sent to ${email}.`);
+        setLgStatus(`${prefixMsg} Login link / OTP sent to ${email}. Open Gmail and click the link to sign in (or enter OTP if shown).`);
       };
 
       if (match.role === 'branch') {
@@ -5714,22 +5763,21 @@
             { enableHighAccuracy: true, timeout: 7000 }
           );
         }
+      } else if (match.role === 'super_overall') {
+        await sendNow('Matched Platform Overall Admin.');
       } else if (match.role === 'owner') {
         await sendNow(`Matched Owner (${match.ownedLibs.map((l) => l.name).join(', ')}).`);
-      } else if (match.role === 'student') {
-        await sendNow(`Matched Student at ${match.lib.name}.`);
       } else {
-        await sendNow('Matched Platform Super Admin.');
+        await sendNow(`Matched Student at ${match.lib.name}.`);
       }
     });
 
     document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
       const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
       const token = document.getElementById('lgOtpCode')?.value.trim();
-      const chosenRole = document.getElementById('lgRoleSelect')?.value || 'auto';
       if (!token) { setLgStatus('Enter 6-digit OTP.', true); return; }
 
-      const match = pendingLoginMatch || resolveEmailAccess(email, chosenRole);
+      const match = pendingLoginMatch || resolveEmailAccess(email);
       if (!match) { setLgStatus('Session expired. Send OTP again.', true); return; }
 
       if (sbClient) {
@@ -5737,28 +5785,7 @@
         if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
       }
 
-      if (match.role === 'owner') {
-        // Show Post-Login Owner Selection Screen!
-        document.getElementById('lgStep1')?.classList.add('hidden');
-        document.getElementById('lgStatusMsg')?.classList.add('hidden');
-        document.getElementById('lgOwnerSelectScreen')?.classList.remove('hidden');
-
-        const libs = match.ownedLibs;
-        const singleNameEl = document.getElementById('lgSingleLibName');
-        const multiWrap = document.getElementById('lgMultiLibWrap');
-        const multiSel = document.getElementById('lgMultiLibSelect');
-
-        if (libs.length === 1) {
-          singleNameEl.textContent = libs[0].name;
-          singleNameEl.classList.remove('hidden');
-          multiWrap.classList.add('hidden');
-        } else {
-          singleNameEl.textContent = `${libs.length} Libraries Managed`;
-          multiWrap.classList.remove('hidden');
-          multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-        }
-        return;
-      }
+      if (match.role === 'owner' || match.role === 'super_overall') { showOwnerOrOverallSelector(match); return; }
 
       if (match.role === 'student') {
         activeLibId = match.lib.id;
@@ -5767,25 +5794,26 @@
       } else if (match.role === 'branch') {
         activeLibId = match.lib.id;
         completeLoginSession({ email, label: match.staff?.name || match.lib.name, role: 'branch', roleLabel: 'Branch Admin', libId: match.lib.id }, 'branch');
-      } else if (match.role === 'super') {
-        completeLoginSession({ email, label: 'Super Admin', role: 'super', roleLabel: 'Super Admin' }, 'super');
       }
     });
 
     document.getElementById('lgOwnerContinueBtn')?.addEventListener('click', () => {
-      if (!pendingLoginMatch || pendingLoginMatch.role !== 'owner') return;
-      const libs = pendingLoginMatch.ownedLibs;
+      if (!pendingLoginMatch) return;
+      const libs = pendingLoginMatch.ownedLibs || state.libraries;
       const selectedLibId = libs.length === 1 ? libs[0].id : document.getElementById('lgMultiLibSelect')?.value;
       const lib = libs.find((l) => l.id === selectedLibId) || libs[0];
       const portalMode = document.getElementById('lgOwnerPortalRole')?.value || 'owner';
-      activeLibId = lib.id;
+      if (lib) activeLibId = lib.id;
+      const isOverall = pendingLoginMatch.role === 'super_overall';
+      const roleLabels = { super: 'Super Admin', owner: 'Owner', branch: 'Branch Admin', student: 'Student' };
       completeLoginSession(
         {
           email: pendingLoginMatch.email,
-          label: lib.name,
+          label: portalMode === 'super' ? 'Overall Admin' : (lib?.name || pendingLoginMatch.email),
           role: portalMode,
-          roleLabel: portalMode === 'owner' ? 'Owner' : 'Branch Admin',
-          libId: lib.id
+          roleLabel: roleLabels[portalMode] || 'Owner',
+          libId: lib?.id || activeLibId,
+          overallAccess: isOverall
         },
         portalMode
       );
@@ -5799,6 +5827,7 @@
       if (activeAuthSession.role === 'student') setPortal('student');
       else if (activeAuthSession.role === 'branch') setPortal('branch');
       else if (activeAuthSession.role === 'owner') setPortal('owner');
+      else if (activeAuthSession.role === 'super') setPortal('super');
     }
 
     renderAll();
