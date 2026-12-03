@@ -73,6 +73,11 @@
           <option value="student">Student Mobile PWA (Step 4)</option>
         </select>
         <span id="hdrSessionBadge" class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 max-w-[180px] truncate"></span>
+        <select id="appLangSelect" title="App Language" class="rounded-lg border border-slate-300 px-1.5 py-1 text-[11px] font-semibold bg-white text-slate-700">
+          <option value="en">EN</option>
+          <option value="hi">हिंदी</option>
+          <option value="hg">Hinglish</option>
+        </select>
         <button id="openLoginBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-2.5 py-1.5 rounded-lg transition">
           🔐 Login
         </button>
@@ -176,6 +181,9 @@
             <button type="button" data-sec="bo-expenses" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
               🧾 Expense Tracker
             </button>
+            <button type="button" data-sec="bo-books" class="side-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+              📚 Reference Books
+            </button>
           </nav>
         </div>
 
@@ -214,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.44</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.47</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -945,6 +953,21 @@
               <label for="obRadius" class="block text-xs font-medium text-slate-600 mb-1">Radius (30–40m)</label>
               <input id="obRadius" type="number" min="10" value="35" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
             </div>
+            <div class="sm:col-span-4">
+              <label for="obWifiSsid" class="block text-xs font-medium text-slate-600 mb-1">Library Wi-Fi Name (SSID)</label>
+              <input id="obWifiSsid" type="text" placeholder="e.g. ShreeSmart_5G" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="obWifiPass" class="block text-xs font-medium text-slate-600 mb-1">Wi-Fi Password (Active Students Only)</label>
+              <input id="obWifiPass" type="text" placeholder="e.g. Study@2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="obPublicIp" class="block text-xs font-medium text-slate-600 mb-1">Router Public IP (Auto-Exit Check)</label>
+              <div class="flex gap-1.5">
+                <input id="obPublicIp" type="text" placeholder="e.g. 49.36.x.x" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <button id="detectWifiIpBtn" type="button" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold shrink-0">🌐 Detect</button>
+              </div>
+            </div>
             <div class="sm:col-span-12 flex flex-wrap items-center justify-between gap-2">
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
                 <input id="obHasDesk" type="checkbox" checked class="rounded text-indigo-600" /> Branch Desk Screen Available (for Dynamic QR)
@@ -1462,6 +1485,7 @@
             <button type="button" data-sec-jump="bo-fees" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">💰 Fees</button>
             <button type="button" data-sec-jump="bo-checkin" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">✅ QR</button>
             <button type="button" data-sec-jump="bo-expenses" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">🧾 Expense</button>
+            <button type="button" data-sec-jump="bo-books" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white">📚 Books</button>
             <button id="boBackToOwnerBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">← Owner Portal</button>
           </div>
         </div>
@@ -1791,6 +1815,104 @@
         </div>
       </section>
 
+      <!-- BRANCH OPS 6: REFERENCE BOOKS INVENTORY, ISSUE/RETURN & FINE -->
+      <section id="sec-bo-books" class="main-section hidden space-y-5 pb-20">
+        <div id="boBooksKpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Add Book to Catalog -->
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-semibold text-slate-900">📚 Add Reference Book</h2>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">In-Premises Only</span>
+            </div>
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 mb-3 space-y-2">
+              <p class="text-[11px] font-bold text-indigo-900">📸 Quick Scan: Front &amp; Back Cover Photos</p>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <label class="block border border-dashed border-indigo-300 bg-white rounded-lg p-2 text-center cursor-pointer">
+                  Front Cover
+                  <input id="bkFrontPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+                  <span id="bkFrontStatus" class="block text-[10px] text-slate-500 mt-0.5">Optional</span>
+                </label>
+                <label class="block border border-dashed border-indigo-300 bg-white rounded-lg p-2 text-center cursor-pointer">
+                  Back Cover (ISBN)
+                  <input id="bkBackPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+                  <span id="bkBackStatus" class="block text-[10px] text-slate-500 mt-0.5">Optional</span>
+                </label>
+              </div>
+              <button id="bkAutoScanBtn" type="button" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">✨ Auto-Fill Book Details from Photos</button>
+            </div>
+            <form id="boBookForm" class="space-y-3">
+              <div>
+                <label for="bkTitle" class="block text-[11px] font-medium text-slate-600 mb-1">Book Title *</label>
+                <input id="bkTitle" type="text" required placeholder="e.g. Indian Polity — M. Laxmikanth" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="bkAuthor" class="block text-[11px] font-medium text-slate-600 mb-1">Author / Publisher</label>
+                  <input id="bkAuthor" type="text" placeholder="e.g. McGraw Hill" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkSubject" class="block text-[11px] font-medium text-slate-600 mb-1">Subject / Exam</label>
+                  <input id="bkSubject" type="text" placeholder="e.g. UPSC / NEET" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label for="bkCode" class="block text-[11px] font-medium text-slate-600 mb-1">Code / ISBN</label>
+                  <input id="bkCode" type="text" placeholder="BK-01" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkCopies" class="block text-[11px] font-medium text-slate-600 mb-1">Copies</label>
+                  <input id="bkCopies" type="number" min="1" value="2" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkMaxDays" class="block text-[11px] font-medium text-slate-600 mb-1">Max Days</label>
+                  <input id="bkMaxDays" type="number" min="1" value="14" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkDailyFine" class="block text-[11px] font-medium text-slate-600 mb-1">Fine/Day (₹)</label>
+                  <input id="bkDailyFine" type="number" min="0" value="5" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Add Book to Library</button>
+            </form>
+          </div>
+
+          <!-- Issue Book to Active Student -->
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-semibold text-slate-900">Issue Book to Active Student</h2>
+            <form id="boIssueBookForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-5">
+                <label for="bkIssueBookSel" class="block text-[11px] font-medium text-slate-600 mb-1">Select Book (In Stock)</label>
+                <select id="bkIssueBookSel" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label for="bkIssueStuSel" class="block text-[11px] font-medium text-slate-600 mb-1">Active Student</label>
+                <select id="bkIssueStuSel" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="bkIssueDue" class="block text-[11px] font-medium text-slate-600 mb-1">Return Today (Before Exit)</label>
+                <input id="bkIssueDue" type="date" required class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+              </div>
+              <div class="sm:col-span-12 flex justify-end">
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2 rounded-xl">Issue Book &rarr;</button>
+              </div>
+            </form>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Issued &amp; Return Tracker (Auto Late Fine)</h3>
+              <div id="boBookIssuesList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-semibold text-slate-900">Library Reference Book Catalog</h3>
+          <div id="boBookCatalogList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+
       <!-- STUDENT PWA: HOME & DIGITAL ID (AgraSetu-Style Mobile App) -->
       <section id="sec-stu-home" class="main-section hidden max-w-md mx-auto space-y-4 pb-24">
         <!-- AgraSetu-Style Welcome Hero Banner -->
@@ -1876,6 +1998,46 @@
         <div id="stuPhotosCarouselWrap" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
           <p class="text-[11px] font-bold text-slate-700">📸 Library Gallery</p>
           <div id="stuPhotosCarousel" class="flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Active-Only Library Wi-Fi Password Card -->
+        <div id="stuWifiCard" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700" data-i18n="wifi_title">📶 Library Wi-Fi (Active Only)</p>
+            <p class="text-xs font-bold text-slate-900 truncate">SSID: <span id="stuWifiSsidTxt">--</span> &bull; Pass: <span id="stuWifiPassTxt" class="font-mono">--</span></p>
+          </div>
+          <button id="stuCopyWifiBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shrink-0">📋 Copy</button>
+        </div>
+
+        <!-- Student Live Study Timer & 7-Day Study Hours Graph -->
+        <div id="stuStudyTrackerCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900" data-i18n="study_tracker_title">⏱️ Daily Study Timer &amp; Weekly Hours</h3>
+              <p id="stuStudyLiveStatus" class="text-[11px] text-slate-500">Check-In to start live study timer</p>
+            </div>
+            <span id="stuLiveTimerClock" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-mono text-xs font-bold border border-indigo-200">00:00:00</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2">
+              <p class="text-[10px] text-slate-500" data-i18n="today_hours">Today&apos;s Study</p>
+              <p id="stuTodayHoursTxt" class="text-sm font-bold text-slate-900">0.0 hrs</p>
+            </div>
+            <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2">
+              <p class="text-[10px] text-indigo-700" data-i18n="week_hours">7-Day Total</p>
+              <p id="stuWeekHoursTxt" class="text-sm font-bold text-indigo-900">0.0 hrs</p>
+            </div>
+          </div>
+          <div id="stuStudyBarGraph" class="grid grid-cols-7 gap-1.5 items-end h-20 pt-2"></div>
+        </div>
+
+        <!-- Student Issued Reference Books & Library Catalog -->
+        <div id="stuBooksCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-900">📚 Reference Books</h3>
+            <span id="stuMyBooksBadge" class="text-[10px] font-semibold text-indigo-700">0 Issued</span>
+          </div>
+          <div id="stuMyBooksList" class="space-y-1.5"></div>
         </div>
 
         <div id="stuIdCard" class="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-5 shadow-md space-y-3"></div>
@@ -3639,7 +3801,10 @@
         lat: document.getElementById('obLat').value.trim(),
         lng: document.getElementById('obLng').value.trim(),
         radius: Number(document.getElementById('obRadius').value) || 35,
-        hasDeskQr: document.getElementById('obHasDesk').checked
+        hasDeskQr: document.getElementById('obHasDesk').checked,
+        wifiSsid: document.getElementById('obWifiSsid')?.value.trim() || '',
+        wifiPass: document.getElementById('obWifiPass')?.value.trim() || '',
+        publicIp: document.getElementById('obPublicIp')?.value.trim() || ''
       };
       if (editBranchId) {
         const idx = ws.branches.findIndex((b) => b.id === editBranchId);
@@ -4276,6 +4441,7 @@
       const activeBranch = ws.branches.find((b) => b.id === curBr);
       const isOwnerSession = typeof activeAuthSession !== 'undefined' && activeAuthSession && (activeAuthSession.role === 'owner' || activeAuthSession.overallAccess);
       document.getElementById('boBackToOwnerBtn')?.classList.toggle('hidden', !isOwnerSession);
+      if (typeof renderBooksModule === 'function') renderBooksModule(ws);
       document.getElementById('boDeskQrCard').classList.toggle('hidden', activeBranch && activeBranch.hasDeskQr === false);
 
       const mz = document.getElementById('boMapZone');
@@ -4758,6 +4924,7 @@
 
       if (rec && rec.status === 'Present' && !rec.checkOutAt) {
         rec.checkOutAt = timeStr;
+        rec.checkOutTs = Date.now();
         rec.status = 'CheckedOut';
         logAudit(ws, 'Desk Check-Out', `${st.name} (Seat #${st.seatNum || 'Flex'}) checked out at ${timeStr}`);
         showToast(`${st.name} marked Checked-Out (${timeStr})`);
@@ -4769,7 +4936,9 @@
           studentName: st.name,
           seatNum: st.seatNum || null,
           checkInAt: timeStr,
+          checkInTs: Date.now(),
           checkOutAt: null,
+          checkOutTs: null,
           status: 'Present',
           verifiedByFrontdesk: true
         });
@@ -5125,6 +5294,8 @@
       }
 
       // ID Card + Self Renewal
+      if (typeof renderStudentWifiAndStudyStats === 'function') renderStudentWifiAndStudyStats(ws, stu);
+      if (typeof renderStudentBooksCard === 'function') renderStudentBooksCard(ws, stu);
       const idCard = document.getElementById('stuIdCard');
       const alertBanner = document.getElementById('stuAlertBanner');
       if (stu) {
@@ -5611,7 +5782,9 @@
           studentName: stu.name,
           seatNum: assignedSeat,
           checkInAt: timeStr,
+          checkInTs: Date.now(),
           checkOutAt: null,
+          checkOutTs: null,
           status: 'Present',
           verifiedByFrontdesk: false
         });
@@ -5633,7 +5806,13 @@
       const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       const rec = ws.attendance.find((a) => a.date === todayStr && a.studentId === stu.id && a.status === 'Present' && !a.checkOutAt);
       if (!rec) { showToast('No active check-in found for today'); return; }
+      const unreturnedBook = (ws.bookIssues || []).find((i) => i.studentId === stu.id && i.status === 'Issued');
+      if (unreturnedBook) {
+        showToast(`⚠️ Return "${unreturnedBook.bookTitle}" at desk before Check-Out!`);
+        return;
+      }
       rec.checkOutAt = timeStr;
+      rec.checkOutTs = Date.now();
       rec.status = 'CheckedOut';
       logAudit(ws, 'Student Check-Out Alert', `${stu.name} (Seat #${rec.seatNum || 'Flex'}) left desk at ${timeStr} — Frontdesk verify`);
       saveState();
@@ -6788,6 +6967,416 @@
 
     ['srGender', 'srAcFilter', 'srPreferGirlsZone', 'srWantLocker'].forEach((id) => {
       document.getElementById(id)?.addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
+    });
+
+    // --- v3.45: Study Timer & 7-Day Graph + Wi-Fi Password & Public IP Auto-Exit + Multilingual UI ---
+    document.getElementById('detectWifiIpBtn')?.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/ip');
+        const data = await res.json();
+        if (data?.ip && data.ip !== 'unknown') {
+          document.getElementById('obPublicIp').value = data.ip;
+          showToast(`Detected Public IP: ${data.ip}`);
+        } else {
+          showToast('Could not detect public IP automatically');
+        }
+      } catch {
+        showToast('IP detection available on live deployment');
+      }
+    });
+
+    document.getElementById('stuCopyWifiBtn')?.addEventListener('click', () => {
+      const pass = document.getElementById('stuWifiPassTxt')?.textContent || '';
+      if (!pass || pass === '--') return;
+      navigator.clipboard?.writeText(pass);
+      showToast('Wi-Fi Password copied!');
+    });
+
+    function renderStudentWifiAndStudyStats(ws, stu) {
+      const br = ws.branches[0] || {};
+      const wifiCard = document.getElementById('stuWifiCard');
+      const showWifi = !!(stu && stu.status === 'Active' && (br.wifiSsid || br.wifiPass));
+      if (wifiCard) wifiCard.classList.toggle('hidden', !showWifi);
+      if (showWifi) {
+        document.getElementById('stuWifiSsidTxt').textContent = br.wifiSsid || 'Library Wi-Fi';
+        document.getElementById('stuWifiPassTxt').textContent = br.wifiPass || '';
+      }
+
+      const att = (ws.attendance || []).filter((a) => !stu || a.studentId === stu.id);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowMs = Date.now();
+      const activeRec = stu ? att.find((a) => a.date === todayStr && a.status === 'Present' && !a.checkOutAt) : null;
+
+      const statusEl = document.getElementById('stuStudyLiveStatus');
+      if (statusEl) {
+        statusEl.textContent = activeRec
+          ? `🟢 Studying since ${activeRec.checkInAt}`
+          : 'Check-In to start live study timer';
+      }
+
+      const days = [];
+      let todayHrs = 0, weekHrs = 0;
+      for (let d = 6; d >= 0; d--) {
+        const dt = new Date(nowMs - d * 86400000);
+        const key = dt.toISOString().slice(0, 10);
+        const lbl = dt.toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 2);
+        let ms = 0;
+        att.filter((a) => a.date === key).forEach((a) => {
+          const start = a.checkInTs || nowMs;
+          const end = a.checkOutTs || (a.status === 'Present' ? nowMs : start + 3600000);
+          ms += Math.max(0, end - start);
+        });
+        const hrs = ms / 3600000;
+        if (key === todayStr) todayHrs = hrs;
+        weekHrs += hrs;
+        days.push({ lbl, hrs });
+      }
+      const maxH = Math.max(4, ...days.map((x) => x.hrs));
+      const tEl = document.getElementById('stuTodayHoursTxt');
+      const wEl = document.getElementById('stuWeekHoursTxt');
+      const gEl = document.getElementById('stuStudyBarGraph');
+      if (tEl) tEl.textContent = `${todayHrs.toFixed(1)} hrs`;
+      if (wEl) wEl.textContent = `${weekHrs.toFixed(1)} hrs`;
+      if (gEl) {
+        gEl.innerHTML = days.map((x) => {
+          const hPct = Math.max(8, Math.round((x.hrs / maxH) * 100));
+          return `
+            <div class="flex flex-col items-center justify-end h-full gap-1">
+              <div class="w-full bg-indigo-500 rounded-t-md transition-all" style="height:${hPct}%" title="${x.hrs.toFixed(1)} hrs"></div>
+              <span class="text-[9px] font-semibold text-slate-500">${x.lbl}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    setInterval(() => {
+      const clock = document.getElementById('stuLiveTimerClock');
+      if (!clock || activePortal !== 'student') return;
+      const ws = getWorkspace();
+      const stu = getActiveStudent(ws);
+      if (!stu) { clock.textContent = '00:00:00'; return; }
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const rec = (ws.attendance || []).find((a) => a.date === todayStr && a.studentId === stu.id && a.status === 'Present' && !a.checkOutAt);
+      if (!rec || !rec.checkInTs) { clock.textContent = '00:00:00'; return; }
+      const sec = Math.max(0, Math.floor((Date.now() - rec.checkInTs) / 1000));
+      const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      clock.textContent = `${hh}:${mm}:${ss}`;
+    }, 1000);
+
+    async function checkWifiPublicIpAutoExit() {
+      if (activePortal !== 'student') return;
+      const ws = getWorkspace();
+      const br = ws.branches[0];
+      const stu = getActiveStudent(ws);
+      if (!stu || !br || !br.publicIp) return;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const rec = (ws.attendance || []).find((a) => a.date === todayStr && a.studentId === stu.id && a.status === 'Present' && !a.checkOutAt);
+      if (!rec) return;
+      try {
+        const res = await fetch('/api/ip');
+        const data = await res.json();
+        if (data?.ip && data.ip !== 'unknown' && data.ip !== br.publicIp) {
+          const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          rec.checkOutAt = timeStr;
+          rec.checkOutTs = Date.now();
+          rec.status = 'CheckedOut';
+          const unret = (ws.bookIssues || []).find((i) => i.studentId === stu.id && i.status === 'Issued');
+          if (unret) {
+            logAudit(ws, '🚨 BOOK NOT RETURNED BEFORE EXIT', `${stu.name} left Library Wi-Fi without returning "${unret.bookTitle}"!`);
+          }
+          logAudit(ws, 'Wi-Fi IP Auto Check-Out', `${stu.name} left Library Wi-Fi (${data.ip} != ${br.publicIp}) at ${timeStr}`);
+          saveState();
+          renderStudentWifiAndStudyStats(ws, stu);
+          showToast('📶 Left Library Wi-Fi — Auto Checked-Out!');
+        }
+      } catch {}
+    }
+    window.addEventListener('focus', checkWifiPublicIpAutoExit);
+    setInterval(checkWifiPublicIpAutoExit, 180000);
+
+    const UI_I18N = {
+      en: {
+        wifi_title: '📶 Library Wi-Fi (Active Only)',
+        study_tracker_title: '⏱️ Daily Study Timer & Weekly Hours',
+        today_hours: "Today's Study",
+        week_hours: '7-Day Total'
+      },
+      hi: {
+        wifi_title: '📶 लाइब्रेरी वाई-फाई (केवल सक्रिय छात्र)',
+        study_tracker_title: '⏱️ दैनिक पढ़ाई टाइमर और साप्ताहिक घंटे',
+        today_hours: 'आज की पढ़ाई',
+        week_hours: '7 दिन का कुल समय'
+      },
+      hg: {
+        wifi_title: '📶 Library Wi-Fi (Sirf Active Students)',
+        study_tracker_title: '⏱️ Daily Study Timer & Weekly Hours',
+        today_hours: 'Aaj ki Padhai',
+        week_hours: '7-Day Total'
+      }
+    };
+
+    function applyUiLanguage(lang) {
+      const dict = UI_I18N[lang] || UI_I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      try { localStorage.setItem('kailasha_ui_lang', lang); } catch {}
+    }
+
+    const savedUiLang = localStorage.getItem('kailasha_ui_lang') || 'en';
+    const langSel = document.getElementById('appLangSelect');
+    if (langSel) {
+      langSel.value = savedUiLang;
+      langSel.addEventListener('change', (e) => applyUiLanguage(e.target.value));
+    }
+    applyUiLanguage(savedUiLang);
+
+    // --- v3.46: Reference Books Inventory, Issue/Return & Auto-Late Fine Module ---
+    function renderBooksModule(ws) {
+      if (!ws.books) ws.books = [];
+      if (!ws.bookIssues) ws.bookIssues = [];
+      const kpiEl = document.getElementById('boBooksKpiStrip');
+      const catEl = document.getElementById('boBookCatalogList');
+      const issEl = document.getElementById('boBookIssuesList');
+      const bkSel = document.getElementById('bkIssueBookSel');
+      const stSel = document.getElementById('bkIssueStuSel');
+      if (!kpiEl || !catEl || !issEl || !bkSel || !stSel) return;
+
+      const totalCopies = ws.books.reduce((s, b) => s + (Number(b.totalCopies) || 0), 0);
+      const availCopies = ws.books.reduce((s, b) => s + (Number(b.availableCopies) || 0), 0);
+      const activeIssues = ws.bookIssues.filter((i) => i.status === 'Issued');
+      const todayMs = new Date().setHours(0, 0, 0, 0);
+      const finesCollected = ws.bookIssues.reduce((s, i) => s + (Number(i.fineAmount) || 0), 0);
+
+      kpiEl.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm"><p class="text-[10px] text-slate-500">Book Titles</p><p class="text-lg font-bold text-slate-900">${ws.books.length}</p></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm"><p class="text-[10px] text-emerald-700">In Stock / Total</p><p class="text-lg font-bold text-emerald-700">${availCopies} / ${totalCopies}</p></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm"><p class="text-[10px] text-indigo-700">Currently Issued</p><p class="text-lg font-bold text-indigo-700">${activeIssues.length}</p></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm"><p class="text-[10px] text-amber-700">Fines Collected</p><p class="text-lg font-bold text-amber-700">₹${finesCollected}</p></div>
+      `;
+
+      const inStock = ws.books.filter((b) => (Number(b.availableCopies) || 0) > 0);
+      bkSel.innerHTML = inStock.length
+        ? inStock.map((b) => `<option value="${esc(b.id)}">${esc(b.title)} (${b.availableCopies} left)</option>`).join('')
+        : '<option value="">No books in stock</option>';
+
+      const actStus = ws.students.filter((s) => s.status === 'Active');
+      stSel.innerHTML = actStus.length
+        ? actStus.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${s.seatNum ? 'Seat #' + s.seatNum : 'Flex'})</option>`).join('')
+        : '<option value="">No active students</option>';
+
+      const dueEl = document.getElementById('bkIssueDue');
+      if (dueEl && !dueEl.value) {
+        const firstBk = inStock[0];
+        dueEl.value = new Date().toISOString().slice(0, 10);
+      }
+
+      catEl.innerHTML = ws.books.length
+        ? ws.books.map((b) => `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-xs font-bold text-slate-900">${esc(b.title)}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.availableCopies > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${b.availableCopies}/${b.totalCopies}</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${esc(b.author || 'General')} &bull; ${esc(b.subject || 'All Exams')} ${b.code ? '&bull; ' + esc(b.code) : ''}</p>
+              <p class="text-[10px] text-slate-500">Max ${b.maxDays || 14}d &bull; Fine ₹${b.dailyFine || 5}/day</p>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-400 col-span-full">No reference books added yet.</p>';
+
+      issEl.innerHTML = ws.bookIssues.length
+        ? ws.bookIssues.slice(0, 30).map((iss) => {
+            const bk = ws.books.find((b) => b.id === iss.bookId);
+            const dueMs = new Date(iss.dueDate).setHours(0, 0, 0, 0);
+            const lateDays = iss.status === 'Issued' ? Math.max(0, Math.floor((todayMs - dueMs) / 86400000)) : 0;
+            const liveFine = iss.status === 'Issued' ? lateDays * (Number(bk?.dailyFine) || 5) : (Number(iss.fineAmount) || 0);
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div>
+                  <p class="font-bold text-slate-900">${esc(iss.bookTitle)} &rarr; ${esc(iss.studentName)}</p>
+                  <p class="text-slate-500">Issued: ${esc(iss.issuedAt)} &bull; Due: ${esc(iss.dueDate)}
+                    ${lateDays > 0 ? `<span class="ml-1 font-bold text-rose-600">(${lateDays}d Overdue • Fine ₹${liveFine})</span>` : ''}
+                    ${iss.status === 'Returned' ? `<span class="ml-1 font-semibold text-emerald-700">✓ Returned ${esc(iss.returnedAt)}${liveFine ? ' (Fine ₹' + liveFine + ')' : ''}</span>` : ''}
+                  </p>
+                </div>
+                ${iss.status === 'Issued'
+                  ? `<button type="button" data-return-book="${esc(iss.id)}" data-fine="${liveFine}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">✓ Return${liveFine ? ' (₹' + liveFine + ')' : ''}</button>`
+                  : ''}
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-[11px] text-slate-400">No books issued yet.</p>';
+    }
+
+    function renderStudentBooksCard(ws, stu) {
+      const card = document.getElementById('stuBooksCard');
+      const listEl = document.getElementById('stuMyBooksList');
+      const badgeEl = document.getElementById('stuMyBooksBadge');
+      if (!card || !listEl || !badgeEl) return;
+      const books = ws.books || [];
+      const myIssued = stu ? (ws.bookIssues || []).filter((i) => i.studentId === stu.id && i.status === 'Issued') : [];
+      card.classList.toggle('hidden', !books.length && !myIssued.length);
+      badgeEl.textContent = `${myIssued.length} Issued • ${books.filter((b) => b.availableCopies > 0).length} Available`;
+      const todayMs = new Date().setHours(0, 0, 0, 0);
+      let out = myIssued.map((iss) => {
+        const bk = books.find((b) => b.id === iss.bookId);
+        const lateDays = Math.max(0, Math.floor((todayMs - new Date(iss.dueDate).setHours(0, 0, 0, 0)) / 86400000));
+        const fine = lateDays * (Number(bk?.dailyFine) || 5);
+        return `<div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-[11px] flex justify-between items-center"><span><strong>${esc(iss.bookTitle)}</strong> (Due ${esc(iss.dueDate)})</span>${lateDays > 0 ? `<span class="font-bold text-rose-600">Fine ₹${fine}</span>` : '<span class="text-emerald-700 font-semibold">Return before exit</span>'}</div>`;
+      }).join('');
+      if (!out && books.length) {
+        out = books.slice(0, 4).map((b) => `<div class="text-[11px] text-slate-600 flex justify-between"><span>📖 ${esc(b.title)}</span><span class="font-semibold text-emerald-700">${b.availableCopies} avail.</span></div>`).join('');
+      }
+      listEl.innerHTML = out;
+    }
+
+    document.getElementById('boBookForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      if (!ws.books) ws.books = [];
+      const copies = Math.max(1, Number(document.getElementById('bkCopies').value) || 1);
+      const title = document.getElementById('bkTitle').value.trim();
+      ws.books.unshift({
+        id: 'bk_' + Date.now(),
+        title,
+        author: document.getElementById('bkAuthor').value.trim(),
+        subject: document.getElementById('bkSubject').value.trim(),
+        code: document.getElementById('bkCode').value.trim(),
+        totalCopies: copies,
+        availableCopies: copies,
+        maxDays: Math.max(1, Number(document.getElementById('bkMaxDays').value) || 14),
+        dailyFine: Math.max(0, Number(document.getElementById('bkDailyFine').value) || 0)
+      });
+      logAudit(ws, 'Book Added', `${title} (${copies} copies)`);
+      saveState();
+      e.target.reset();
+      document.getElementById('bkCopies').value = '2';
+      document.getElementById('bkMaxDays').value = '14';
+      document.getElementById('bkDailyFine').value = '5';
+      renderBranchOps();
+      showToast(`Added "${title}"`);
+    });
+
+    document.getElementById('boIssueBookForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ws = getWorkspace();
+      const bookId = document.getElementById('bkIssueBookSel').value;
+      const stuId = document.getElementById('bkIssueStuSel').value;
+      const dueDate = document.getElementById('bkIssueDue').value;
+      const bk = (ws.books || []).find((b) => b.id === bookId);
+      const stu = ws.students.find((s) => s.id === stuId);
+      if (!bk || !stu || bk.availableCopies <= 0) { showToast('Select an available book and active student'); return; }
+      if (!ws.bookIssues) ws.bookIssues = [];
+      bk.availableCopies -= 1;
+      ws.bookIssues.unshift({
+        id: 'bi_' + Date.now(),
+        bookId: bk.id,
+        bookTitle: bk.title,
+        studentId: stu.id,
+        studentName: stu.name,
+        issuedAt: new Date().toISOString().slice(0, 10),
+        dueDate,
+        returnedAt: null,
+        fineAmount: 0,
+        status: 'Issued'
+      });
+      logAudit(ws, 'Book Issued', `${bk.title} -> ${stu.name} (Due ${dueDate})`);
+      saveState();
+      renderBranchOps();
+      showToast(`Issued "${bk.title}" to ${stu.name}`);
+    });
+
+    document.getElementById('boBookIssuesList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-return-book]');
+      if (!btn) return;
+      const ws = getWorkspace();
+      const iss = (ws.bookIssues || []).find((i) => i.id === btn.getAttribute('data-return-book'));
+      if (!iss || iss.status === 'Returned') return;
+      const fine = Number(btn.getAttribute('data-fine')) || 0;
+      iss.status = 'Returned';
+      iss.returnedAt = new Date().toISOString().slice(0, 10);
+      iss.fineAmount = fine;
+      const bk = (ws.books || []).find((b) => b.id === iss.bookId);
+      if (bk) bk.availableCopies = Math.min(bk.totalCopies, (Number(bk.availableCopies) || 0) + 1);
+      logAudit(ws, 'Book Returned', `${iss.bookTitle} from ${iss.studentName}${fine ? ' (Fine ₹' + fine + ')' : ''}`);
+      saveState();
+      renderBranchOps();
+      showToast(`Returned "${iss.bookTitle}"${fine ? ' • Fine ₹' + fine : ''}`);
+    });
+
+    // --- v3.47: Book Front/Back Cover AI Auto-Scan & ISBN Barcode Reader ---
+    let bkFrontB64 = '';
+    let bkBackB64 = '';
+    let bkIsbnHint = '';
+
+    function readBookCoverFile(file, isFront) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = String(reader.result || '');
+        if (isFront) {
+          bkFrontB64 = res;
+          document.getElementById('bkFrontStatus').textContent = '✓ Front Ready';
+        } else {
+          bkBackB64 = res;
+          document.getElementById('bkBackStatus').textContent = '✓ Back Ready';
+          if ('BarcodeDetector' in window) {
+            try {
+              const bmp = await createImageBitmap(file);
+              const codes = await new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(bmp);
+              if (codes.length && codes[0].rawValue) {
+                bkIsbnHint = codes[0].rawValue;
+                document.getElementById('bkCode').value = bkIsbnHint;
+                document.getElementById('bkBackStatus').textContent = `✓ ISBN: ${bkIsbnHint}`;
+              }
+            } catch {}
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('bkFrontPhoto')?.addEventListener('change', (e) => readBookCoverFile(e.target.files?.[0], true));
+    document.getElementById('bkBackPhoto')?.addEventListener('change', (e) => readBookCoverFile(e.target.files?.[0], false));
+
+    document.getElementById('bkAutoScanBtn')?.addEventListener('click', async () => {
+      if (!bkFrontB64 && !bkBackB64 && !document.getElementById('bkCode')?.value.trim()) {
+        showToast('Upload Front/Back cover photo or enter ISBN first');
+        return;
+      }
+      const btn = document.getElementById('bkAutoScanBtn');
+      btn.textContent = 'Scanning cover...';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/book-scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            frontBase64: bkFrontB64,
+            backBase64: bkBackB64,
+            isbnHint: bkIsbnHint || document.getElementById('bkCode')?.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data?.ok) {
+          if (data.title) document.getElementById('bkTitle').value = data.title;
+          if (data.author) document.getElementById('bkAuthor').value = data.author;
+          if (data.subject) document.getElementById('bkSubject').value = data.subject;
+          if (data.isbn) document.getElementById('bkCode').value = data.isbn;
+          showToast(`✨ Auto-filled from ${data.source}!`);
+        } else {
+          showToast(data?.message || 'Could not auto-scan — enter details manually');
+        }
+      } catch {
+        showToast('Cover scan works on live Vercel deployment');
+      } finally {
+        btn.textContent = '✨ Auto-Fill Book Details from Photos';
+        btn.disabled = false;
+      }
     });
 
     renderAll();
