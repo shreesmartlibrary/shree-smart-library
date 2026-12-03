@@ -12,7 +12,7 @@ export default function HomePage() {
     <main style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
       <iframe
         src="/app.html"
-        title="Shree Smart Library"
+        title="KailashaTech Library"
         style={{ width: '100%', height: '100%', border: 'none' }}
       />
     </main>

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Shree Smart Library",
-  "short_name": "Smart Library",
-  "description": "Study Library Seat, Shift, KYC, Staff & Student PWA",
+  "name": "KailashaTech Library",
+  "short_name": "KailashaLib",
+  "description": "KailashaTech Multi-Tenant Study Library SaaS & Mobile PWA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

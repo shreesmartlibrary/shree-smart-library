@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Shree Smart Library',
+  title: 'KailashaTech Library',
   description: 'Modular Study Library Seat, Shift, KYC & Automation Platform',
   manifest: '/manifest.json',
 };
