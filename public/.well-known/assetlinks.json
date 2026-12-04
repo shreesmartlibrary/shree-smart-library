@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.kailashatech.library",
+    "sha256_cert_fingerprints": ["8A:3D:54:A5:3C:52:7F:3D:A8:96:E8:96:85:AB:87:5B:A1:D8:73:1B:E4:8D:71:22:03:93:F3:96:A2:47:AB:B7"]
+  }
+}]
