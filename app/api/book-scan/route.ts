@@ -6,7 +6,52 @@ export async function POST(req: NextRequest) {
   try {
     const { frontBase64, backBase64, isbnHint } = await req.json();
 
-    // 1. If Gemini API Key is set, call fastest active Gemini Flash model first (strict timeout for Vercel 10s limit)
+    // 1. Fast Path: If barcode/ISBN is available, check OpenLibrary (0.6s) then Google Books first
+    if (isbnHint) {
+      try {
+        const oRes = await fetch(
+          `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbnHint)}&format=json&jscmd=data`,
+          { signal: AbortSignal.timeout(2500) }
+        );
+        if (oRes.ok) {
+          const oData = await oRes.json();
+          const oInfo = oData?.[`ISBN:${isbnHint}`];
+          if (oInfo) {
+            return NextResponse.json({
+              ok: true,
+              source: 'openlibrary-isbn',
+              title: oInfo.title || '',
+              author: (oInfo.authors || []).map((a: { name?: string }) => a.name).filter(Boolean).join(', '),
+              subject: (oInfo.subjects || []).slice(0, 3).map((s: { name?: string }) => s.name).filter(Boolean).join(', '),
+              isbn: isbnHint
+            });
+          }
+        }
+      } catch {}
+
+      try {
+        const bRes = await fetch(
+          `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbnHint)}`,
+          { signal: AbortSignal.timeout(2500) }
+        );
+        if (bRes.ok) {
+          const bData = await bRes.json();
+          const info = bData?.items?.[0]?.volumeInfo;
+          if (info) {
+            return NextResponse.json({
+              ok: true,
+              source: 'google-books-isbn',
+              title: info.title || '',
+              author: (info.authors || []).join(', '),
+              subject: (info.categories || []).join(', '),
+              isbn: isbnHint
+            });
+          }
+        }
+      } catch {}
+    }
+
+    // 2. AI Vision Fallback: Call fastest active Gemini Flash model (strict timeout for Vercel 10s limit)
     const apiKey = process.env.GEMINI_API_KEY || '';
     let geminiErr = '';
     if (apiKey && (frontBase64 || backBase64)) {
@@ -50,56 +95,10 @@ export async function POST(req: NextRequest) {
           } else {
             geminiErr = `${att.model} HTTP ${gRes.status}`;
           }
-        } catch (e) {
+        } catch {
           geminiErr = `${att.model} timeout/err`;
         }
       }
-    }
-
-    // 2. Fallback A: Free OpenLibrary ISBN lookup (fast & covers Indian/International editions)
-    if (isbnHint) {
-      try {
-        const oRes = await fetch(
-          `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbnHint)}&format=json&jscmd=data`,
-          { signal: AbortSignal.timeout(2500) }
-        );
-        if (oRes.ok) {
-          const oData = await oRes.json();
-          const oInfo = oData?.[`ISBN:${isbnHint}`];
-          if (oInfo) {
-            return NextResponse.json({
-              ok: true,
-              source: 'openlibrary-isbn',
-              title: oInfo.title || '',
-              author: (oInfo.authors || []).map((a: { name?: string }) => a.name).filter(Boolean).join(', '),
-              subject: (oInfo.subjects || []).slice(0, 3).map((s: { name?: string }) => s.name).filter(Boolean).join(', '),
-              isbn: isbnHint
-            });
-          }
-        }
-      } catch {}
-
-      // 3. Fallback B: Free Google Books ISBN lookup
-      try {
-        const bRes = await fetch(
-          `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbnHint)}`,
-          { signal: AbortSignal.timeout(2500) }
-        );
-        if (bRes.ok) {
-          const bData = await bRes.json();
-          const info = bData?.items?.[0]?.volumeInfo;
-          if (info) {
-            return NextResponse.json({
-              ok: true,
-              source: 'google-books-isbn',
-              title: info.title || '',
-              author: (info.authors || []).join(', '),
-              subject: (info.categories || []).join(', '),
-              isbn: isbnHint
-            });
-          }
-        }
-      } catch {}
     }
 
     return NextResponse.json({
