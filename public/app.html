@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.54</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.56</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -495,6 +495,50 @@
           <h2 class="text-base font-semibold text-slate-900 mb-2">Library Summary</h2>
           <p id="ownSummaryText" class="text-xs text-slate-600 leading-relaxed"></p>
         </div>
+
+        <!-- Book Bank Policy & Defaults (Owner/Admin Editable) -->
+        <div id="boBookBankSettingsCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">🏦 Book Bank Rules &amp; Security Deposit Defaults</h3>
+              <p class="text-[11px] text-slate-500">In-Premises Only • Auto-block expiry, 2-hr cooldown, 50% security threshold &amp; 4th-warning auto-cancel.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 cursor-pointer">
+              <input id="bbEnabled" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Enable Book Bank
+            </label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-[11px]">
+            <div>
+              <label for="bbInitSecurity" class="block text-slate-600 mb-0.5">Initial Security (₹)</label>
+              <input id="bbInitSecurity" type="number" min="0" value="500" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="bbMinPct" class="block text-slate-600 mb-0.5">Min Threshold (%)</label>
+              <input id="bbMinPct" type="number" min="10" max="90" value="50" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="bbBlockMins" class="block text-slate-600 mb-0.5">Block Expiry (min)</label>
+              <input id="bbBlockMins" type="number" min="5" value="15" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="bbCooldownMins" class="block text-slate-600 mb-0.5">Re-Block Wait (min)</label>
+              <input id="bbCooldownMins" type="number" min="15" value="120" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="bbDailyFine" class="block text-slate-600 mb-0.5">Late Fine/Day (₹)</label>
+              <input id="bbDailyFine" type="number" min="0" value="5" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="bbMaxWarnings" class="block text-slate-600 mb-0.5">Max Warnings (&gt;3 cancel)</label>
+              <input id="bbMaxWarnings" type="number" min="1" value="3" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="bbSaveRulesBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Book Bank Rules</button>
+          </div>
+        </div>
+
       </section>
 
       <!-- OWNER: PROFILE, LOGO & THEME -->
@@ -1819,48 +1863,12 @@
       <section id="sec-bo-books" class="main-section hidden space-y-5 pb-20">
         <div id="boBooksKpiStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center"></div>
 
-        <!-- Book Bank Policy & Defaults (Owner/Admin Editable) -->
-        <div id="boBookBankSettingsCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">🏦 Book Bank Rules &amp; Security Deposit Defaults</h3>
-              <p class="text-[11px] text-slate-500">In-Premises Only • Auto-block expiry, 2-hr cooldown, 50% security threshold &amp; 4th-warning auto-cancel.</p>
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 cursor-pointer">
-              <input id="bbEnabled" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
-              Enable Book Bank
-            </label>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">📷 Front Desk Barcode Return</h3>
+            <p class="text-[11px] text-slate-500">Book Bank rules are managed in Owner Portal. Scan student's returned book barcode here.</p>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-[11px]">
-            <div>
-              <label for="bbInitSecurity" class="block text-slate-600 mb-0.5">Initial Security (₹)</label>
-              <input id="bbInitSecurity" type="number" min="0" value="500" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label for="bbMinPct" class="block text-slate-600 mb-0.5">Min Threshold (%)</label>
-              <input id="bbMinPct" type="number" min="10" max="90" value="50" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label for="bbBlockMins" class="block text-slate-600 mb-0.5">Block Expiry (min)</label>
-              <input id="bbBlockMins" type="number" min="5" value="15" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label for="bbCooldownMins" class="block text-slate-600 mb-0.5">Re-Block Wait (min)</label>
-              <input id="bbCooldownMins" type="number" min="15" value="120" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label for="bbDailyFine" class="block text-slate-600 mb-0.5">Late Fine/Day (₹)</label>
-              <input id="bbDailyFine" type="number" min="0" value="5" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label for="bbMaxWarnings" class="block text-slate-600 mb-0.5">Max Warnings (&gt;3 cancel)</label>
-              <input id="bbMaxWarnings" type="number" min="1" value="3" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button id="boScanReturnBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📷 Scan Barcode to Return Book (Front Desk)</button>
-            <button id="bbSaveRulesBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Book Bank Rules</button>
-          </div>
+          <button id="boScanReturnBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📷 Scan Barcode to Return Book</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1898,20 +1906,28 @@
                 <label for="bkTitle" class="block text-[11px] font-medium text-slate-600 mb-1">Book Title *</label>
                 <input id="bkTitle" type="text" required placeholder="e.g. Indian Polity — M. Laxmikanth" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label for="bkAuthor" class="block text-[11px] font-medium text-slate-600 mb-1">Author / Publisher</label>
-                  <input id="bkAuthor" type="text" placeholder="e.g. McGraw Hill" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                  <label for="bkAuthor" class="block text-[11px] font-medium text-slate-600 mb-1">Author</label>
+                  <input id="bkAuthor" type="text" placeholder="e.g. Cormen" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkEdition" class="block text-[11px] font-medium text-slate-600 mb-1">Edition</label>
+                  <input id="bkEdition" type="text" placeholder="e.g. 2nd Ed" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
                 </div>
                 <div>
                   <label for="bkSubject" class="block text-[11px] font-medium text-slate-600 mb-1">Subject / Exam</label>
-                  <input id="bkSubject" type="text" placeholder="e.g. SSB / UPSC / NEET" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                  <input id="bkSubject" type="text" placeholder="e.g. SSB / UPSC" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
                 </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <div class="sm:col-span-2">
-                  <label for="bkCode" class="block text-[11px] font-medium text-slate-600 mb-1">Barcode / ISBN</label>
+                <div>
+                  <label for="bkCode" class="block text-[11px] font-medium text-slate-600 mb-1">ISBN</label>
                   <input id="bkCode" type="text" placeholder="978..." class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="bkBarcode" class="block text-[11px] font-medium text-slate-600 mb-1">Lib Barcode</label>
+                  <input id="bkBarcode" type="text" placeholder="LIB-001" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
                 </div>
                 <div>
                   <label for="bkPrice" class="block text-[11px] font-medium text-slate-600 mb-1">Price (₹)</label>
@@ -1919,7 +1935,7 @@
                 </div>
                 <div>
                   <label for="bkCopies" class="block text-[11px] font-medium text-slate-600 mb-1">Copies</label>
-                  <input id="bkCopies" type="number" min="1" value="2" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
+                  <input id="bkCopies" type="number" min="1" value="1" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs" />
                 </div>
                 <div>
                   <label for="bkDailyFine" class="block text-[11px] font-medium text-slate-600 mb-1">Fine/Day</label>
@@ -2609,6 +2625,7 @@
         <input id="bcManualCodeInput" type="text" placeholder="Or enter Barcode / ISBN" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
         <button id="bcManualSubmitBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Submit</button>
       </div>
+      <div id="bcChoiceList" class="hidden space-y-1.5 max-h-40 overflow-y-auto"></div>
       <p id="bcActionStatus" class="text-[11px] text-center text-slate-600"></p>
     </div>
   </div>
@@ -2733,6 +2750,11 @@
     const SB_URL = 'https://roaafosuzotovuokbcbp.supabase.co';
     const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvYWFmb3N1em90b3Z1b2tiY2JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDQ5NDYsImV4cCI6MjExMTcyMDk0Nn0.uavF2K6FHu3bH99GqVQE_JqCFsPLn1Ye36ZQK3K6raQ';
     let sbClient = null;
+    let activeBookCatTab = 'active';
+    let activeIncidentIssueId = null;
+    let bkFrontB64 = '';
+    let bkBackB64 = '';
+    let bkIsbnHint = '';
 
     const OWNER_MODULES = [
       { key: 'seats_map', label: 'Seat Map & Daily Operations' },
@@ -7385,8 +7407,6 @@
     applyUiLanguage(savedUiLang);
 
     // --- v3.54: Book Bank, Security Deposit, 15m Block + 2h Cooldown, Barcode Issue/Return, Lost/Damaged, Exam Guide & Alumni ---
-    let activeBookCatTab = 'active';
-    let activeIncidentIssueId = null;
 
     function getBookBankRules(ws) {
       if (!ws.bookBankRules) {
@@ -7500,11 +7520,11 @@
                   ${b.backThumb ? `<img src="${b.backThumb}" alt="Back" class="w-10 h-14 object-cover rounded border border-slate-200 shrink-0" />` : ''}
                   <div class="min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-1">
-                      <p class="text-xs font-bold text-slate-900 truncate">${esc(b.title)}</p>
+                      <p class="text-xs font-bold text-slate-900 truncate">${esc(b.title)}${b.edition ? ' (' + esc(b.edition) + ')' : ''}</p>
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.availableCopies > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${b.availableCopies}/${b.totalCopies}</span>
                     </div>
                     <p class="text-[11px] text-slate-500">${esc(b.author || 'General')} &bull; ${esc(b.subject || 'All Exams')}</p>
-                    <p class="text-[10px] text-slate-500">${b.code ? 'ISBN: ' + esc(b.code) + ' &bull; ' : ''}${b.price ? '₹' + b.price + ' &bull; ' : ''}Fine ₹${b.dailyFine || 5}/d</p>
+                    <p class="text-[10px] text-slate-500">${(b.isbn || b.code) ? 'ISBN: ' + esc(b.isbn || b.code) + ' &bull; ' : ''}${b.barcode ? 'Barcode: ' + esc(b.barcode) + ' &bull; ' : ''}${b.price ? '₹' + b.price + ' &bull; ' : ''}Fine ₹${b.dailyFine || 5}/d</p>
                   </div>
                 </div>
               </div>
@@ -7637,7 +7657,7 @@
                 ${b.frontThumb ? `<img src="${b.frontThumb}" alt="Front" class="w-9 h-12 object-cover rounded border border-slate-200 shrink-0" />` : ''}
                 ${b.backThumb ? `<img src="${b.backThumb}" alt="Back" class="w-9 h-12 object-cover rounded border border-slate-200 shrink-0" />` : ''}
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold text-slate-900 truncate">${esc(b.title)}</p>
+                  <p class="font-bold text-slate-900 truncate">${esc(b.title)}${b.edition ? ' (' + esc(b.edition) + ')' : ''}</p>
                   <p class="text-[10px] text-slate-500">${esc(b.author || '')} &bull; ${esc(b.subject || 'General')} ${b.price ? '&bull; ₹' + b.price : ''}</p>
                   <p class="text-[10px] text-amber-600 font-semibold">${avg ? `★ ${avg} (${ratings.length})` : 'No ratings yet'} &bull; <span class="text-emerald-700">${b.availableCopies} avail.</span></p>
                 </div>
@@ -7734,30 +7754,53 @@
       if (!ws.books) ws.books = [];
       const copies = Math.max(1, Number(document.getElementById('bkCopies').value) || 1);
       const title = document.getElementById('bkTitle').value.trim();
+      const edition = document.getElementById('bkEdition')?.value.trim() || '';
+      const isbn = document.getElementById('bkCode').value.trim();
+      const barcode = document.getElementById('bkBarcode')?.value.trim() || '';
+      const price = Math.max(0, Number(document.getElementById('bkPrice')?.value) || 0);
       const frontThumb = await makeSmallThumb(bkFrontB64, 400);
       const backThumb = await makeSmallThumb(bkBackB64, 400);
-      ws.books.unshift({
-        id: 'bk_' + Date.now(),
-        title,
-        author: document.getElementById('bkAuthor').value.trim(),
-        subject: document.getElementById('bkSubject').value.trim(),
-        code: document.getElementById('bkCode').value.trim(),
-        price: Math.max(0, Number(document.getElementById('bkPrice')?.value) || 0),
-        frontThumb,
-        backThumb,
-        totalCopies: copies,
-        availableCopies: copies,
-        maxDays: Math.max(1, Number(document.getElementById('bkMaxDays')?.value) || 1),
-        dailyFine: Math.max(0, Number(document.getElementById('bkDailyFine').value) || 5)
-      });
+
+      const existing = ws.books.find((b) =>
+        (barcode && b.barcode && b.barcode.toLowerCase() === barcode.toLowerCase()) ||
+        (isbn && (b.isbn || b.code) === isbn && (b.edition || '').toLowerCase() === edition.toLowerCase() && Number(b.price || 0) === price)
+      );
+
+      if (existing) {
+        existing.totalCopies = (Number(existing.totalCopies) || 0) + copies;
+        existing.availableCopies = (Number(existing.availableCopies) || 0) + copies;
+        if (frontThumb && !existing.frontThumb) existing.frontThumb = frontThumb;
+        if (backThumb && !existing.backThumb) existing.backThumb = backThumb;
+        logAudit(ws, 'Book Copies Added', `+${copies} to ${existing.title} (${existing.edition || 'Std'} • ₹${existing.price || 0})`);
+        showToast(`+${copies} copies added to "${existing.title}" (Total: ${existing.totalCopies})`);
+      } else {
+        ws.books.unshift({
+          id: 'bk_' + Date.now(),
+          title,
+          edition,
+          author: document.getElementById('bkAuthor').value.trim(),
+          subject: document.getElementById('bkSubject').value.trim(),
+          isbn,
+          barcode: barcode || ('BK-' + String(ws.books.length + 1).padStart(3, '0')),
+          code: isbn || barcode,
+          price,
+          frontThumb,
+          backThumb,
+          totalCopies: copies,
+          availableCopies: copies,
+          maxDays: Math.max(1, Number(document.getElementById('bkMaxDays')?.value) || 1),
+          dailyFine: Math.max(0, Number(document.getElementById('bkDailyFine').value) || 5)
+        });
+        logAudit(ws, 'Book Added', `${title} (${edition || 'Std'} • ₹${price} • ${copies} copies)`);
+        showToast(`Added "${title}" (${copies} copies)`);
+      }
+
       bkFrontB64 = ''; bkBackB64 = ''; bkIsbnHint = '';
-      logAudit(ws, 'Book Added', `${title} (${copies} copies)`);
       saveState();
       e.target.reset();
-      document.getElementById('bkCopies').value = '2';
+      document.getElementById('bkCopies').value = '1';
       document.getElementById('bkDailyFine').value = '5';
       renderBranchOps();
-      showToast(`Added "${title}"`);
     });
 
     document.getElementById('boIssueBookForm')?.addEventListener('submit', (e) => {
@@ -7971,17 +8014,10 @@
       document.getElementById('barcodeActionModal')?.classList.add('hidden');
     }
 
-    function handleBarcodeActionCode(rawCode) {
-      const code = String(rawCode || '').trim();
-      if (!code) return;
+    function executeBarcodeBookAction(bk) {
       const ws = getWorkspace();
       const rules = getBookBankRules(ws);
       cleanupExpiredBookBlocks(ws);
-      const bk = (ws.books || []).find((b) => (b.code || '').toLowerCase() === code.toLowerCase());
-      if (!bk) {
-        document.getElementById('bcActionStatus').textContent = `No book matched barcode "${code}"`;
-        return;
-      }
       if (bcMode === 'return') {
         const iss = (ws.bookIssues || []).find((i) => i.bookId === bk.id && i.status === 'Issued');
         if (!iss) { document.getElementById('bcActionStatus').textContent = `"${bk.title}" is not currently issued.`; return; }
@@ -7999,7 +8035,7 @@
       } else {
         const stu = getActiveStudent(ws);
         if (!stu) return;
-        if (stu.bookBankStatus === 'cancelled') { document.getElementById('bcActionStatus').textContent = 'Book Bank cancelled (4+ warnings).'; return; }
+        if (stu.bookBankStatus === 'cancelled') { document.getElementById('bcActionStatus').textContent = 'Book Bank cancelled (exceeded max warnings).'; return; }
         if (stu.bookBankStatus !== 'active') { document.getElementById('bcActionStatus').textContent = 'Click "Avail Book Bank" first.'; return; }
         const otherBlk = (ws.bookBlocks || []).find((bl) => bl.bookId === bk.id && bl.studentId !== stu.id && bl.status === 'Active');
         if (otherBlk && bk.availableCopies <= 1) {
@@ -8007,19 +8043,53 @@
           document.getElementById('bcActionStatus').textContent = `Book already reserved! Kindly check after ${leftM} min(s).`;
           return;
         }
-        if (bk.availableCopies <= 0) { document.getElementById('bcActionStatus').textContent = 'Book out of stock.'; return; }
+        if (bk.availableCopies <= 0) { document.getElementById('bcActionStatus').textContent = 'Selected edition is out of stock.'; return; }
         const myBlk = (ws.bookBlocks || []).find((bl) => bl.bookId === bk.id && bl.studentId === stu.id && bl.status === 'Active');
         if (myBlk) myBlk.status = 'Converted';
         bk.availableCopies -= 1;
         if (!ws.bookIssues) ws.bookIssues = [];
         ws.bookIssues.unshift({
-          id: 'bi_' + Date.now(), bookId: bk.id, bookTitle: bk.title, studentId: stu.id, studentName: stu.name,
+          id: 'bi_' + Date.now(), bookId: bk.id, bookTitle: bk.title + (bk.edition ? ` (${bk.edition})` : ''), studentId: stu.id, studentName: stu.name,
           issuedAt: new Date().toISOString().slice(0, 10), dueDate: new Date().toISOString().slice(0, 10),
           returnedAt: null, fineAmount: 0, status: 'Issued'
         });
-        logAudit(ws, 'Barcode Book Issue', `${bk.title} scanned & issued by ${stu.name}`);
+        logAudit(ws, 'Barcode Book Issue', `${bk.title} (${bk.edition || 'Std'} • ₹${bk.price || 0}) scanned & issued by ${stu.name}`);
         saveState(); renderAll(); stopBarcodeActionModal();
-        showToast(`✅ Issued "${bk.title}" to ${stu.name}!`);
+        showToast(`✅ Issued "${bk.title}${bk.edition ? ' (' + bk.edition + ')' : ''}"!`);
+      }
+    }
+
+    function handleBarcodeActionCode(rawCode) {
+      const code = String(rawCode || '').trim().toLowerCase();
+      if (!code) return;
+      const ws = getWorkspace();
+      cleanupExpiredBookBlocks(ws);
+      const matches = (ws.books || []).filter((b) =>
+        (b.barcode || '').toLowerCase() === code ||
+        (b.isbn || '').toLowerCase() === code ||
+        (b.code || '').toLowerCase() === code
+      );
+      const choiceEl = document.getElementById('bcChoiceList');
+      if (!matches.length) {
+        if (choiceEl) choiceEl.classList.add('hidden');
+        document.getElementById('bcActionStatus').textContent = `No book matched barcode/ISBN "${rawCode}"`;
+        return;
+      }
+      if (matches.length === 1) {
+        if (choiceEl) choiceEl.classList.add('hidden');
+        executeBarcodeBookAction(matches[0]);
+        return;
+      }
+      if (bcTimer) { clearInterval(bcTimer); bcTimer = null; }
+      document.getElementById('bcActionStatus').textContent = 'Multiple editions/prices found — select one:';
+      if (choiceEl) {
+        choiceEl.innerHTML = matches.map((m) => `
+          <button type="button" data-bc-pick="${esc(m.id)}" class="w-full text-left rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 p-2 text-[11px] flex items-center justify-between">
+            <span><strong>${esc(m.title)}</strong> (${esc(m.edition || 'Standard')} • ₹${m.price || 0})</span>
+            <span class="font-bold text-indigo-700">${m.availableCopies} avail.</span>
+          </button>
+        `).join('');
+        choiceEl.classList.remove('hidden');
       }
     }
 
@@ -8052,6 +8122,7 @@
     document.getElementById('boScanReturnBtn')?.addEventListener('click', () => openBarcodeActionModal('return'));
     document.getElementById('bcActionCloseBtn')?.addEventListener('click', stopBarcodeActionModal);
     document.getElementById('bcManualSubmitBtn')?.addEventListener('click', () => handleBarcodeActionCode(document.getElementById('bcManualCodeInput').value));
+    document.getElementById('bcChoiceList')?.addEventListener('click', (e) => { const btn = e.target.closest('button[data-bc-pick]'); if (!btn) return; const bk = (getWorkspace().books || []).find((b) => b.id === btn.getAttribute('data-bc-pick')); if (bk) executeBarcodeBookAction(bk); });
 
     document.getElementById('stuSuggestBookBtn')?.addEventListener('click', () => document.getElementById('stuSuggestBookModal')?.classList.remove('hidden'));
     document.getElementById('ssbCloseBtn')?.addEventListener('click', () => document.getElementById('stuSuggestBookModal')?.classList.add('hidden'));
@@ -8106,9 +8177,6 @@
     });
 
     // --- v3.47+: Auto-Capture Book Front/Back Cover Camera & AI Scan ---
-    let bkFrontB64 = '';
-    let bkBackB64 = '';
-    let bkIsbnHint = '';
 
     function compressCoverImage(file, maxDim = 800, quality = 0.72) {
       return new Promise((resolve) => {
@@ -8343,6 +8411,7 @@
           if (data.subject) document.getElementById('bkSubject').value = data.subject;
           if (data.isbn) document.getElementById('bkCode').value = data.isbn;
           if (data.price && document.getElementById('bkPrice')) document.getElementById('bkPrice').value = String(data.price).replace(/[^0-9.]/g, '');
+          if (data.edition && document.getElementById('bkEdition')) document.getElementById('bkEdition').value = data.edition;
           const msg = `✨ Auto-filled from ${data.source}!`;
           if (statusEl) { statusEl.textContent = msg; statusEl.className = 'text-[11px] font-medium text-center rounded-lg px-2 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700'; }
           showToast(msg);
@@ -8362,7 +8431,7 @@
       }
     });
 
-    renderAll();
+    try { renderAll(); } catch (e) { console.error(e); }
     initSupabase();
   </script>
 </body>
