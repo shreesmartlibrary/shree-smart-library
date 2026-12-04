@@ -47,8 +47,21 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
-  <!-- Top Header Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <!-- Fail-Closed Boot Guard Overlay (Visible until verified session or Login Gate) -->
+  <div id="bootGuardOverlay" class="fixed inset-0 z-40 bg-slate-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-3 shadow-lg border border-slate-200">
+      <img src="/icon-192.png" alt="KailashaTech Library" class="w-12 h-12 rounded-xl mx-auto border border-slate-200" />
+      <h2 id="bootGuardTitle" class="text-base font-bold text-slate-900">KailashaTech Library</h2>
+      <p id="bootGuardMsg" class="text-xs text-slate-500">Connecting securely...</p>
+      <div id="bootGuardErrBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 space-y-2">
+        <p id="bootGuardCode" class="text-xs font-mono font-bold text-rose-800">Ref: KT-ERR-201</p>
+        <button type="button" onclick="window.location.reload()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header Bar (Fail-Closed Hidden by Default) -->
+  <header id="appHeader" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 flex-1 min-w-0">
         <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
@@ -95,7 +108,7 @@
     </div>
   </header>
 
-  <div class="flex flex-1 relative">
+  <div id="appMainWrap" class="hidden flex flex-1 relative">
     <!-- Left Sidebar Menu -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-16 lg:top-0 z-20 w-64 bg-white border-r border-slate-200 p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between">
       <div>
@@ -222,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.60</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.62</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2790,6 +2803,65 @@
 
   <script>
     const STORAGE_KEY = 'shree_smart_library_saas_step2_v1';
+    // --- v3.61: Missing Helpers Audit Fix (syncWaApiUi, switchOpPill, startSrHoldTimer, haversineMeters) ---
+    const OP_PILL_ORDER = ['basic', 'media', 'payments', 'policies', 'gmb', 'stufields'];
+    const OP_NEXT_LABELS = {
+      basic: 'Save & Next: Logo & QR →',
+      media: 'Save & Next: Payments →',
+      payments: 'Save & Next: Policies →',
+      policies: 'Save & Next: Google Business →',
+      gmb: 'Save & Next: Student Fields →',
+      stufields: 'Save & Go to Branches →'
+    };
+    let activeOpPill = 'basic';
+    let srHoldInterval = null;
+
+    function switchOpPill(pillKey) {
+      if (!OP_PILL_ORDER.includes(pillKey)) pillKey = 'basic';
+      activeOpPill = pillKey;
+      document.querySelectorAll('.op-pill-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('op-pill-' + pillKey)?.classList.remove('hidden');
+      document.querySelectorAll('.op-pill-btn').forEach((b) => {
+        const active = b.getAttribute('data-op-pill') === pillKey;
+        b.className = active
+          ? 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
+          : 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      const btn = document.getElementById('saveProfileBtn');
+      if (btn && OP_NEXT_LABELS[pillKey]) btn.textContent = OP_NEXT_LABELS[pillKey];
+    }
+
+    function syncWaApiUi(p) {
+      const mode = document.getElementById('opWaMode')?.value || p?.waMode || 'free_manual';
+      document.getElementById('opWaApiFields')?.classList.toggle('hidden', mode === 'free_manual');
+    }
+
+    function startSrHoldTimer(seconds) {
+      if (srHoldInterval) clearInterval(srHoldInterval);
+      let rem = Math.max(0, Number(seconds) || 900);
+      const tick = () => {
+        const el = document.getElementById('srHoldTimer');
+        if (el) {
+          const m = String(Math.floor(rem / 60)).padStart(2, '0');
+          const s = String(rem % 60).padStart(2, '0');
+          el.textContent = `${m}:${s}`;
+        }
+        if (rem <= 0) { clearInterval(srHoldInterval); srHoldInterval = null; return; }
+        rem--;
+      };
+      tick();
+      srHoldInterval = setInterval(tick, 1000);
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     // --- v3.60: Global Runtime Error Logger & Crash Isolation ---
     const ERR_LOG_KEY = 'kailasha_error_logs';
     function getErrorLogs() {
@@ -2800,7 +2872,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.60',
+          release: 'v3.62',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -2812,8 +2884,35 @@
         if (typeof state === 'object' && state) { state.errorLogs = logs.slice(0, 25); }
       } catch {}
     }
+
+    // --- v3.62: Fail-Closed Boot Guard & KT-ERR-XXX Diagnostic Codes ---
+    let bootCompleted = false;
+    function revealAppShell() {
+      document.getElementById('bootGuardOverlay')?.classList.add('hidden');
+      document.getElementById('appHeader')?.classList.remove('hidden');
+      document.getElementById('appMainWrap')?.classList.remove('hidden');
+    }
+    function showBootError(code, detail) {
+      recordSystemError(code || 'KT-ERR-201', detail);
+      if (bootCompleted) return;
+      document.getElementById('appHeader')?.classList.add('hidden');
+      document.getElementById('appMainWrap')?.classList.add('hidden');
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+      const ov = document.getElementById('bootGuardOverlay');
+      if (ov) ov.classList.remove('hidden');
+      const t = document.getElementById('bootGuardTitle');
+      const m = document.getElementById('bootGuardMsg');
+      const b = document.getElementById('bootGuardErrBox');
+      const c = document.getElementById('bootGuardCode');
+      if (t) t.textContent = '⚠️ Temporary Service Interruption';
+      if (m) m.textContent = 'Please try again in a few moments or contact support.';
+      if (c) c.textContent = `Reference Code: ${code || 'KT-ERR-201'}`;
+      if (b) b.classList.remove('hidden');
+    }
+
     window.addEventListener('error', (ev) => {
       recordSystemError('JS Error', ev.error || ev.message, `${ev.filename || ''}:${ev.lineno || 0}:${ev.colno || 0}`);
+      if (!bootCompleted) showBootError('KT-ERR-201', ev.error || ev.message);
     });
     window.addEventListener('unhandledrejection', (ev) => {
       recordSystemError('Promise Rejection', ev.reason);
@@ -3012,6 +3111,7 @@
     async function initSupabase() {
       const badge = document.getElementById('sbBadge');
       try {
+        if (!window.supabase) { recordSystemError('KT-ERR-101', 'Supabase SDK missing'); throw new Error('KT-ERR-101'); }
         sbClient = window.supabase.createClient(SB_URL, SB_KEY);
         const { data, error } = await sbClient.from('app_state').select('payload').eq('id', 'saas_platform_v2').maybeSingle();
         if (error) throw error;
@@ -3034,6 +3134,7 @@
         badge.textContent = 'Supabase Connected';
         badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } catch (e) {
+        recordSystemError(String(e?.message || '').includes('KT-ERR-101') ? 'KT-ERR-101' : 'KT-ERR-102', e);
         sbClient = null;
         badge.textContent = 'Local Mode';
         badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
@@ -7759,6 +7860,7 @@
     }
 
     function openMandatoryLoginGate(allowClose) {
+      document.getElementById('bootGuardOverlay')?.classList.add('hidden');
       const ov = document.getElementById('loginGateOverlay');
       if (!ov) return;
       document.getElementById('lgStep1')?.classList.remove('hidden');
@@ -7771,6 +7873,7 @@
     }
 
     function completeLoginSession(sess, portalOverride) {
+      revealAppShell();
       activeAuthSession = sess;
       try { localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(sess)); } catch {}
       if (sess.libId) activeLibId = sess.libId;
@@ -7797,6 +7900,7 @@
     }
 
     function openLibraryForSelfReg(libId) {
+      revealAppShell();
       activeLibId = libId;
       document.getElementById('loginGateOverlay')?.classList.add('hidden');
       setPortal('student');
@@ -7980,8 +8084,14 @@
       showToast('Error logs cleared');
     });
 
-    try { ensureDemoLibrarySeeded(); } catch (e) { recordSystemError('DemoSeed', e); }
-    try { renderAll(); } catch (e) { recordSystemError('StartupRender', e); }
+
+    document.querySelectorAll('.op-pill-btn').forEach((b) => {
+      b.addEventListener('click', () => switchOpPill(b.getAttribute('data-op-pill')));
+    });
+    document.getElementById('opWaMode')?.addEventListener('change', () => syncWaApiUi(getWorkspace().profile));
+
+    try { ensureDemoLibrarySeeded(); } catch (e) { showBootError('KT-ERR-201', e); }
+    try { renderAll(); } catch (e) { showBootError('KT-ERR-201', e); }
     if (urlLib) {
       const mId = Object.keys(state.workspaces).find((id) => (state.workspaces[id]?.profile?.libCode || '').toLowerCase() === urlLib.toLowerCase());
       if (mId) openLibraryForSelfReg(mId);
@@ -7991,6 +8101,7 @@
       openMandatoryLoginGate(false);
     }
     syncSessionHeaderUi();
+    bootCompleted = true;
     initSupabase();
   </script>
 </body>
