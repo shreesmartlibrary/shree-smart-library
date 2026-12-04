@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.57</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.58</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -264,18 +264,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-slate-900">🔒 Production Email Magic Link / OTP Login Lock</p>
-            <p class="text-[11px] text-slate-500">Turn ON before public launch to hide the top portal switcher and require Email OTP login.</p>
-          </div>
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 cursor-pointer bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-            <input id="saOtpLockToggle" type="checkbox" class="rounded text-indigo-600" />
-            <span>Require OTP Lock</span>
-          </label>
-        </div>
-
-        <h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
+<h2 class="text-base font-semibold text-slate-900">Active Library Tenants</h2>
               <p class="text-xs text-slate-500">Click "Open Owner Setup" on any library to configure its branches, zones &amp; plans.</p>
             </div>
             <button type="button" data-jump="libraries" class="jump-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800">
@@ -7679,6 +7668,204 @@
     });
 
 
+
+    // --- v3.58: Mandatory Login Gate (No Bypass Toggle) ---
+    const AUTH_STORE_KEY = 'kailasha_auth_session';
+    let activeAuthSession = null;
+    try { activeAuthSession = JSON.parse(localStorage.getItem(AUTH_STORE_KEY) || 'null'); } catch {}
+    let pendingLoginMatch = null;
+    const urlLib = new URLSearchParams(window.location.search).get('lib') || '';
+
+    function setLgStatus(msg, isErr) {
+      const el = document.getElementById('lgStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-[11px] font-medium rounded-xl px-3 py-2 border ${isErr ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`;
+      el.classList.remove('hidden');
+    }
+
+    function resolveEmailAccess(rawEmail) {
+      const em = String(rawEmail || '').trim().toLowerCase();
+      if (!em) return null;
+      if (em === 'gaurav6152@gmail.com' || em === 'kailashatech01@gmail.com') {
+        return { email: em, role: 'super_overall', overallAccess: true, label: 'Overall Admin', ownedLibs: state.libraries };
+      }
+      const ownedLibs = state.libraries.filter((l) => {
+        const p = state.workspaces[l.id]?.profile || {};
+        return [l.ownerEmail, p.ownerEmail, p.email, p.libraryEmail].some((x) => String(x || '').trim().toLowerCase() === em);
+      });
+      if (ownedLibs.length) {
+        return { email: em, role: 'owner', label: ownedLibs[0].ownerName || 'Library Owner', ownedLibs };
+      }
+      for (const l of state.libraries) {
+        const ws = state.workspaces[l.id];
+        const stf = (ws?.staff || []).find((s) => String(s.email || '').trim().toLowerCase() === em && s.status !== 'Inactive');
+        if (stf) return { email: em, role: 'branch', label: stf.name, libId: l.id, staff: stf };
+      }
+      for (const l of state.libraries) {
+        const ws = state.workspaces[l.id];
+        const stu = (ws?.students || []).find((s) => String(s.email || '').trim().toLowerCase() === em);
+        if (stu) return { email: em, role: 'student', label: stu.name, libId: l.id, student: stu };
+      }
+      return null;
+    }
+
+    function openMandatoryLoginGate(allowClose) {
+      const ov = document.getElementById('loginGateOverlay');
+      if (!ov) return;
+      document.getElementById('lgStep1')?.classList.remove('hidden');
+      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
+      document.getElementById('lgOwnerSelectScreen')?.classList.add('hidden');
+      document.getElementById('lgOtpBox')?.classList.add('hidden');
+      document.getElementById('lgStatusMsg')?.classList.add('hidden');
+      document.getElementById('lgCloseBtn')?.classList.toggle('hidden', !allowClose);
+      ov.classList.remove('hidden');
+    }
+
+    function completeLoginSession(sess, portalOverride) {
+      activeAuthSession = sess;
+      try { localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(sess)); } catch {}
+      if (sess.libId) activeLibId = sess.libId;
+      if (sess.student?.id) activeStudentId = sess.student.id;
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+      const targetPortal = portalOverride || (sess.role === 'super_overall' ? 'super' : sess.role);
+      setPortal(targetPortal);
+      syncSessionHeaderUi();
+    }
+
+    function syncSessionHeaderUi() {
+      const loginBtn = document.getElementById('openLoginBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const badge = document.getElementById('hdrSessionBadge');
+      const sw = document.getElementById('portalSwitch');
+      const loggedIn = !!(activeAuthSession && activeAuthSession.email);
+      if (loginBtn) loginBtn.classList.toggle('hidden', loggedIn);
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !loggedIn);
+      if (badge) {
+        badge.classList.toggle('hidden', !loggedIn);
+        if (loggedIn) badge.textContent = `${activeAuthSession.label || activeAuthSession.email} • ${activeAuthSession.roleLabel || activeAuthSession.role}`;
+      }
+      if (sw) sw.classList.toggle('hidden', !(activeAuthSession && activeAuthSession.overallAccess));
+    }
+
+    function openLibraryForSelfReg(libId) {
+      activeLibId = libId;
+      document.getElementById('loginGateOverlay')?.classList.add('hidden');
+      setPortal('student');
+      switchSection('stu-seats');
+    }
+
+    async function handleSupabaseMagicLinkSession() {
+      if (!sbClient) return;
+      try {
+        const { data } = await sbClient.auth.getSession();
+        const em = data?.session?.user?.email?.trim().toLowerCase();
+        if (!em) return;
+        if (window.location.hash && window.location.hash.includes('access_token')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        if (activeAuthSession && activeAuthSession.email === em) return;
+        const match = resolveEmailAccess(em);
+        if (!match) return;
+        if (match.role === 'super_overall' || (match.role === 'owner' && (match.ownedLibs.length > 1 || true))) {
+          pendingLoginMatch = match;
+          showOwnerSelectScreen(match);
+        } else {
+          completeLoginSession(match);
+        }
+      } catch {}
+    }
+
+    function showOwnerSelectScreen(match) {
+      pendingLoginMatch = match;
+      document.getElementById('lgStep1')?.classList.add('hidden');
+      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
+      document.getElementById('lgOwnerSelectScreen')?.classList.remove('hidden');
+      document.getElementById('loginGateOverlay')?.classList.remove('hidden');
+      const libs = match.ownedLibs || state.libraries;
+      const multiWrap = document.getElementById('lgMultiLibWrap');
+      const multiSel = document.getElementById('lgMultiLibSelect');
+      const singleTitle = document.getElementById('lgSingleLibName');
+      const badgeEl = document.getElementById('lgSelScreenBadge');
+      if (badgeEl) badgeEl.textContent = match.overallAccess ? 'Overall Platform Admin' : 'Verified Library Owner';
+      if (libs.length > 1 && multiWrap && multiSel) {
+        multiWrap.classList.remove('hidden');
+        multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+        if (singleTitle) singleTitle.textContent = `${libs.length} Libraries Available`;
+      } else if (libs.length === 1) {
+        if (multiWrap) multiWrap.classList.add('hidden');
+        if (singleTitle) singleTitle.textContent = libs[0].name;
+      }
+      const roleSel = document.getElementById('lgOwnerPortalRole');
+      if (roleSel && match.overallAccess && !roleSel.querySelector('option[value="super"]')) {
+        roleSel.insertAdjacentHTML('afterbegin', '<option value="super">Login as Super Admin (Overall Access)</option>');
+        roleSel.value = 'super';
+      }
+    }
+
+    document.getElementById('openLoginBtn')?.addEventListener('click', () => openMandatoryLoginGate(!!activeAuthSession));
+    document.getElementById('lgCloseBtn')?.addEventListener('click', () => {
+      if (activeAuthSession) document.getElementById('loginGateOverlay')?.classList.add('hidden');
+    });
+    document.getElementById('lgBackToLoginBtn')?.addEventListener('click', () => openMandatoryLoginGate(!!activeAuthSession));
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      activeAuthSession = null;
+      try { localStorage.removeItem(AUTH_STORE_KEY); } catch {}
+      if (sbClient) await sbClient.auth.signOut().catch(() => {});
+      syncSessionHeaderUi();
+      openMandatoryLoginGate(false);
+      showToast('Logged out');
+    });
+
+    document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
+      const email = (document.getElementById('lgEmail')?.value || '').trim().toLowerCase();
+      if (!email) { setLgStatus('Please enter your Registered Email ID.', true); return; }
+      const match = resolveEmailAccess(email);
+      if (!match) {
+        setLgStatus(`No registered email id found. Self register or contact admin at ${window.location.hostname || 'library.kailashatech.com'}`, true);
+        return;
+      }
+      pendingLoginMatch = match;
+      if (sbClient) {
+        const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+        if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+      }
+      document.getElementById('lgOtpBox')?.classList.remove('hidden');
+      setLgStatus(`Login Link / OTP sent to ${email}.`);
+    });
+
+    document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
+      const email = (document.getElementById('lgEmail')?.value || '').trim().toLowerCase();
+      const token = (document.getElementById('lgOtpCode')?.value || '').trim();
+      if (!token) { setLgStatus('Enter Email OTP.', true); return; }
+      if (sbClient) {
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      }
+      const match = pendingLoginMatch || resolveEmailAccess(email);
+      if (!match) { setLgStatus('No matching account found.', true); return; }
+      if (match.role === 'super_overall' || match.role === 'owner') {
+        showOwnerSelectScreen(match);
+      } else {
+        completeLoginSession(match);
+      }
+    });
+
+    document.getElementById('lgOwnerContinueBtn')?.addEventListener('click', () => {
+      if (!pendingLoginMatch) return;
+      const libs = pendingLoginMatch.ownedLibs || state.libraries;
+      const selLib = libs.length > 1 ? document.getElementById('lgMultiLibSelect')?.value : libs[0]?.id;
+      const mode = document.getElementById('lgOwnerPortalRole')?.value || 'owner';
+      completeLoginSession({
+        email: pendingLoginMatch.email,
+        label: pendingLoginMatch.label,
+        role: mode === 'super' ? 'super' : mode,
+        roleLabel: mode === 'super' ? 'Super Admin' : (mode === 'branch' ? 'Branch Admin' : 'Owner'),
+        overallAccess: !!pendingLoginMatch.overallAccess,
+        libId: selLib || activeLibId
+      }, mode);
+    });
+
     function ensureDemoLibrarySeeded() {
       if (!state.libraries || state.libraries.some((l) => l.id === 'lib_demo_gzb')) return;
       state.libraries.push({
@@ -7718,6 +7905,15 @@
 
     ensureDemoLibrarySeeded();
     try { renderAll(); } catch (e) { console.error(e); }
+    if (urlLib) {
+      const mId = Object.keys(state.workspaces).find((id) => (state.workspaces[id]?.profile?.libCode || '').toLowerCase() === urlLib.toLowerCase());
+      if (mId) openLibraryForSelfReg(mId);
+    } else if (activeAuthSession && activeAuthSession.email) {
+      completeLoginSession(activeAuthSession);
+    } else {
+      openMandatoryLoginGate(false);
+    }
+    syncSessionHeaderUi();
     initSupabase();
   </script>
 </body>
