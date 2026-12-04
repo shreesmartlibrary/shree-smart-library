@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.56</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.57</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -580,6 +580,21 @@
                 <input id="opOwnerEmail" type="email" placeholder="owner@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/50 border border-indigo-200 rounded-xl p-3">
+              <div>
+                <label for="opLibEmail" class="block text-xs font-medium text-slate-700 mb-1">Official Library Email (Alerts/Forms)</label>
+                <input id="opLibEmail" type="email" placeholder="library@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+              </div>
+              <div>
+                <label for="opLibPhone" class="block text-xs font-medium text-slate-700 mb-1">Official Library Phone</label>
+                <input id="opLibPhone" type="tel" placeholder="7838811120" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+              </div>
+              <div>
+                <label for="opLibAppPass" class="block text-xs font-medium text-slate-700 mb-1">Gmail App Password (Owner-Only)</label>
+                <input id="opLibAppPass" type="password" autocomplete="new-password" placeholder="16-digit App Password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
+                <p class="text-[10px] text-slate-500 mt-0.5">Hidden from Staff. Used to email forms/reports.</p>
+              </div>
+            </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -683,7 +698,17 @@
             <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
               <p class="text-xs font-semibold text-slate-800">UPI Payment Setup (For Student Admissions &amp; Renewals)</p>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <div class="sm:col-span-5">
+                              <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <p class="text-xs font-bold text-indigo-900">🏦 Additional Facility: Book Bank</p>
+                  <p class="text-[10px] text-slate-600">Allow students to opt into Library Book Bank with Security Deposit.</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-800 cursor-pointer">
+                  <input id="opBookBankEnable" type="checkbox" checked class="rounded text-indigo-600" />
+                  <span>Enable Book Bank</span>
+                </label>
+              </div>
+<div class="sm:col-span-5">
                   <label for="opUpiId" class="block text-[11px] font-medium text-slate-600 mb-1">Library UPI ID</label>
                   <input id="opUpiId" type="text" placeholder="e.g. shreesmartlibrary@upi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white" />
                 </div>
@@ -1006,7 +1031,7 @@
               <input id="obWifiPass" type="text" placeholder="e.g. Study@2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div class="sm:col-span-4">
-              <label for="obPublicIp" class="block text-xs font-medium text-slate-600 mb-1">Router Public IP (Auto-Exit Check)</label>
+              <label for="obPublicIp" class="block text-xs font-medium text-slate-600 mb-1">Router Public IP (Connect to Library Wi-Fi &amp; click Detect)</label>
               <div class="flex gap-1.5">
                 <input id="obPublicIp" type="text" placeholder="e.g. 49.36.x.x" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
                 <button id="detectWifiIpBtn" type="button" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold shrink-0">🌐 Detect</button>
@@ -2217,29 +2242,40 @@
             <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Students Only</span>
           </div>
           <div class="flex items-center justify-between text-[11px] bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-1.5">
-            <span>⏱️ Seat Hold &amp; Session Window:</span>
-            <span id="srHoldTimer" class="font-mono font-bold">10:00</span>
+            <span>⏱️ Plan &amp; Seat Hold Window (starts on Pill 3):</span>
+            <span id="srHoldTimer" class="font-mono font-bold">15:00</span>
           </div>
+
+          <!-- 5-Pill Student Registration Stepper -->
+          <div id="srPillNav" class="grid grid-cols-5 gap-1 text-[10px] font-semibold text-center">
+            <button type="button" data-sr-pill="1" class="py-1.5 px-1 rounded-lg bg-indigo-600 text-white">1. Personal</button>
+            <button type="button" data-sr-pill="2" class="py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600">2. Address</button>
+            <button type="button" data-sr-pill="3" class="py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600">3. Plan</button>
+            <button type="button" data-sr-pill="4" class="py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600">4. Facilities</button>
+            <button type="button" data-sr-pill="5" class="py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600">5. Review</button>
+          </div>
+
           <form id="stuSelfRegForm" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="srName" type="text" required placeholder="Student's Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              <input id="srFather" type="text" required placeholder="Father's Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              <select id="srGender" required class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium">
-                <option value="">Gender *</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="srPhone" type="tel" required placeholder="Student's Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              <input id="srParentMobile" type="tel" required placeholder="Parent's Emergency Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="srEmail" type="email" required placeholder="Email Address (for Login) *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-              <input id="srAadhaar" type="text" maxlength="12" required placeholder="12-Digit Aadhaar *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">
+            <!-- PILL 1: PERSONAL DETAILS (No duplicate Email input) -->
+            <div id="srPill1" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="srName" type="text" required placeholder="Student's Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srFather" type="text" required placeholder="Father's Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <select id="srGender" required class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium">
+                  <option value="">Gender *</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="srPhone" type="tel" required placeholder="Student's Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srParentMobile" type="tel" required placeholder="Parent's Emergency Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">
+                <input id="srAadhaar" type="text" maxlength="12" required placeholder="12-Digit Aadhaar *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srCollege" type="text" required placeholder="School / College Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              </div>
               <div class="space-y-1.5">
                 <select id="srExamSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
                   <option value="">Preparing For (Select Exam)...</option>
@@ -2253,7 +2289,7 @@
                   <option value="CA / CS / CMA">CA / CS / CMA</option>
                   <option value="Banking (IBPS / SBI)">Banking (IBPS / SBI PO)</option>
                   <option value="Railway (RRB NTPC)">Railway (RRB NTPC / Group D)</option>
-                  <option value="Defence (NDA / CDS)">Defence (NDA / CDS / AFCAT)</option>
+                  <option value="Defence (NDA / CDS)">Defence (NDA / CDS / AFCAT / SSB)</option>
                   <option value="Teaching (CTET / B.Ed)">Teaching (CTET / STET / B.Ed)</option>
                   <option value="GATE / ESE">GATE / ESE</option>
                   <option value="CAT / MBA">CAT / MBA</option>
@@ -2263,165 +2299,169 @@
                 </select>
                 <input id="srExamOther" type="text" placeholder="Enter Exam Name *" class="hidden w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
               </div>
-              <input id="srCollege" type="text" required placeholder="School / College Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+              <div id="srCustomFieldsWrap" class="hidden grid grid-cols-1 gap-2"></div>
+              <button type="button" data-sr-next="2" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save &amp; Next: Addresses &rarr;</button>
             </div>
 
-            <!-- Structured Local Address -->
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Address (Local / PG / Hostel)</p>
-              <input id="srPresAddr" type="text" required placeholder="House / Street / Locality *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
-              <div class="grid grid-cols-3 gap-1.5">
-                <input id="srPresCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                <input id="srPresState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                <input id="srPresPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+            <!-- PILL 2: LOCAL & PERMANENT AADHAAR ADDRESSES (No Same-as-Aadhaar checkbox) -->
+            <div id="srPill2" class="hidden space-y-2.5">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Address (Local / PG / Hostel)</p>
+                <input id="srPresAddr" type="text" required placeholder="House / Street / Locality *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="srPresCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPresState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPresPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Permanent Address (As Per Aadhaar)</p>
+                <input id="srPermAddr" type="text" required placeholder="Village / House / Street *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="srPermCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPermState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPermPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-sr-prev="1" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">&larr; Back</button>
+                <button type="button" data-sr-next="3" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save &amp; Next: Select Plan &rarr;</button>
               </div>
             </div>
 
-            <!-- Structured Permanent Address -->
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-1">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Address (Permanent — Aadhaar Match)</p>
-                <label class="inline-flex items-center gap-1 text-[10px] text-indigo-700 font-semibold cursor-pointer">
-                  <input id="srSameAsAadhaar" type="checkbox" checked class="rounded text-indigo-600" />
-                  <span>Same as Aadhaar (OCR Match)</span>
+            <!-- PILL 3: PLAN, SLOT & SEAT (15-min Timer starts here!) -->
+            <div id="srPill3" class="hidden space-y-2.5">
+              <div id="srAcFilterWrap" class="hidden">
+                <label for="srAcFilter" class="block text-[11px] font-medium text-slate-600 mb-1">Facility Preference</label>
+                <select id="srAcFilter" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium">
+                  <option value="ALL">All Available Facilities</option>
+                  <option value="AC">AC Study Hall</option>
+                  <option value="Non-AC">Non-AC Study Hall</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="srPlan" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium"></select>
+                <select id="srDuration" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="1">1 Month</option>
+                  <option value="3">3 Months</option>
+                  <option value="6">6 Months</option>
+                  <option value="12">12 Months</option>
+                </select>
+              </div>
+              <label id="srGirlsZoneWrap" class="hidden flex items-center gap-2 rounded-lg border border-pink-200 bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-800 cursor-pointer">
+                <input id="srPreferGirlsZone" type="checkbox" checked class="rounded text-pink-600" />
+                <span>👩 Prefer Girls-Only Zone (Available ✓)</span>
+              </label>
+              <div id="srSeatWrap" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-emerald-800">🪑 Seat Status:</span>
+                <span id="srAllottedBadge" class="font-bold text-emerald-900">Seat is Available ✓</span>
+                <select id="srSeat" class="hidden"></select>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-sr-prev="2" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">&larr; Back</button>
+                <button type="button" data-sr-next="4" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save &amp; Next: Additional Facilities &rarr;</button>
+              </div>
+            </div>
+
+            <!-- PILL 4: ADDITIONAL FACILITIES (LOCKER + BOOK BANK), PROMO & KYC -->
+            <div id="srPill4" class="hidden space-y-2.5">
+              <div id="srOfferHurrayBox" class="hidden rounded-xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-300 p-3 space-y-1">
+                <p id="srOfferHurrayTitle" class="text-xs font-bold text-emerald-800">🎉 HURRAY! You cracked the offer!</p>
+                <p class="text-[10px] font-medium text-amber-800">⏳ Offer valid right now — delaying registration may end this offer or exhaust limited slots.</p>
+              </div>
+              <label id="srLockerWrap" class="hidden flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-900 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input id="srWantLocker" type="checkbox" class="rounded text-indigo-600" />
+                  <span>🔐 Add Personal Locker</span>
+                </span>
+                <span id="srLockerPriceHint" class="text-[11px] font-bold text-indigo-700">+₹0/mo</span>
+              </label>
+              <label id="srBookBankWrap" class="hidden flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input id="srWantBookBank" type="checkbox" class="rounded text-emerald-600" />
+                  <span>📚 Avail Book Bank Facility</span>
+                </span>
+                <span id="srBookBankPriceHint" class="text-[11px] font-bold text-emerald-700">+₹500 Security</span>
+              </label>
+              <div class="flex gap-2">
+                <input id="srCoupon" type="text" placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                <button id="srApplyCouponBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Apply</button>
+              </div>
+              <div id="srPromoWarnBox" class="hidden rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-[11px] font-medium text-amber-800"></div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="border border-dashed border-slate-300 rounded-lg p-2 text-center">
+                  <p class="font-semibold text-slate-700">📷 Live Face Photo</p>
+                  <div class="flex items-center justify-center gap-1.5 mt-1.5">
+                    <button id="srCameraBtn" type="button" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">Camera</button>
+                    <label class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold cursor-pointer">
+                      Gallery
+                      <input id="srPhotoFile" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <input id="srPhotoCamFallback" type="file" accept="image/*" capture="user" class="hidden" />
+                  </div>
+                  <img id="srPhotoPreview" class="hidden w-12 h-12 rounded-full object-cover mx-auto mt-1.5 border border-indigo-200" alt="Face preview" />
+                  <span id="srPhotoStatus" class="block text-[10px] text-slate-500 mt-0.5">Required</span>
+                </div>
+                <label class="block border border-dashed border-slate-300 rounded-lg p-2 cursor-pointer text-center">
+                  🪪 Aadhaar Upload
+                  <input id="srDocFile" type="file" accept="image/*,.pdf" class="hidden" />
+                  <span id="srDocStatus" class="block text-[10px] text-slate-500 mt-0.5">OCR Match</span>
                 </label>
               </div>
-              <input id="srPermAddr" type="text" required placeholder="Village / House / Street *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
-              <div class="grid grid-cols-3 gap-1.5">
-                <input id="srPermCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                <input id="srPermState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                <input id="srPermPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+              <div class="flex gap-2">
+                <button type="button" data-sr-prev="3" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">&larr; Back</button>
+                <button type="button" data-sr-next="5" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save &amp; Review Application &rarr;</button>
               </div>
             </div>
 
-            <div id="srCustomFieldsWrap" class="hidden grid grid-cols-1 gap-2"></div>
-
-            <!-- Dynamic Facility Filter (Shown ONLY if library has multiple AC/Non-AC options) -->
-            <div id="srAcFilterWrap" class="hidden">
-              <label for="srAcFilter" class="block text-[11px] font-medium text-slate-600 mb-1">Facility Preference</label>
-              <select id="srAcFilter" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium">
-                <option value="ALL">All Available Facilities</option>
-                <option value="AC">AC Study Hall</option>
-                <option value="Non-AC">Non-AC Study Hall</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <select id="srPlan" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium"></select>
-              <select id="srDuration" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
-                <option value="1">1 Month</option>
-                <option value="3">3 Months</option>
-                <option value="6">6 Months</option>
-                <option value="12">12 Months</option>
-              </select>
-            </div>
-
-            <!-- Girls-Only Preference (Visible ONLY when Gender = Female AND Girls-Only zone has vacancy) -->
-            <label id="srGirlsZoneWrap" class="hidden flex items-center gap-2 rounded-lg border border-pink-200 bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-800 cursor-pointer">
-              <input id="srPreferGirlsZone" type="checkbox" checked class="rounded text-pink-600" />
-              <span>👩 Prefer Girls-Only Zone (Available ✓)</span>
-            </label>
-
-            <!-- Seat Status & Scarcity Badge (< 5 seats -> Hurry! Limited Seats Left) -->
-            <div id="srSeatWrap" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between text-xs">
-              <span class="font-semibold text-emerald-800">🪑 Seat Status:</span>
-              <span id="srAllottedBadge" class="font-bold text-emerald-900">Seat is Available ✓</span>
-              <select id="srSeat" class="hidden"></select>
-            </div>
-
-            <!-- HURRAY! Offer Celebration Banner -->
-            <div id="srOfferHurrayBox" class="hidden rounded-xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-300 p-3 space-y-1">
-              <p id="srOfferHurrayTitle" class="text-xs font-bold text-emerald-800">🎉 HURRAY! You cracked the offer!</p>
-              <p class="text-[10px] font-medium text-amber-800">⏳ Offer valid right now — delaying registration may end this offer or exhaust limited slots.</p>
-            </div>
-
-            <!-- Smart Locker Checkbox (Visible ONLY if Plan allows Locker AND free locker exists) -->
-            <label id="srLockerWrap" class="hidden flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-900 cursor-pointer">
-              <span class="flex items-center gap-2">
-                <input id="srWantLocker" type="checkbox" class="rounded text-indigo-600" />
-                <span>🔐 Add Personal Locker</span>
-              </span>
-              <span id="srLockerPriceHint" class="text-[11px] font-bold text-indigo-700">+₹0/mo</span>
-            </label>
-
-            <div class="flex gap-2">
-              <input id="srCoupon" type="text" placeholder="Enter Promo Code" class="flex-1 uppercase rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-              <button id="srApplyCouponBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Apply</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="border border-dashed border-slate-300 rounded-lg p-2 text-center">
-                <p class="font-semibold text-slate-700">📷 Live Face Photo</p>
-                <div class="flex items-center justify-center gap-1.5 mt-1.5">
-                  <button id="srCameraBtn" type="button" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">Camera</button>
-                  <label class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold cursor-pointer">
-                    Gallery
-                    <input id="srPhotoFile" type="file" accept="image/*" class="hidden" />
-                  </label>
-                  <input id="srPhotoCamFallback" type="file" accept="image/*" capture="user" class="hidden" />
+            <!-- PILL 5: DATA REVIEW, FEE BREAKDOWN, PAYMENT & LIBRARY RULES -->
+            <div id="srPill5" class="hidden space-y-2.5">
+              <div id="srDataReviewBox" class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 text-[11px] space-y-1"></div>
+              <div id="srFeePreview" class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs space-y-1"></div>
+              <div>
+                <label for="srPayMode" class="block text-[11px] font-medium text-slate-600 mb-1">Payment Mode</label>
+                <select id="srPayMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="StaticUPI">Static UPI QR (Screenshot + UTR Verification)</option>
+                  <option value="GatewayUPI">Payment Gateway PG (Auto-Approve when PG Active)</option>
+                  <option value="Cash">Cash at Branch Desk (Manual Approval)</option>
+                </select>
+              </div>
+              <div id="srUpiBox" class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2 text-xs">
+                <div class="flex items-center gap-3">
+                  <img id="srUpiQrImg" src="" alt="UPI QR" class="hidden w-16 h-16 rounded-lg border bg-white object-contain" />
+                  <div>
+                    <p class="font-semibold text-slate-800">Scan &amp; Pay via UPI</p>
+                    <p id="srUpiIdText" class="text-[11px] font-mono text-indigo-700"></p>
+                    <a id="srUpiIntentLink" href="#" class="hidden inline-block mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold">📱 Pay via PhonePe / GPay / Paytm</a>
+                  </div>
                 </div>
-                <img id="srPhotoPreview" class="hidden w-12 h-12 rounded-full object-cover mx-auto mt-1.5 border border-indigo-200" alt="Face preview" />
-                <span id="srPhotoStatus" class="block text-[10px] text-slate-500 mt-0.5">Required</span>
-              </div>
-              <label class="block border border-dashed border-slate-300 rounded-lg p-2 cursor-pointer text-center">
-                🪪 Aadhaar Upload
-                <input id="srDocFile" type="file" accept="image/*,.pdf" class="hidden" />
-                <span id="srDocStatus" class="block text-[10px] text-slate-500 mt-0.5">OCR Match</span>
-              </label>
-            </div>
-            <div id="srFeePreview" class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs"></div>
-            <div>
-              <label for="srPayMode" class="block text-[11px] font-medium text-slate-600 mb-1">Payment Mode</label>
-              <select id="srPayMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
-                <option value="StaticUPI">Static UPI QR (Screenshot + UTR Verification)</option>
-                <option value="GatewayUPI">Payment Gateway PG (Auto-Approve when PG Active)</option>
-                <option value="Cash">Cash at Branch Desk (Manual Approval)</option>
-              </select>
-            </div>
-            <div id="srUpiBox" class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2 text-xs">
-              <div class="flex items-center gap-3">
-                <img id="srUpiQrImg" src="" alt="UPI QR" class="hidden w-16 h-16 rounded-lg border bg-white object-contain" />
-                <div>
-                  <p class="font-semibold text-slate-800">Scan &amp; Pay via UPI</p>
-                  <p id="srUpiIdText" class="text-[11px] font-mono text-indigo-700"></p>
-                  <a id="srUpiIntentLink" href="#" class="hidden inline-block mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold">📱 Pay via PhonePe / GPay / Paytm</a>
+                <input id="srUtr" type="text" placeholder="Enter UPI UTR / Ref No." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <input id="srUpiProof" type="file" accept="image/*" class="w-full text-[11px] text-slate-600" />
+                <div id="srUpiCheckStatus" class="hidden text-[11px] rounded-lg p-2 bg-white border border-slate-200 space-y-1.5">
+                  <p id="srUpiCheckMsg" class="font-medium"></p>
+                  <div class="flex gap-2">
+                    <button id="srCopyVerifyMsgBtn" type="button" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">📋 Copy Text for Owner</button>
+                    <a id="srWaVerifyLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-semibold">💬 Send WhatsApp</a>
+                  </div>
                 </div>
               </div>
-              <input id="srUtr" type="text" placeholder="Enter UPI UTR / Ref No." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
-              <input id="srUpiProof" type="file" accept="image/*" class="w-full text-[11px] text-slate-600" />
-              <div id="srUpiCheckStatus" class="hidden text-[11px] rounded-lg p-2 bg-white border border-slate-200 space-y-1.5">
-                <p id="srUpiCheckMsg" class="font-medium"></p>
-                <div class="flex gap-2">
-                  <button id="srCopyVerifyMsgBtn" type="button" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">📋 Copy Text for Owner</button>
-                  <a id="srWaVerifyLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-semibold">💬 Send WhatsApp</a>
-                </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                <details class="text-[11px]">
+                  <summary class="font-semibold text-slate-800 cursor-pointer">📜 View Library Rules &amp; Terms</summary>
+                  <pre id="srRulesPreview" class="whitespace-pre-wrap font-sans text-[10px] text-slate-600 mt-1.5 leading-relaxed max-h-36 overflow-y-auto"></pre>
+                </details>
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-800 cursor-pointer">
+                  <input id="srRulesAgree" type="checkbox" required class="mt-0.5 rounded text-indigo-600" />
+                  <span>I have read and completely agree to the Library Rules &amp; Terms. I have entered correct data to my knowledge.</span>
+                </label>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-sr-prev="4" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">&larr; Back</button>
+                <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">Complete Self-Registration</button>
               </div>
             </div>
-                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
-              <details class="text-[11px]">
-                <summary class="font-semibold text-slate-800 cursor-pointer">📜 View Library Rules &amp; Terms</summary>
-                <pre id="srRulesPreview" class="whitespace-pre-wrap font-sans text-[10px] text-slate-600 mt-1.5 leading-relaxed max-h-36 overflow-y-auto"></pre>
-              </details>
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-800 cursor-pointer">
-                <input id="srRulesAgree" type="checkbox" required class="mt-0.5 rounded text-indigo-600" />
-                <span>I have read and completely agree to the Library Rules &amp; Terms. I have entered correct data to my knowledge.</span>
-              </label>
-            </div>
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">Complete Self-Registration</button>
           </form>
         </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">🙋 Interested Candidate / Enquiry</h3>
-          <p class="text-[11px] text-slate-500">Not ready to pay yet? Share your interest and the library will contact you.</p>
-          <form id="stuEnquiryForm" class="space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="enqName" type="text" required placeholder="Your Name *" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-              <input id="enqPhone" type="tel" required placeholder="Mobile Number *" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            </div>
-            <input id="enqEmail" type="email" placeholder="Email (Optional)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <input id="enqNote" type="text" placeholder="Preferred Shift / Plan" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-xl">Submit Enquiry</button>
-          </form>
         </div>
       </section>
 
@@ -3174,9 +3214,11 @@
       document.getElementById('opName').value = p.name;
       document.getElementById('opOwnerName').value = p.ownerName;
       document.getElementById('opOwnerMobile').value = p.ownerMobile;
-      if (document.getElementById('opOwnerEmail')) {
-        document.getElementById('opOwnerEmail').value = p.ownerEmail || p.email || libMeta?.ownerEmail || '';
-      }
+      if (document.getElementById('opOwnerEmail')) document.getElementById('opOwnerEmail').value = p.ownerEmail || p.email || libMeta?.ownerEmail || '';
+      if (document.getElementById('opLibEmail')) document.getElementById('opLibEmail').value = p.libraryEmail || '';
+      if (document.getElementById('opLibPhone')) document.getElementById('opLibPhone').value = p.libraryPhone || '';
+      if (document.getElementById('opLibAppPass')) document.getElementById('opLibAppPass').value = p.libraryAppPass || '';
+      if (document.getElementById('opBookBankEnable')) document.getElementById('opBookBankEnable').checked = getBookBankRules(ws).enabled !== false;
       document.getElementById('opAddress').value = p.address;
       document.getElementById('opMapsUrl').value = p.mapsUrl;
       document.getElementById('opIs24').value = p.is24Hours ? 'yes' : 'no';
@@ -3749,6 +3791,7 @@
       const id = 'lib_' + Date.now();
       state.libraries.unshift({ id, name, ownerName, ownerMobile, ownerEmail, saasPlanId, billing, theme, validTill, status: 'active', isFlagship: false });
       state.workspaces[id] = defaultWorkspace(name, ownerName, ownerMobile, theme, ownerEmail);
+      if (document.getElementById('opBookBankEnable')) { getBookBankRules(ws).enabled = !!document.getElementById('opBookBankEnable').checked; }
       saveState();
       renderAll();
       e.target.reset();
@@ -3966,6 +4009,9 @@
         ownerName: document.getElementById('opOwnerName').value.trim(),
         ownerMobile: document.getElementById('opOwnerMobile').value.trim(),
         ownerEmail: document.getElementById('opOwnerEmail')?.value.trim().toLowerCase() || '',
+        libraryEmail: document.getElementById('opLibEmail')?.value.trim().toLowerCase() || '',
+        libraryPhone: document.getElementById('opLibPhone')?.value.trim() || '',
+        libraryAppPass: document.getElementById('opLibAppPass')?.value.trim() || '',
         address: document.getElementById('opAddress').value.trim(),
         mapsUrl: document.getElementById('opMapsUrl').value.trim(),
         is24Hours: document.getElementById('opIs24').value === 'yes',
@@ -5752,7 +5798,13 @@
       const autoPromo = srAppliedCoupon || (plan.couponEligible !== false ? ws.discounts.find((d) => d.autoApply && getDiscountStatus(d) === 'Active' && (!d.hasLimit || (Number(d.usedCount) || 0) < (Number(d.maxUsers) || 1))) : null);
       const months = Number(document.getElementById('srDuration').value) || 1;
       const wantLocker = canShowLocker && !!wantLockerEl?.checked;
-      const fee = computeFeeForInputs(ws, plan.id, months, wantLocker, autoPromo);
+      const bbRules = getBookBankRules(ws);
+      const bbWrap = document.getElementById('srBookBankWrap');
+      const wantBbEl = document.getElementById('srWantBookBank');
+      if (bbWrap) bbWrap.classList.toggle('hidden', bbRules.enabled === false);
+      if (document.getElementById('srBookBankPriceHint')) document.getElementById('srBookBankPriceHint').textContent = `+₹${bbRules.initialSecurity || 500} Security`;
+      const wantBookBank = (bbRules.enabled !== false) && !!wantBbEl?.checked;
+      const fee = computeFeeForInputs(ws, plan.id, months, false, autoPromo, wantLocker, wantBookBank);
 
       const hurrayBox = document.getElementById('srOfferHurrayBox');
       const hurrayTitle = document.getElementById('srOfferHurrayTitle');
@@ -5768,12 +5820,23 @@
         }
       }
 
+      const warnBox = document.getElementById('srPromoWarnBox');
+      if (warnBox) {
+        if (fee.promoSuperseded) {
+          warnBox.textContent = '⚠️ Both Multi-Month Discount & Promo applied — Promo Code supersedes Multi-Month Discount (only REGFREE stacks with Discount).';
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
       document.getElementById('srFeePreview').innerHTML = `
         <div class="flex justify-between"><span>Reg Fee:</span><span>₹${fee.reg}</span></div>
-        <div class="flex justify-between"><span>Plan (${months}M):</span><span>₹${fee.monthly + fee.disc}</span></div>
-        ${fee.lockerRent ? `<div class="flex justify-between"><span>Locker (${months}M):</span><span>₹${fee.lockerRent}</span></div>` : ''}
-        ${fee.secDep ? `<div class="flex justify-between"><span>Security Deposit (Refundable):</span><span>₹${fee.secDep}</span></div>` : ''}
-        ${fee.disc ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Offer (${esc(autoPromo?.code || '')}):</span><span>-₹${fee.disc}</span></div>` : ''}
+        <div class="flex justify-between"><span>Plan (${months}M):</span><span>₹${fee.baseMonthly}</span></div>
+        ${fee.multiDisc ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Discount (${esc(fee.multiLabel)}):</span><span>-₹${fee.multiDisc}</span></div>` : ''}
+        ${fee.disc ? `<div class="flex justify-between text-indigo-700 font-semibold"><span>Promo (${esc(autoPromo?.code || '')}):</span><span>-₹${fee.disc}</span></div>` : ''}
+        ${fee.lockerRent ? `<div class="flex justify-between"><span>Locker Rent (${months}M):</span><span>₹${fee.lockerRent}</span></div>` : ''}
+        ${fee.secDep ? `<div class="flex justify-between"><span>Locker Security (Refundable):</span><span>₹${fee.secDep}</span></div>` : ''}
+        ${fee.bookBankSec ? `<div class="flex justify-between"><span>Book Bank Security (Refundable):</span><span>₹${fee.bookBankSec}</span></div>` : ''}
         <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1"><span>Total Payable:</span><span>₹${fee.total}</span></div>
       `;
 
@@ -5843,6 +5906,87 @@
     document.getElementById('stuSeatZoneSel').addEventListener('change', () => renderStudentSeatGrid(getWorkspace()));
     document.getElementById('stuSeatSlotSel').addEventListener('change', () => renderStudentSeatGrid(getWorkspace()));
     document.getElementById('srPlan').addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
+
+    document.getElementById('oplEn12m')?.addEventListener('change', (e) => {
+      if (e.target.checked && document.getElementById('oplEnBonus')?.checked) {
+        document.getElementById('oplEnBonus').checked = false;
+        showToast('⚠️ 12M % Off selected — Pay 11 Get 12 removed automatically.');
+      }
+    });
+    document.getElementById('oplEnBonus')?.addEventListener('change', (e) => {
+      if (e.target.checked && document.getElementById('oplEn12m')?.checked) {
+        document.getElementById('oplEn12m').checked = false;
+        showToast('⚠️ Pay 11 Get 12 selected — 12M % Off removed automatically.');
+      }
+    });
+
+
+    // --- v3.57: 5-Pill Student Registration, 15m Timer on Pill 3, Background Lead Save & Review ---
+    let activeSrPill = 1;
+    let srTimerStarted = false;
+
+    function renderSrReviewBox() {
+      const box = document.getElementById('srDataReviewBox');
+      if (!box) return;
+      const ws = getWorkspace();
+      const verifiedEmail = activeAuthSession?.email || regVerifiedIdentity?.email || 'Verified Session';
+      const exam = document.getElementById('srExamSelect')?.value === 'Other' ? document.getElementById('srExamOther')?.value : document.getElementById('srExamSelect')?.value;
+      const planOpt = document.getElementById('srPlan')?.selectedOptions?.[0]?.textContent || '';
+      const dur = document.getElementById('srDuration')?.value || '1';
+      box.innerHTML = `
+        <p class="font-bold text-indigo-900 mb-1">📋 Review Your Registration Details</p>
+        <p><strong>Library:</strong> ${esc(ws.profile?.name || '')} &bull; <strong>Email:</strong> ${esc(verifiedEmail)}</p>
+        <p><strong>Name:</strong> ${esc(document.getElementById('srName')?.value)} (${esc(document.getElementById('srGender')?.value)}) &bull; <strong>Father:</strong> ${esc(document.getElementById('srFather')?.value)}</p>
+        <p><strong>Mobile:</strong> ${esc(document.getElementById('srPhone')?.value)} &bull; <strong>Emergency:</strong> ${esc(document.getElementById('srParentMobile')?.value)}</p>
+        <p><strong>Exam / College:</strong> ${esc(exam || '—')} &bull; ${esc(document.getElementById('srCollege')?.value)}</p>
+        <p><strong>Local Address:</strong> ${esc(document.getElementById('srPresAddr')?.value)}, ${esc(document.getElementById('srPresCity')?.value)} - ${esc(document.getElementById('srPresPin')?.value)}</p>
+        <p><strong>Permanent (Aadhaar):</strong> ${esc(document.getElementById('srPermAddr')?.value)}, ${esc(document.getElementById('srPermCity')?.value)} - ${esc(document.getElementById('srPermPin')?.value)}</p>
+        <p><strong>Plan:</strong> ${esc(planOpt)} (${dur}M) &bull; <strong>Locker:</strong> ${document.getElementById('srWantLocker')?.checked ? 'Yes' : 'No'} &bull; <strong>Book Bank:</strong> ${document.getElementById('srWantBookBank')?.checked ? 'Yes' : 'No'}</p>
+      `;
+    }
+
+    function savePillLead(stepNum) {
+      const ws = getWorkspace();
+      if (!ws.enquiries) ws.enquiries = [];
+      const email = (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase();
+      const phone = (document.getElementById('srPhone')?.value || '').trim();
+      const name = (document.getElementById('srName')?.value || regVerifiedIdentity?.name || 'Student').trim();
+      if (!name && !phone && !email) return;
+      let ex = ws.enquiries.find((q) => (email && (q.email || '').toLowerCase() === email) || (phone && q.phone === phone));
+      const note = `Self-Reg In Progress (Pill ${stepNum}/5 Completed)`;
+      if (ex) { ex.name = name; if (phone) ex.phone = phone; ex.note = note; }
+      else { ws.enquiries.unshift({ id: 'enq_' + Date.now(), name, phone, email, note, createdAt: new Date().toISOString().slice(0, 10) }); }
+      saveState();
+    }
+
+    function switchSrPill(num) {
+      activeSrPill = num;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('srPill' + i)?.classList.toggle('hidden', i !== num);
+      }
+      document.querySelectorAll('#srPillNav button[data-sr-pill]').forEach((b) => {
+        const p = Number(b.getAttribute('data-sr-pill'));
+        b.className = p === num ? 'py-1.5 px-1 rounded-lg bg-indigo-600 text-white' : (p < num ? 'py-1.5 px-1 rounded-lg bg-emerald-100 text-emerald-800' : 'py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600');
+      });
+      if (num === 3 && !srTimerStarted) {
+        srTimerStarted = true;
+        if (typeof startSrHoldTimer === 'function') startSrHoldTimer(900);
+      }
+      if (num === 5) {
+        updateSelfRegSeatAndFee(getWorkspace());
+        renderSrReviewBox();
+      }
+    }
+
+    document.querySelectorAll('#srPillNav button[data-sr-pill]').forEach((b) => b.addEventListener('click', () => switchSrPill(Number(b.getAttribute('data-sr-pill')))));
+    document.querySelectorAll('[data-sr-next]').forEach((b) => b.addEventListener('click', () => {
+      const next = Number(b.getAttribute('data-sr-next'));
+      savePillLead(next - 1);
+      switchSrPill(next);
+    }));
+    document.querySelectorAll('[data-sr-prev]').forEach((b) => b.addEventListener('click', () => switchSrPill(Number(b.getAttribute('data-sr-prev')))));
+    document.getElementById('srWantBookBank')?.addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
+
     document.getElementById('srDuration').addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
 
     document.getElementById('stuRenewApplyCouponBtn').addEventListener('click', () => {
@@ -5958,7 +6102,7 @@
         father: document.getElementById('srFather').value.trim(),
         phone: document.getElementById('srPhone').value.trim(),
         parentMobile: document.getElementById('srParentMobile')?.value.trim() || '',
-        email: document.getElementById('srEmail').value.trim().toLowerCase(),
+        email: (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase(),
         preparingFor: (document.getElementById('srExamSelect')?.value === 'Other'
           ? document.getElementById('srExamOther')?.value.trim()
           : document.getElementById('srExamSelect')?.value) || '',
@@ -5966,7 +6110,7 @@
         gender: document.getElementById('srGender')?.value || '',
         presAddr: [document.getElementById('srPresAddr').value.trim(), document.getElementById('srPresCity')?.value.trim(), document.getElementById('srPresState')?.value.trim(), document.getElementById('srPresPin')?.value.trim()].filter(Boolean).join(', '),
         permAddr: [document.getElementById('srPermAddr').value.trim(), document.getElementById('srPermCity')?.value.trim(), document.getElementById('srPermState')?.value.trim(), document.getElementById('srPermPin')?.value.trim()].filter(Boolean).join(', '),
-        sameAsAadhaar: !!document.getElementById('srSameAsAadhaar')?.checked,
+        sameAsAadhaar: true,
         rulesAgreed: !!document.getElementById('srRulesAgree')?.checked,
         aadhaar: document.getElementById('srAadhaar').value.trim(),
         planId: plan.id,
@@ -5982,7 +6126,7 @@
       const usedSrCpn = srAppliedCoupon || getAutoApplyCoupon(ws);
       if (usedSrCpn && status === 'Active') { applyPromoUsageAndChain(ws, usedSrCpn); logAudit(ws, 'Promo Redeemed', `${document.getElementById('srName').value.trim()} used ${usedSrCpn.code}`); }
       activeStudentId = id;
-      const regEm = document.getElementById('srEmail').value.trim().toLowerCase();
+      const regEm = (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase();
       const regPh = document.getElementById('srPhone').value.trim();
       if (ws.enquiries) {
         ws.enquiries = ws.enquiries.filter((q) => (q.email || '').toLowerCase() !== regEm && q.phone !== regPh);
@@ -6154,903 +6298,6 @@
       renderAll();
     });
 
-    document.getElementById('stuEnquiryForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const ws = getWorkspace();
-      if (!ws.enquiries) ws.enquiries = [];
-      ws.enquiries.unshift({
-        id: 'enq_' + Date.now(),
-        name: document.getElementById('enqName').value.trim(),
-        phone: document.getElementById('enqPhone').value.trim(),
-        email: document.getElementById('enqEmail').value.trim(),
-        note: document.getElementById('enqNote').value.trim(),
-        date: new Date().toISOString().slice(0, 10)
-      });
-      saveState();
-      e.target.reset();
-      showToast('Interest submitted! Library will contact you.');
-    });
-
-    // 10-minute Seat Hold & Idle Session Timeout
-    let holdSeconds = 600;
-    setInterval(() => {
-      const el = document.getElementById('srHoldTimer');
-      if (!el || document.getElementById('sec-stu-seats').classList.contains('hidden')) return;
-      if (holdSeconds > 0) holdSeconds--;
-      const m = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
-      const s = String(holdSeconds % 60).padStart(2, '0');
-      el.textContent = `${m}:${s}`;
-    }, 1000);
-
-    function isNowWithinHHMM(startStr, endStr) {
-      if (!startStr || !endStr) return false;
-      const toMin = (s) => {
-        const [h, m] = String(s).split(':').map(Number);
-        return (h || 0) * 60 + (m || 0);
-      };
-      const now = new Date();
-      const cur = now.getHours() * 60 + now.getMinutes();
-      const s = toMin(startStr), e = toMin(endStr);
-      if (s === e) return true; // 24h slot
-      return s < e ? (cur >= s && cur <= e) : (cur >= s || cur <= e);
-    }
-
-    function shouldKeepSessionAliveOnIdle() {
-      if (!activeAuthSession) return true;
-      const role = activeAuthSession.role;
-      // 1. Super Admin & Library Owner NEVER auto-logout (manual logout only)
-      if (role === 'super' || role === 'owner' || activeAuthSession.overallAccess) return true;
-
-      const ws = getWorkspace();
-      // 2. Branch Staff: stay logged in during their shift (default 10h from login if no shift set)
-      if (role === 'branch') {
-        const st = (ws.staff || []).find((x) => (x.email || '').toLowerCase() === (activeAuthSession.email || '').toLowerCase());
-        if (st && st.shiftStart && st.shiftEnd) return isNowWithinHHMM(st.shiftStart, st.shiftEnd);
-        const loginAgeMs = Date.now() - (activeAuthSession.loginAt || Date.now());
-        return loginAgeMs < (10 * 60 * 60 * 1000);
-      }
-
-      // 3. Student: stay logged in during their active Slot Time; 10-min idle logout when outside slot/premises
-      if (role === 'student') {
-        const stu = getActiveStudent(ws);
-        if (stu) {
-          const plan = ws.plans.find((pl) => pl.id === stu.planId);
-          const slots = (plan?.slotIds || []).map((id) => ws.slots.find((sl) => sl.id === id)).filter(Boolean);
-          if (slots.some((sl) => isNowWithinHHMM(sl.startTime, sl.endTime))) return true;
-        }
-        return false;
-      }
-      return false;
-    }
-
-    let idleTimer = null;
-    function resetIdleTimer() {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(async () => {
-        if (shouldKeepSessionAliveOnIdle()) {
-          resetIdleTimer();
-          return;
-        }
-        activeStudentId = null;
-        if (typeof activeAuthSession !== 'undefined' && activeAuthSession) {
-          activeAuthSession = null;
-          try { localStorage.removeItem('kailasha_auth_session'); } catch {}
-          if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
-          if (typeof syncSessionHeaderUi === 'function') syncSessionHeaderUi();
-          if (typeof openLoginGate === 'function') openLoginGate(!!state.requireOtpLock);
-        }
-        document.getElementById('stuOtpVerifyBox')?.classList.add('hidden');
-        document.getElementById('stOtpVerifyBox')?.classList.add('hidden');
-        showToast('Session expired (outside slot/shift & 10 min inactivity).');
-      }, 10 * 60 * 1000);
-    }
-    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
-    resetIdleTimer();
-
-    document.querySelectorAll('button[data-open-policy]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-open-policy');
-        const p = getWorkspace().profile;
-        const map = {
-          privacy: ['Privacy Policy (/privacy)', p.privacyText, p.privacyConfirmed],
-          terms: ['Terms & Conditions (/terms)', p.termsText, p.termsConfirmed],
-          refund: ['Refund & Cancellation (/refund)', p.refundText, p.refundConfirmed],
-          contact: ['Contact Us (/contact)', p.contactText || `${p.ownerName} • ${p.ownerMobile} • ${p.email}`, p.contactConfirmed]
-        };
-        const [title, body, ok] = map[key] || ['Policy', '', false];
-        document.getElementById('policyModalTitle').textContent = `${p.name} — ${title}`;
-        document.getElementById('policyModalStatus').textContent = ok ? '✓ Confirmed by Library Owner' : '⏳ Pending Owner Confirmation';
-        document.getElementById('policyModalStatus').className = ok ? 'text-[11px] font-semibold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
-        document.getElementById('policyModalBody').textContent = body || 'Not configured yet.';
-        document.getElementById('policyModal').classList.remove('hidden');
-      });
-    });
-    document.getElementById('policyModalClose').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
-
-    let activeOpPill = 'basic';
-    const OP_PILL_ORDER = ['basic', 'media', 'payments', 'policies', 'gmb', 'stufields'];
-    const OP_NEXT_LABELS = {
-      basic: 'Save & Next: Logo, Photos & QR →',
-      media: 'Save & Next: Payments & UPI →',
-      payments: 'Save & Next: Policies & Socials →',
-      policies: 'Save & Next: Google Business (GMB) →',
-      gmb: 'Save & Next: Student Form Fields →',
-      stufields: 'Save & Go to Branches →'
-    };
-    function switchOpPill(target) {
-      activeOpPill = target;
-      document.querySelectorAll('.op-pill-btn').forEach((b) => {
-        const active = b.getAttribute('data-op-pill') === target;
-        b.className = active
-          ? 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
-          : 'op-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-      document.querySelectorAll('.op-tab').forEach((tab) => {
-        tab.classList.toggle('hidden', tab.id !== 'opTab-' + target);
-      });
-      const saveBtn = document.getElementById('saveProfileBtn');
-      if (saveBtn) saveBtn.textContent = OP_NEXT_LABELS[target] || 'Save & Next →';
-      const backBtn = document.getElementById('opBackBtn');
-      if (backBtn) backBtn.classList.toggle('hidden', target === 'basic');
-    }
-    document.getElementById('opBackBtn').addEventListener('click', () => {
-      const idx = OP_PILL_ORDER.indexOf(activeOpPill);
-      if (idx > 0) switchOpPill(OP_PILL_ORDER[idx - 1]);
-    });
-    document.querySelectorAll('button[data-sec-jump]').forEach((b) => {
-      b.addEventListener('click', () => switchSection(b.getAttribute('data-sec-jump')));
-    });
-    document.getElementById('opPillsNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-op-pill]');
-      if (btn) switchOpPill(btn.getAttribute('data-op-pill'));
-    });
-
-    document.getElementById('opCopyReviewMsgBtn').addEventListener('click', () => {
-      const p = getWorkspace().profile;
-      const revLink = document.getElementById('opGmbReviewUrl').value.trim() || p.mapsUrl || 'https://maps.google.com/';
-      const txt = `Thank you for studying at ${p.name}! Please share your 5-star Google Review: ${revLink}`;
-      navigator.clipboard?.writeText(txt);
-      showToast('Google Review request copied!');
-    });
-
-    document.getElementById('opAddGmbPostBtn').addEventListener('click', () => {
-      const txt = document.getElementById('opGmbPostInput').value.trim();
-      if (!txt) return;
-      const p = getWorkspace().profile;
-      if (!p.gmbPosts) p.gmbPosts = [];
-      p.gmbPosts.unshift({ text: txt, date: new Date().toISOString().slice(0, 10) });
-      document.getElementById('opGmbPostInput').value = '';
-      saveState();
-      renderOwnerPortal();
-      showToast('GMB post draft saved!');
-    });
-
-    document.getElementById('opGmbReplyTemplates').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-copy-gmb-tpl]');
-      if (!btn) return;
-      navigator.clipboard?.writeText(btn.getAttribute('data-copy-gmb-tpl'));
-      showToast('Review reply template copied!');
-    });
-
-    document.getElementById('opGmbPostsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-gmb]');
-      if (!btn) return;
-      const p = getWorkspace().profile;
-      p.gmbPosts.splice(Number(btn.getAttribute('data-del-gmb')), 1);
-      saveState();
-      renderOwnerPortal();
-    });
-
-
-    document.getElementById('libExpiryInput').value = futureDate(30);
-    document.getElementById('odStart').value = futureDateTime(0);
-    document.getElementById('odExp').value = futureDateTime(7);
-    function applyLiveLayout(layoutName) {
-      const aside = document.getElementById('sidebar');
-      if (!aside) return;
-      if (layoutName === 'Mobile Cards') {
-        aside.classList.add('lg:hidden');
-      } else {
-        aside.classList.remove('lg:hidden');
-      }
-    }
-
-    document.getElementById('opTheme').addEventListener('change', (e) => {
-      applyLiveTheme(e.target.value);
-      showToast(`Live theme preview: ${e.target.value}`);
-    });
-
-    document.getElementById('opLayout').addEventListener('change', (e) => {
-      applyLiveLayout(e.target.value);
-      showToast(`Live layout preview: ${e.target.value}`);
-    });
-
-    document.getElementById('ozHasLockers').addEventListener('change', (e) => {
-      document.getElementById('ozLockerRangeWrap').classList.toggle('hidden', !e.target.checked);
-    });
-
-    document.getElementById('saveLockerRulesBtn').addEventListener('click', () => {
-      const ws = getWorkspace();
-      if (!ws.lockerRules) ws.lockerRules = {};
-      document.querySelectorAll('#ownerLockerRulesList [data-lrule-key]').forEach((row) => {
-        const key = row.getAttribute('data-lrule-key');
-        ws.lockerRules[key] = {
-          allowed: row.querySelector('.lr-allowed').checked,
-          rent: Number(row.querySelector('.lr-rent').value) || 0,
-          deposit: Number(row.querySelector('.lr-dep').value) || 0
-        };
-      });
-      saveState();
-      showToast('Zone & Plan Locker rules saved!');
-    });
-
-    let activeBoFeeFilter = 'all';
-
-    document.getElementById('boFeeFilters').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-fee-filter]');
-      if (!btn) return;
-      activeBoFeeFilter = btn.getAttribute('data-fee-filter');
-      document.querySelectorAll('.bo-ff-btn').forEach((b) => {
-        const act = b === btn;
-        b.className = act ? 'bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white' : 'bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
-      });
-      renderBranchOps();
-    });
-
-    document.getElementById('odHasLimit').addEventListener('change', (e) => {
-      document.getElementById('odMaxUsers').classList.toggle('hidden', !e.target.checked);
-      document.getElementById('odChainWrap').classList.toggle('hidden', !e.target.checked);
-    });
-
-    document.getElementById('boSubmitHandoverBtn').addEventListener('click', () => {
-      const ws = getWorkspace();
-      const pendingCash = ws.students.filter((s) => s.payMode === 'Cash' && !s.handedOver && s.status === 'Active');
-      const amt = pendingCash.reduce((sum, s) => sum + (Number(s.paid) || 0), 0);
-      if (amt <= 0) { showToast('No unsettled cash with staff'); return; }
-      pendingCash.forEach((s) => { s.handedOver = true; });
-      if (!ws.handovers) ws.handovers = [];
-      ws.handovers.unshift({ id: 'ho_' + Date.now(), amount: amt, date: new Date().toLocaleString('en-IN'), status: 'Pending Owner Confirm' });
-      logAudit(ws, 'Cash Handover Submitted', `₹${amt} submitted by Staff`);
-      saveState(); renderAll();
-      showToast(`Submitted ₹${amt} cash handover to Owner`);
-    });
-
-    document.getElementById('boHandoversList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-confirm-handover]');
-      if (!btn) return;
-      const ws = getWorkspace();
-      const ho = (ws.handovers || []).find((h) => h.id === btn.getAttribute('data-confirm-handover'));
-      if (ho) {
-        ho.status = 'Settled';
-        logAudit(ws, 'Cash Handover Settled', `Owner confirmed ₹${ho.amount}`);
-        saveState(); renderAll();
-        showToast(`Confirmed ₹${ho.amount} received!`);
-      }
-    });
-
-    document.getElementById('boDlSampleCsvBtn').addEventListener('click', () => {
-      const csv = 'Name,FatherName,Mobile,Email,PlanName,SeatNo,PaidAmount,NextDueDate,PermanentAddress,AadhaarNo\nRahul Kumar,Suresh Kumar,9876543210,rahul@example.com,24/7 Full Access,15,1000,2026-12-31,Ratu Road Ranchi,123456789012\n';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'sample-students-import.csv';
-      a.click();
-    });
-
-    document.getElementById('boExportStuCsvBtn').addEventListener('click', () => {
-      const ws = getWorkspace();
-      const rows = ['Name,Mobile,Email,Seat,Paid,NextDue,Status'];
-      ws.students.forEach((s) => rows.push(`"${s.name}","${s.phone}","${s.email || ''}","${s.seatNum || 'Flex'}",${s.paid},"${s.nextDue}","${s.status}"`));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-      a.download = 'library-students-report.csv';
-      a.click();
-    });
-
-    document.getElementById('boCsvUploadInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const lines = String(reader.result || '').trim().split(/\r?\n/).slice(1);
-        const ws = getWorkspace();
-        let added = 0, skipped = 0;
-        lines.forEach((ln) => {
-          const cols = ln.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-          if (!cols[0] || !cols[2]) return;
-          const dup = ws.students.some((s) => s.phone === cols[2] || (cols[3] && s.email === cols[3]));
-          const seat = Number(cols[5]) || null;
-          const seatTaken = seat && ws.students.some((s) => isSeatHoldingStatus(s.status) && s.seatNum === seat);
-          if (dup || seatTaken) { skipped++; return; }
-          const pl = ws.plans.find((p) => p.name.toLowerCase() === (cols[4] || '').toLowerCase()) || ws.plans[0];
-          ws.students.unshift({
-            id: 'stu_' + Date.now() + '_' + added,
-            name: cols[0], father: cols[1] || '', phone: cols[2], email: (cols[3] || '').toLowerCase(),
-            planId: pl ? pl.id : '', seatNum: seat, paid: Number(cols[6]) || 0,
-            nextDue: cols[7] || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-            permAddr: cols[8] || '', aadhaar: cols[9] || '', status: 'Active', kycPending: true
-          });
-          added++;
-        });
-        logAudit(ws, 'CSV Bulk Import', `Imported ${added} student(s), skipped ${skipped} conflict(s)`);
-        saveState(); renderAll();
-        document.getElementById('boCsvStatus').textContent = `✓ Imported ${added} (KYC Pending), skipped ${skipped} conflicts.`;
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('saOtpLockToggle').addEventListener('change', (e) => {
-      state.requireOtpLock = e.target.checked;
-      document.getElementById('portalSwitch').classList.toggle('hidden', !!state.requireOtpLock);
-      saveState();
-      showToast(state.requireOtpLock ? 'Production OTP Lock Enabled (Switcher Hidden)' : 'Testing Mode: Portal Switcher Visible');
-    });
-
-    // Public Showcase Deep-Link (?lib=CODE)
-    const urlLib = new URLSearchParams(location.search).get('lib');
-    if (urlLib) {
-      const matchId = Object.keys(state.workspaces).find((id) => (state.workspaces[id].profile.libCode || '').toLowerCase() === urlLib.toLowerCase());
-      if (matchId) { activeLibId = matchId; setPortal('student'); }
-    }
-    if (state.requireOtpLock) {
-      document.getElementById('saOtpLockToggle').checked = true;
-      document.getElementById('portalSwitch').classList.add('hidden');
-    }
-
-    document.getElementById('ocfAddBtn').addEventListener('click', () => {
-      const label = document.getElementById('ocfLabel').value.trim();
-      if (!label) { showToast('Enter a field label'); return; }
-      const ws = getWorkspace();
-      if (!ws.customStudentFields) ws.customStudentFields = [];
-      ws.customStudentFields.push({
-        id: 'cf_' + Date.now(),
-        label,
-        type: document.getElementById('ocfType').value,
-        options: document.getElementById('ocfOptions').value.trim(),
-        required: document.getElementById('ocfReq').checked
-      });
-      document.getElementById('ocfLabel').value = '';
-      document.getElementById('ocfOptions').value = '';
-      document.getElementById('ocfReq').checked = false;
-      saveState(); renderAll();
-      showToast(`Added custom field "${label}"`);
-    });
-
-    document.getElementById('ownerCustomFieldsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-del-ocf]');
-      if (!btn) return;
-      const ws = getWorkspace();
-      ws.customStudentFields = (ws.customStudentFields || []).filter((f) => f.id !== btn.getAttribute('data-del-ocf'));
-      saveState(); renderAll();
-      showToast('Custom field deleted');
-    });
-
-    // --- Live Camera & Face Photo Preview (v3.26) ---
-    let faceCamStream = null;
-    let faceCamTarget = 'sr';
-    let faceCamFacing = 'user';
-
-    async function processStudentFaceFile(file, target) {
-      if (!file) return;
-      const isAdm = target === 'adm';
-      const msg = document.getElementById(isAdm ? 'stAdmFaceStatus' : 'srPhotoStatus');
-      const prev = document.getElementById(isAdm ? 'stAdmPhotoPreview' : 'srPhotoPreview');
-      if (prev) {
-        try {
-          const url = URL.createObjectURL(file);
-          prev.src = url;
-          prev.classList.remove('hidden');
-        } catch {}
-      }
-      if ('FaceDetector' in window) {
-        try {
-          const bmp = await createImageBitmap(file);
-          const faces = await new window.FaceDetector().detect(bmp);
-          const ok = faces.length > 0;
-          if (isAdm) admFaceOk = ok; else srFaceOk = ok;
-          if (msg) {
-            msg.textContent = ok
-              ? (isAdm ? '✓ Clear human face detected' : '✓ Face OK')
-              : (isAdm ? '✕ No human face detected. Retake real photo.' : '✗ No face detected');
-            msg.className = ok
-              ? 'text-[10px] text-emerald-700 font-semibold mt-1'
-              : 'text-[10px] text-rose-700 font-semibold mt-1';
-          }
-          return;
-        } catch {}
-      }
-      if (isAdm) admFaceOk = true; else srFaceOk = true;
-      if (msg) {
-        msg.textContent = isAdm ? `✓ Photo "${file.name}" ready for verification` : '✓ Photo Ready';
-        msg.className = 'text-[10px] text-emerald-700 font-semibold mt-1';
-      }
-    }
-
-    function stopFaceCamera() {
-      if (faceCamStream) {
-        faceCamStream.getTracks().forEach((t) => t.stop());
-        faceCamStream = null;
-      }
-      const v = document.getElementById('faceCamVideo');
-      if (v) v.srcObject = null;
-    }
-
-    async function startFaceCamera() {
-      stopFaceCamera();
-      const v = document.getElementById('faceCamVideo');
-      faceCamStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: faceCamFacing }, width: { ideal: 720 }, height: { ideal: 720 } },
-        audio: false
-      });
-      v.srcObject = faceCamStream;
-      await v.play().catch(() => {});
-    }
-
-    async function openFaceCamera(target, defaultFacing) {
-      faceCamTarget = target;
-      faceCamFacing = defaultFacing || 'user';
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById(target === 'adm' ? 'stAdmPhotoCamFallback' : 'srPhotoCamFallback')?.click();
-        return;
-      }
-      try {
-        document.getElementById('faceCameraModal').classList.remove('hidden');
-        await startFaceCamera();
-      } catch {
-        stopFaceCamera();
-        document.getElementById('faceCameraModal').classList.add('hidden');
-        document.getElementById(target === 'adm' ? 'stAdmPhotoCamFallback' : 'srPhotoCamFallback')?.click();
-      }
-    }
-
-    document.getElementById('srCameraBtn')?.addEventListener('click', () => openFaceCamera('sr', 'user'));
-    document.getElementById('stAdmCameraBtn')?.addEventListener('click', () => openFaceCamera('adm', 'environment'));
-
-    document.getElementById('srPhotoCamFallback')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) processStudentFaceFile(file, 'sr');
-    });
-    document.getElementById('stAdmPhotoCamFallback')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) processStudentFaceFile(file, 'adm');
-    });
-
-    // Also update previews when user picks from gallery
-    document.getElementById('srPhotoFile')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) processStudentFaceFile(file, 'sr');
-    });
-    document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) processStudentFaceFile(file, 'adm');
-    });
-
-    document.getElementById('faceCamSwitchBtn')?.addEventListener('click', async () => {
-      faceCamFacing = faceCamFacing === 'user' ? 'environment' : 'user';
-      try { await startFaceCamera(); } catch { showToast('Camera switch not supported on this device'); }
-    });
-
-    document.getElementById('faceCamCloseBtn')?.addEventListener('click', () => {
-      stopFaceCamera();
-      document.getElementById('faceCameraModal').classList.add('hidden');
-    });
-
-    document.getElementById('faceCamCaptureBtn')?.addEventListener('click', () => {
-      const v = document.getElementById('faceCamVideo');
-      const c = document.getElementById('faceCamCanvas');
-      if (!v || !v.videoWidth) { showToast('Camera warming up...'); return; }
-      c.width = v.videoWidth;
-      c.height = v.videoHeight;
-      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      c.toBlob((blob) => {
-        if (!blob) return;
-        const file = new File([blob], `student_face_${Date.now()}.jpg`, { type: 'image/jpeg' });
-        try {
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          const inputEl = document.getElementById(faceCamTarget === 'adm' ? 'stAdmPhoto' : 'srPhotoFile');
-          if (inputEl) inputEl.files = dt.files;
-        } catch {}
-        processStudentFaceFile(file, faceCamTarget);
-        stopFaceCamera();
-        document.getElementById('faceCameraModal').classList.add('hidden');
-        showToast('📷 Face photo captured!');
-      }, 'image/jpeg', 0.85);
-    });
-
-    // --- Owner-Level WhatsApp BYO API & Usage Billing (v3.27) ---
-    function syncWaApiUi(p) {
-      const mode = document.getElementById('opWaMode')?.value || p?.waMode || 'free_manual';
-      const isApi = mode !== 'free_manual';
-      document.getElementById('opWaApiFields')?.classList.toggle('hidden', !isApi);
-      const badge = document.getElementById('opWaBillingBadge');
-      if (badge) {
-        badge.textContent = isApi ? 'Pay-As-You-Use (BYO API)' : '₹0 Free Mode';
-        badge.className = isApi
-          ? 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800'
-          : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
-      }
-      const u = (p && p.waUsage) || getWorkspace().profile.waUsage || { utility: 0, marketing: 0, service: 0 };
-      const sumEl = document.getElementById('opWaUsageSummary');
-      const billEl = document.getElementById('opWaEstBill');
-      if (sumEl) sumEl.textContent = `${u.utility || 0} Utility • ${u.marketing || 0} Marketing • ${u.service || 0} Service`;
-      if (billEl) {
-        const extraService = Math.max(0, (u.service || 0) - 1000);
-        const base = ((u.utility || 0) * 0.115) + ((u.marketing || 0) * 0.8631) + (extraService * 0.115);
-        const withGst = base * 1.18;
-        billEl.textContent = `₹${withGst.toFixed(2)}`;
-      }
-    }
-
-    async function dispatchOwnerWhatsapp(ws, toPhone, textBody, category = 'utility', templateName = '') {
-      const p = ws.profile;
-      if (!p.waUsage) p.waUsage = { utility: 0, marketing: 0, service: 0 };
-      const cleanPhone = String(toPhone || '').replace(/\D/g, '');
-      const intlPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-
-      if ((p.waMode || 'free_manual') === 'byo_meta' && p.waPhoneId && p.waApiKey) {
-        try {
-          const tpl = templateName || (category === 'marketing' ? (p.waTplMarketing || 'lib_offer_marketing') : (p.waTplUtility || 'lib_fee_utility'));
-          const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(p.waPhoneId)}/messages`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${p.waApiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              messaging_product: 'whatsapp',
-              to: intlPhone,
-              type: 'template',
-              template: { name: tpl, language: { code: 'en' } }
-            })
-          });
-          const data = await res.json();
-          if (res.ok && !data.error) {
-            p.waUsage[category] = (p.waUsage[category] || 0) + 1;
-            saveState();
-            syncWaApiUi(p);
-            showToast(`✅ Meta API (${category.toUpperCase()}) sent to +${intlPhone}`);
-            return { ok: true, mode: 'byo_meta', data };
-          }
-          showToast(`Meta API error: ${data?.error?.message || res.status} — opening wa.me fallback`);
-        } catch (err) {
-          showToast('Meta API unreachable — opening wa.me fallback');
-        }
-      } else if ((p.waMode || 'free_manual') !== 'free_manual') {
-        p.waUsage[category] = (p.waUsage[category] || 0) + 1;
-        saveState();
-        syncWaApiUi(p);
-      }
-
-      if (intlPhone) {
-        window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(textBody)}`, '_blank', 'noopener');
-      }
-      return { ok: true, mode: 'wa_me' };
-    }
-
-    document.getElementById('opWaMode')?.addEventListener('change', () => syncWaApiUi(getWorkspace().profile));
-    document.getElementById('opWaTestBtn')?.addEventListener('click', async () => {
-      const ws = getWorkspace();
-      const testPhone = document.getElementById('opWhatsapp')?.value.trim() || ws.profile.ownerMobile || '';
-      if (!testPhone) { showToast('Enter WhatsApp Number first'); return; }
-      await dispatchOwnerWhatsapp(
-        ws,
-        testPhone,
-        `Test Utility Message from ${ws.profile.name}: WhatsApp module is active in ${document.getElementById('opWaMode')?.value || 'free_manual'} mode.`,
-        'utility'
-      );
-    });
-
-    // --- Unified Email-Only Login, gaurav6152 Overall Access & Selection Screen (v3.30) ---
-    const SUPER_ADMIN_EMAILS = ['gaurav6152@gmail.com', 'kailashatech01@gmail.com'];
-    let activeAuthSession = null;
-    try { activeAuthSession = JSON.parse(localStorage.getItem('kailasha_auth_session') || 'null'); } catch {}
-    let pendingLoginMatch = null;
-
-    function setLgStatus(msg, isErr = false) {
-      const el = document.getElementById('lgStatusMsg');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-slate-50', 'text-slate-700', 'border-slate-200');
-      if (isErr) el.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
-      else el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-    }
-
-    function resolveEmailAccess(email) {
-      const em = (email || '').trim().toLowerCase();
-      if (!em) return null;
-
-      if (SUPER_ADMIN_EMAILS.includes(em)) {
-        return { role: 'super_overall', email: em, ownedLibs: state.libraries };
-      }
-
-      const ownedLibs = state.libraries.filter((l) => {
-        const ws = state.workspaces[l.id];
-        const oEmail = (ws?.profile?.ownerEmail || '').trim().toLowerCase();
-        const pEmail = (ws?.profile?.email || '').trim().toLowerCase();
-        const mEmail = (l.ownerEmail || '').trim().toLowerCase();
-        return (oEmail && oEmail === em) || (pEmail && pEmail === em) || (mEmail && mEmail === em);
-      });
-      if (ownedLibs.length > 0) {
-        return { role: 'owner', email: em, ownedLibs };
-      }
-
-      for (const l of state.libraries) {
-        const ws = state.workspaces[l.id];
-        const st = (ws?.staff || []).find((s) => (s.email || '').trim().toLowerCase() === em && s.active !== false);
-        if (st) return { role: 'branch', email: em, lib: l, staff: st };
-      }
-
-      for (const l of state.libraries) {
-        const ws = state.workspaces[l.id];
-        const stu = (ws?.students || []).find((s) => (s.email || '').trim().toLowerCase() === em);
-        if (stu) return { role: 'student', email: em, lib: l, student: stu };
-      }
-
-      return null;
-    }
-
-    function showOwnerOrOverallSelector(match) {
-      pendingLoginMatch = match;
-      document.getElementById('loginGateOverlay')?.classList.remove('hidden');
-      document.getElementById('lgStep1')?.classList.add('hidden');
-      document.getElementById('lgStatusMsg')?.classList.add('hidden');
-      document.getElementById('lgOwnerSelectScreen')?.classList.remove('hidden');
-
-      const badgeEl = document.getElementById('lgSelScreenBadge');
-      const singleNameEl = document.getElementById('lgSingleLibName');
-      const multiWrap = document.getElementById('lgMultiLibWrap');
-      const multiSel = document.getElementById('lgMultiLibSelect');
-      const portalRoleSel = document.getElementById('lgOwnerPortalRole');
-
-      const libs = match.ownedLibs || state.libraries;
-      if (match.role === 'super_overall') {
-        if (badgeEl) badgeEl.textContent = 'Verified Overall Admin';
-        singleNameEl.textContent = 'KailashaTech Platform (All Libraries)';
-        multiWrap.classList.remove('hidden');
-        multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-        portalRoleSel.innerHTML = `
-          <option value="super">Login as Super Admin (Overall Access)</option>
-          <option value="owner">Login as Library Owner</option>
-          <option value="branch">Login as Branch Admin</option>
-          <option value="student">Login as Student View</option>
-        `;
-      } else {
-        if (badgeEl) badgeEl.textContent = 'Verified Library Owner';
-        portalRoleSel.innerHTML = `
-          <option value="owner">Login as Owner (Setup, Billing &amp; All Branches)</option>
-          <option value="branch">Login as Branch Admin (Live Seat Map &amp; Operations)</option>
-        `;
-        if (libs.length === 1) {
-          singleNameEl.textContent = libs[0].name;
-          multiWrap.classList.add('hidden');
-        } else {
-          singleNameEl.textContent = `${libs.length} Libraries Managed`;
-          multiWrap.classList.remove('hidden');
-          multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-        }
-      }
-    }
-
-    async function handleSupabaseMagicLinkSession() {
-      if (!sbClient) return;
-      try {
-        const { data } = await sbClient.auth.getSession();
-        const sbEmail = data?.session?.user?.email;
-        if (sbEmail && (!activeAuthSession || activeAuthSession.email !== sbEmail.toLowerCase())) {
-          const match = resolveEmailAccess(sbEmail);
-          if (match) {
-            if (window.location.hash && window.location.hash.includes('access_token')) {
-              history.replaceState(null, '', window.location.pathname + window.location.search);
-            }
-            if (match.role === 'owner' || match.role === 'super_overall') {
-              showOwnerOrOverallSelector(match);
-            } else if (match.role === 'student') {
-              activeLibId = match.lib.id;
-              activeStudentId = match.student.id;
-              completeLoginSession({ email: match.email, label: match.student.name, role: 'student', roleLabel: 'Student', libId: match.lib.id }, 'student');
-            } else if (match.role === 'branch') {
-              activeLibId = match.lib.id;
-              completeLoginSession({ email: match.email, label: match.staff?.name || match.lib.name, role: 'branch', roleLabel: 'Branch Admin', libId: match.lib.id }, 'branch');
-            }
-          }
-        }
-      } catch {}
-    }
-
-    function syncSessionHeaderUi() {
-      const badge = document.getElementById('hdrSessionBadge');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const loginBtn = document.getElementById('openLoginBtn');
-      const pSwitch = document.getElementById('portalSwitch');
-      if (activeAuthSession) {
-        if (badge) {
-          badge.textContent = `${activeAuthSession.label || activeAuthSession.email} • ${activeAuthSession.roleLabel}`;
-          badge.classList.remove('hidden'); badge.classList.add('hidden', 'lg:inline-flex');
-        }
-        logoutBtn?.classList.remove('hidden');
-        loginBtn?.classList.add('hidden');
-        if (pSwitch) {
-          pSwitch.classList.toggle('hidden', !activeAuthSession.overallAccess);
-        }
-      } else {
-        badge?.classList.add('hidden');
-        logoutBtn?.classList.add('hidden');
-        loginBtn?.classList.remove('hidden');
-      }
-    }
-
-    function openLoginGate(forceLock = false) {
-      document.getElementById('lgStep1')?.classList.remove('hidden');
-      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
-      document.getElementById('lgOwnerSelectScreen')?.classList.add('hidden');
-      document.getElementById('lgOtpBox')?.classList.add('hidden');
-      document.getElementById('lgStatusMsg')?.classList.add('hidden');
-      document.getElementById('lgCloseBtn')?.classList.toggle('hidden', !!forceLock);
-      document.getElementById('loginGateOverlay')?.classList.remove('hidden');
-    }
-
-    function closeLoginGate() {
-      if (state.requireOtpLock && !activeAuthSession) return;
-      document.getElementById('loginGateOverlay')?.classList.add('hidden');
-    }
-
-    function completeLoginSession(sessionObj, targetPortal) {
-      sessionObj.loginAt = sessionObj.loginAt || Date.now();
-      activeAuthSession = sessionObj;
-      try { localStorage.setItem('kailasha_auth_session', JSON.stringify(sessionObj)); } catch {}
-      syncSessionHeaderUi();
-      document.getElementById('loginGateOverlay')?.classList.add('hidden');
-      setPortal(targetPortal);
-      renderAll();
-      showToast(`Welcome, ${sessionObj.label || sessionObj.email}!`);
-    }
-
-    document.getElementById('openLoginBtn')?.addEventListener('click', () => openLoginGate(false));
-    document.getElementById('lgCloseBtn')?.addEventListener('click', closeLoginGate);
-    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-      activeAuthSession = null;
-      try { localStorage.removeItem('kailasha_auth_session'); } catch {}
-      if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
-      syncSessionHeaderUi();
-      openLoginGate(!!state.requireOtpLock);
-      showToast('Logged out successfully');
-    });
-
-    function openLibraryForSelfReg(libId) {
-      activeLibId = libId;
-      document.getElementById('loginGateOverlay')?.classList.add('hidden');
-      setPortal('student');
-      switchSection('stu-seats');
-      renderAll();
-      showToast(`Opened ${getWorkspace().profile.name} — Self-Registration`);
-    }
-
-    document.getElementById('lgNewStuBtn')?.addEventListener('click', () => {
-      if (urlLib) {
-        openLibraryForSelfReg(activeLibId);
-        return;
-      }
-      document.getElementById('lgStep1')?.classList.add('hidden');
-      document.getElementById('lgStatusMsg')?.classList.add('hidden');
-      document.getElementById('lgFindLibScreen')?.classList.remove('hidden');
-    });
-
-    document.getElementById('lgBackToLoginBtn')?.addEventListener('click', () => {
-      document.getElementById('lgFindLibScreen')?.classList.add('hidden');
-      document.getElementById('lgStep1')?.classList.remove('hidden');
-      document.getElementById('lgStatusMsg')?.classList.add('hidden');
-    });
-
-    document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
-      const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
-      if (!email) { setLgStatus('Please enter your Email ID.', true); return; }
-
-      const match = resolveEmailAccess(email);
-      if (!match) {
-        const siteName = window.location.hostname || 'library.kailashatech.com';
-        setLgStatus(`No registered email id found. Self register or contact admin at ${siteName}`, true);
-        return;
-      }
-      pendingLoginMatch = match;
-
-      const sendNow = async (prefixMsg) => {
-        if (sbClient) {
-          const { error } = await sbClient.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: window.location.origin }
-          });
-          if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
-        }
-        document.getElementById('lgOtpBox')?.classList.remove('hidden');
-        setLgStatus(`${prefixMsg} Login link / OTP sent to ${email}. Open Gmail and click the link to sign in (or enter OTP if shown).`);
-      };
-
-      if (match.role === 'branch') {
-        const ws = state.workspaces[match.lib.id];
-        const branch = ws?.branches?.[0];
-        if (!branch || !branch.lat || !branch.lng || !navigator.geolocation) {
-          await sendNow(`Matched ${match.lib.name} (Staff).`);
-        } else {
-          setLgStatus(`Checking ${match.lib.name} 30–40m GPS geo-fence...`);
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              const dist = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, branch.lat, branch.lng));
-              const allowed = branch.radius || 35;
-              if (dist > allowed) setLgStatus(`Outside ${branch.name} geo-fence (${dist}m > ${allowed}m).`, true);
-              else sendNow(`Location OK (${dist}m at ${match.lib.name}).`);
-            },
-            () => setLgStatus('Enable GPS permission for Branch Staff login.', true),
-            { enableHighAccuracy: true, timeout: 7000 }
-          );
-        }
-      } else if (match.role === 'super_overall') {
-        await sendNow('Matched Platform Overall Admin.');
-      } else if (match.role === 'owner') {
-        await sendNow(`Matched Owner (${match.ownedLibs.map((l) => l.name).join(', ')}).`);
-      } else {
-        await sendNow(`Matched Student at ${match.lib.name}.`);
-      }
-    });
-
-    document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
-      const email = document.getElementById('lgEmail')?.value.trim().toLowerCase();
-      const token = document.getElementById('lgOtpCode')?.value.trim();
-      if (!token) { setLgStatus('Enter the Email OTP.', true); return; }
-
-      const match = pendingLoginMatch || resolveEmailAccess(email);
-      if (!match) { setLgStatus('Session expired. Send OTP again.', true); return; }
-
-      if (sbClient) {
-        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
-      }
-
-      if (match.role === 'owner' || match.role === 'super_overall') { showOwnerOrOverallSelector(match); return; }
-
-      if (match.role === 'student') {
-        activeLibId = match.lib.id;
-        activeStudentId = match.student.id;
-        completeLoginSession({ email, label: match.student.name, role: 'student', roleLabel: 'Student', libId: match.lib.id }, 'student');
-      } else if (match.role === 'branch') {
-        activeLibId = match.lib.id;
-        completeLoginSession({ email, label: match.staff?.name || match.lib.name, role: 'branch', roleLabel: 'Branch Admin', libId: match.lib.id }, 'branch');
-      }
-    });
-
-    document.getElementById('lgOwnerContinueBtn')?.addEventListener('click', () => {
-      if (!pendingLoginMatch) return;
-      const libs = pendingLoginMatch.ownedLibs || state.libraries;
-      const selectedLibId = libs.length === 1 ? libs[0].id : document.getElementById('lgMultiLibSelect')?.value;
-      const lib = libs.find((l) => l.id === selectedLibId) || libs[0];
-      const portalMode = document.getElementById('lgOwnerPortalRole')?.value || 'owner';
-      if (lib) activeLibId = lib.id;
-      const isOverall = pendingLoginMatch.role === 'super_overall';
-      const roleLabels = { super: 'Super Admin', owner: 'Owner', branch: 'Branch Admin', student: 'Student' };
-      completeLoginSession(
-        {
-          email: pendingLoginMatch.email,
-          label: portalMode === 'super' ? 'Overall Admin' : (lib?.name || pendingLoginMatch.email),
-          role: portalMode,
-          roleLabel: roleLabels[portalMode] || 'Owner',
-          libId: lib?.id || activeLibId,
-          overallAccess: isOverall
-        },
-        portalMode
-      );
-    });
-
-    syncSessionHeaderUi();
-    if (!activeAuthSession && !urlLib) {
-      openLoginGate(!!state.requireOtpLock);
-    } else if (activeAuthSession) {
-      if (activeAuthSession.libId && state.workspaces[activeAuthSession.libId]) activeLibId = activeAuthSession.libId;
-      if (activeAuthSession.role === 'student') setPortal('student');
-      else if (activeAuthSession.role === 'branch') setPortal('branch');
-      else if (activeAuthSession.role === 'owner') setPortal('owner');
-      else if (activeAuthSession.role === 'super') setPortal('super');
-    }
-
-    // --- v3.41: Nearest Library in Step 1 + Instant Lead/Enquiry Capture on OTP Verify ---
     document.getElementById('srExamSelect')?.addEventListener('change', (e) => {
       document.getElementById('srExamOther')?.classList.toggle('hidden', e.target.value !== 'Other');
     });
@@ -7167,7 +6414,7 @@
       if (identity) {
         if (document.getElementById('srName')) document.getElementById('srName').value = identity.name;
         if (document.getElementById('srPhone')) document.getElementById('srPhone').value = identity.mobile;
-        if (document.getElementById('srEmail')) document.getElementById('srEmail').value = identity.email;
+        // Email carried via verified session
       }
       const rulesEl = document.getElementById('srRulesPreview');
       if (rulesEl) rulesEl.textContent = getWorkspace().profile.rulesText || DEFAULT_LIBRARY_RULES;
@@ -8431,6 +7678,45 @@
       }
     });
 
+
+    function ensureDemoLibrarySeeded() {
+      if (!state.libraries || state.libraries.some((l) => l.id === 'lib_demo_gzb')) return;
+      state.libraries.push({
+        id: 'lib_demo_gzb', name: 'Kailasha Demo Study Library', ownerName: 'Demo Owner',
+        ownerMobile: '7838811120', ownerEmail: 'demo.indirapuram@kailashatech.com',
+        saasPlanId: 'sp_growth', theme: 'Indigo Focus', validTill: futureDate(365), status: 'active'
+      });
+      state.workspaces['lib_demo_gzb'] = {
+        profile: {
+          name: 'Kailasha Demo Study Library', ownerName: 'Demo Owner', ownerMobile: '7838811120',
+          ownerEmail: 'demo.indirapuram@kailashatech.com', libraryEmail: 'kailashatech01@gmail.com', libraryPhone: '7838811120',
+          address: 'Plot 548, Nitikhand 1, Indirapuram, Ghaziabad, UP 201301', libCode: 'DEMO01',
+          allowPublicDiscovery: true, is24Hours: true, theme: 'Indigo Focus', upiId: 'kailashatech@upi',
+          rulesText: DEFAULT_LIBRARY_RULES, profileSaved: true
+        },
+        branches: [{ id: 'br_demo_1', name: 'Indirapuram Nitikhand 1', address: 'Plot 548, Nitikhand 1, Indirapuram, Ghaziabad 201301', lat: 28.6415, lng: 77.3714, radius: 40, hasDeskQr: true, wifiSsid: 'KailashaDemo_5G', wifiPass: 'Study@2026' }],
+        floors: [{ id: 'fl_demo_1', branchId: 'br_demo_1', name: 'First Floor' }],
+        zones: [{ id: 'zn_demo_1', floorId: 'fl_demo_1', name: 'AC Silent Hall', startSeat: 1, endSeat: 30, seats: 30, acType: 'AC', genderRule: 'Co-Ed', hasLockers: true, lockerStart: 1, lockerEnd: 15 }],
+        slots: [{ id: 'sl_demo_1', name: 'Full Day', startTime: '07:00', endTime: '21:00', fixedSeat: true, seats: Array.from({ length: 30 }, (_, i) => i + 1) }],
+        plans: [{ id: 'pl_demo_1', name: 'Full Day AC', price: 1200, regFee: 100, slotIds: ['sl_demo_1'], allowCoupons: true, en3m: true, off3m: 5, en6m: true, off6m: 10, en12m: false, enBonus: true, bonusPay: 11, bonusGet: 12 }],
+        staff: [{ id: 'stf_demo_1', name: 'Amit Verma', mobile: '9811001122', email: 'staff.demo@kailashatech.com', role: 'Branch Admin', branchId: 'br_demo_1', status: 'Active' }],
+        students: [
+          { id: 'stu_demo_1', name: 'Rohan Sharma', father: 'Rajesh Sharma', gender: 'Male', mobile: '9811223344', email: 'rohan.gzb@example.com', planId: 'pl_demo_1', seatNum: 1, status: 'Active', nextDue: futureDate(22), bookBankStatus: 'active', bookBankSecurity: 500, targetExam: 'UPSC CSE' },
+          { id: 'stu_demo_2', name: 'Ananya Verma', father: 'Suresh Verma', gender: 'Female', mobile: '9811223355', email: 'ananya.gzb@example.com', planId: 'pl_demo_1', seatNum: 2, status: 'Active', nextDue: futureDate(15), bookBankStatus: 'active', bookBankSecurity: 500, targetExam: 'Defence (NDA / CDS)' }
+        ],
+        discounts: [{ id: 'dc_demo_1', code: 'REGFREE', type: 'pct', value: 100, appliesTo: 'registration', autoApply: true, status: 'Active' }],
+        books: [{ id: 'bk_demo_1', title: 'Introduction to Algorithms', edition: '2nd Edition', author: 'Thomas H. Cormen', subject: 'GATE / ESE', isbn: '9788120321410', barcode: 'DEMO-BK-01', price: 350, totalCopies: 3, availableCopies: 3, dailyFine: 5 }],
+        bookBankRules: { enabled: true, initialSecurity: 500, minPct: 50, blockMins: 15, cooldownMins: 120, dailyFine: 5, maxWarnings: 3 },
+        examDosDonts: [
+          { exam: 'All', type: 'do', text: 'Solve 1 mock test every Sunday and review mistakes the same day.' },
+          { exam: 'All', type: 'dont', text: 'Avoid carrying phones to the silent reading desk.' }
+        ],
+        alumniUpdates: [{ name: 'Vikram Singh (Indirapuram)', exam: 'SSC CGL', role: 'Inspector (CBIC) — Selected 2026', date: '2026-11-20' }],
+        enquiries: [], payments: [], expenses: [], attendance: [], auditLogs: []
+      };
+    }
+
+    ensureDemoLibrarySeeded();
     try { renderAll(); } catch (e) { console.error(e); }
     initSupabase();
   </script>
