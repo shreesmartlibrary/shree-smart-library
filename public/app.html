@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.58</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.60</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -272,6 +272,20 @@
             </button>
           </div>
           <div id="overviewLibrariesList" class="space-y-2.5"></div>
+        </div>
+
+        <div id="saErrorLogsCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5 mt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">🐞 System Error Logs (Auto-Captured)</h3>
+              <p class="text-[11px] text-slate-500">Runtime JS &amp; API errors with line numbers &amp; stack trace — 1-click copy for instant fixes.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="saCopyErrorsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">📋 Copy Error Log</button>
+              <button id="saClearErrorsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Clear</button>
+            </div>
+          </div>
+          <div id="saErrorLogsList" class="space-y-1.5 max-h-48 overflow-y-auto text-[11px]"></div>
         </div>
       </section>
 
@@ -2776,6 +2790,35 @@
 
   <script>
     const STORAGE_KEY = 'shree_smart_library_saas_step2_v1';
+    // --- v3.60: Global Runtime Error Logger & Crash Isolation ---
+    const ERR_LOG_KEY = 'kailasha_error_logs';
+    function getErrorLogs() {
+      try { return JSON.parse(localStorage.getItem(ERR_LOG_KEY) || '[]'); } catch { return []; }
+    }
+    function recordSystemError(kind, errObj, extra) {
+      try {
+        const logs = getErrorLogs();
+        const entry = {
+          ts: new Date().toISOString(),
+          release: 'v3.60',
+          kind: String(kind || 'Error'),
+          msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
+          loc: extra || '',
+          stack: errObj?.stack ? String(errObj.stack).split('\n').slice(0, 4).join(' | ') : ''
+        };
+        logs.unshift(entry);
+        if (logs.length > 50) logs.length = 50;
+        localStorage.setItem(ERR_LOG_KEY, JSON.stringify(logs));
+        if (typeof state === 'object' && state) { state.errorLogs = logs.slice(0, 25); }
+      } catch {}
+    }
+    window.addEventListener('error', (ev) => {
+      recordSystemError('JS Error', ev.error || ev.message, `${ev.filename || ''}:${ev.lineno || 0}:${ev.colno || 0}`);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      recordSystemError('Promise Rejection', ev.reason);
+    });
+
     const SB_URL = 'https://roaafosuzotovuokbcbp.supabase.co';
     const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvYWFmb3N1em90b3Z1b2tiY2JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDQ5NDYsImV4cCI6MjExMTcyMDk0Nn0.uavF2K6FHu3bH99GqVQE_JqCFsPLn1Ye36ZQK3K6raQ';
     let sbClient = null;
@@ -3075,6 +3118,7 @@
     }
 
     function renderSuperAdmin() {
+      if (typeof renderErrorLogsCard === 'function') renderErrorLogsCard();
       const total = state.libraries.length;
       const activeLibs = state.libraries.filter((l) => l.status === 'active');
       const mrr = activeLibs.reduce((sum, l) => {
@@ -3605,8 +3649,12 @@
       `;
     }
 
-        function applyLiveTheme(themeName) {
+    function applyLiveTheme(themeName) {
       document.body.setAttribute('data-theme', themeName || 'Indigo Focus');
+    }
+
+    function applyLiveLayout(layoutName) {
+      document.body.setAttribute('data-layout', layoutName || 'Classic Sidebar');
     }
 
     function renderAll() {
@@ -7903,8 +7951,37 @@
       };
     }
 
-    ensureDemoLibrarySeeded();
-    try { renderAll(); } catch (e) { console.error(e); }
+
+    function renderErrorLogsCard() {
+      const el = document.getElementById('saErrorLogsList');
+      if (!el) return;
+      const logs = getErrorLogs();
+      el.innerHTML = logs.length
+        ? logs.map((l) => `
+            <div class="rounded-lg border border-rose-200 bg-rose-50/70 p-2">
+              <p class="font-bold text-rose-900">[${esc(l.release)}] ${esc(l.kind)}: ${esc(l.msg)}</p>
+              <p class="text-[10px] text-slate-600">${esc(l.ts)} ${l.loc ? '• ' + esc(l.loc) : ''}</p>
+              ${l.stack ? `<p class="text-[10px] font-mono text-slate-500 truncate">${esc(l.stack)}</p>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-emerald-700 font-semibold">✅ Zero runtime errors recorded.</p>';
+    }
+    document.getElementById('saCopyErrorsBtn')?.addEventListener('click', () => {
+      const logs = getErrorLogs();
+      const txt = logs.length ? JSON.stringify(logs, null, 2) : 'No errors recorded.';
+      navigator.clipboard?.writeText(txt);
+      showToast(logs.length ? `Copied ${logs.length} error log(s)!` : 'No errors to copy');
+    });
+    document.getElementById('saClearErrorsBtn')?.addEventListener('click', () => {
+      try { localStorage.removeItem(ERR_LOG_KEY); } catch {}
+      if (state) state.errorLogs = [];
+      saveState();
+      renderErrorLogsCard();
+      showToast('Error logs cleared');
+    });
+
+    try { ensureDemoLibrarySeeded(); } catch (e) { recordSystemError('DemoSeed', e); }
+    try { renderAll(); } catch (e) { recordSystemError('StartupRender', e); }
     if (urlLib) {
       const mId = Object.keys(state.workspaces).find((id) => (state.workspaces[id]?.profile?.libCode || '').toLowerCase() === urlLib.toLowerCase());
       if (mId) openLibraryForSelfReg(mId);
