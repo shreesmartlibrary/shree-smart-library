@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="icon" type="image/png" href="/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.49</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.50</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -7313,31 +7313,58 @@
     let bkBackB64 = '';
     let bkIsbnHint = '';
 
-    function readBookCoverFile(file, isFront) {
+    function compressCoverImage(file, maxDim = 1024, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onerror = () => resolve('');
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const img = new Image();
+          img.onerror = () => resolve(dataUrl);
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) { resolve(dataUrl); return; }
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(dataUrl); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function readBookCoverFile(file, isFront) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const res = String(reader.result || '');
-        if (isFront) {
-          bkFrontB64 = res;
-          document.getElementById('bkFrontStatus').textContent = '✓ Front Ready';
-        } else {
-          bkBackB64 = res;
-          document.getElementById('bkBackStatus').textContent = '✓ Back Ready';
-          if ('BarcodeDetector' in window) {
-            try {
-              const bmp = await createImageBitmap(file);
-              const codes = await new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(bmp);
-              if (codes.length && codes[0].rawValue) {
-                bkIsbnHint = codes[0].rawValue;
-                document.getElementById('bkCode').value = bkIsbnHint;
-                document.getElementById('bkBackStatus').textContent = `✓ ISBN: ${bkIsbnHint}`;
-              }
-            } catch {}
-          }
+      const compressed = await compressCoverImage(file, 1024, 0.82);
+      if (isFront) {
+        bkFrontB64 = compressed;
+        document.getElementById('bkFrontStatus').textContent = '✓ Front Ready';
+      } else {
+        bkBackB64 = compressed;
+        document.getElementById('bkBackStatus').textContent = '✓ Back Ready';
+        if ('BarcodeDetector' in window) {
+          try {
+            const bmp = await createImageBitmap(file);
+            const codes = await new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(bmp);
+            if (codes.length && codes[0].rawValue) {
+              bkIsbnHint = codes[0].rawValue;
+              document.getElementById('bkCode').value = bkIsbnHint;
+              document.getElementById('bkBackStatus').textContent = `✓ ISBN: ${bkIsbnHint}`;
+            }
+          } catch {}
         }
-      };
-      reader.readAsDataURL(file);
+      }
     }
 
     document.getElementById('bkFrontPhoto')?.addEventListener('change', (e) => readBookCoverFile(e.target.files?.[0], true));
@@ -7361,8 +7388,10 @@
             isbnHint: bkIsbnHint || document.getElementById('bkCode')?.value.trim()
           })
         });
-        const data = await res.json();
-        if (data?.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok && !data?.message) {
+          showToast(`Scan failed (HTTP ${res.status}) — enter details manually`);
+        } else if (data?.ok) {
           if (data.title) document.getElementById('bkTitle').value = data.title;
           if (data.author) document.getElementById('bkAuthor').value = data.author;
           if (data.subject) document.getElementById('bkSubject').value = data.subject;

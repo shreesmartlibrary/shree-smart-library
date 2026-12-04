@@ -8,6 +8,7 @@ export async function POST(req: NextRequest) {
 
     // 1. If Gemini API Key is set, use Gemini Vision on Front + Back cover
     const apiKey = process.env.GEMINI_API_KEY || '';
+    let geminiErr = '';
     if (apiKey && (frontBase64 || backBase64)) {
       const parts: Array<Record<string, unknown>> = [
         {
@@ -34,13 +35,16 @@ export async function POST(req: NextRequest) {
       );
       if (gRes.ok) {
         const gData = await gRes.json();
-        const txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        let txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
         const parsed = JSON.parse(txt);
         return NextResponse.json({ ok: true, source: 'gemini-vision', ...parsed });
+      } else {
+        geminiErr = `Gemini HTTP ${gRes.status}`;
       }
     }
 
-    // 2. Fallback: Free Google Books ISBN lookup if barcode/ISBN detected
+    // 2. Fallback A: Free Google Books ISBN lookup
     if (isbnHint) {
       const bRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbnHint)}`);
       if (bRes.ok) {
@@ -57,11 +61,30 @@ export async function POST(req: NextRequest) {
           });
         }
       }
+
+      // 3. Fallback B: Free OpenLibrary ISBN lookup
+      const oRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbnHint)}&format=json&jscmd=data`);
+      if (oRes.ok) {
+        const oData = await oRes.json();
+        const oInfo = oData?.[`ISBN:${isbnHint}`];
+        if (oInfo) {
+          return NextResponse.json({
+            ok: true,
+            source: 'openlibrary-isbn',
+            title: oInfo.title || '',
+            author: (oInfo.authors || []).map((a: { name?: string }) => a.name).filter(Boolean).join(', '),
+            subject: (oInfo.subjects || []).slice(0, 3).map((s: { name?: string }) => s.name).filter(Boolean).join(', '),
+            isbn: isbnHint
+          });
+        }
+      }
     }
 
     return NextResponse.json({
       ok: false,
-      message: 'Add GEMINI_API_KEY in Vercel env for full cover AI scan, or scan a clear ISBN barcode.'
+      message: geminiErr
+        ? `AI scan fallback failed (${geminiErr}) — enter details manually.`
+        : 'Add GEMINI_API_KEY in Vercel env for full cover AI scan, or scan a clear ISBN barcode.'
     });
   } catch (err) {
     return NextResponse.json({ ok: false, message: String(err) }, { status: 500 });
