@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   try {
     const { frontBase64, backBase64, isbnHint } = await req.json();
 
-    // 1. If Gemini API Key is set, use Gemini Vision on Front + Back cover
+    // 1. If Gemini API Key is set, use active Gemini Flash models on Front + Back cover
     const apiKey = process.env.GEMINI_API_KEY || '';
     let geminiErr = '';
     if (apiKey && (frontBase64 || backBase64)) {
@@ -22,25 +22,29 @@ export async function POST(req: NextRequest) {
           parts.push({ inline_data: { mime_type: mime, data: b64 } });
         }
       }
-      const gRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+
+      const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+      for (const model of models) {
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          let txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          const parsed = JSON.parse(txt);
+          return NextResponse.json({ ok: true, source: model, ...parsed });
+        } else {
+          geminiErr = `${model} HTTP ${gRes.status}`;
         }
-      );
-      if (gRes.ok) {
-        const gData = await gRes.json();
-        let txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(txt);
-        return NextResponse.json({ ok: true, source: 'gemini-vision', ...parsed });
-      } else {
-        geminiErr = `Gemini HTTP ${gRes.status}`;
       }
     }
 
