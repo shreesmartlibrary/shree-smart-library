@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     if (apiKey && (frontBase64 || backBase64)) {
       const parts: Array<Record<string, unknown>> = [
         {
-          text: 'Extract book metadata from these front/back book cover photos. Return ONLY valid JSON with keys: title, author, subject, isbn. Keep values concise.'
+          text: 'Extract book metadata from these front/back book cover photos. Return ONLY valid JSON with keys: title, author, subject, isbn, price (numeric MRP in INR if printed, else empty string). Keep values concise.'
         }
       ];
       for (const img of [frontBase64, backBase64]) {
