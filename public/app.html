@@ -222,7 +222,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.48</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.49</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -5487,7 +5487,7 @@
       const wantLockerEl = document.getElementById('srWantLocker');
       const firstSeat = freeSeats[0];
       const seatZone = ws.zones.find((z) => firstSeat >= (z.startSeat || 1) && firstSeat <= (z.endSeat || z.seats || 999)) || ws.zones[0];
-      const lRule = seatZone && (ws.lockerRules || []).find((r) => r.zoneId === seatZone.id && r.planId === plan.id);
+      const lRule = seatZone && ws.lockerRules ? (Array.isArray(ws.lockerRules) ? ws.lockerRules.find((r) => r.zoneId === seatZone.id && r.planId === plan.id) : (ws.lockerRules[`${seatZone.id}__${plan.id}`] || { allowed: true, rent: 150, deposit: 500 })) : null;
       const usedLockers = new Set(ws.students.filter((st) => isSeatHoldingStatus(st.status) && st.lockerNum).map((st) => Number(st.lockerNum)));
       let hasFreeLocker = false;
       if (seatZone && seatZone.hasLockers) {
