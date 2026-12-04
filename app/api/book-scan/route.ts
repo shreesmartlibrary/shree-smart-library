@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   try {
     const { frontBase64, backBase64, isbnHint } = await req.json();
 
-    // 1. If Gemini API Key is set, use active Gemini Flash models on Front + Back cover
+    // 1. If Gemini API Key is set, call fastest active Gemini Flash model first (strict timeout for Vercel 10s limit)
     const apiKey = process.env.GEMINI_API_KEY || '';
     let geminiErr = '';
     if (apiKey && (frontBase64 || backBase64)) {
@@ -23,65 +23,83 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
-      for (const model of models) {
-        const gRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
+      const attempts: Array<{ model: string; timeoutMs: number; thinkingZero?: boolean }> = [
+        { model: 'gemini-3.5-flash-lite', timeoutMs: 5500 },
+        { model: 'gemini-3.8-flash', timeoutMs: 4000, thinkingZero: true }
+      ];
+
+      for (const att of attempts) {
+        try {
+          const genCfg: Record<string, unknown> = { responseMimeType: 'application/json' };
+          if (att.thinkingZero) genCfg.thinkingConfig = { thinkingBudget: 0 };
+          const gRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${att.model}:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: AbortSignal.timeout(att.timeoutMs),
+              body: JSON.stringify({ contents: [{ parts }], generationConfig: genCfg })
+            }
+          );
+          if (gRes.ok) {
+            const gData = await gRes.json();
+            let txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            const parsed = JSON.parse(txt);
+            return NextResponse.json({ ok: true, source: att.model, ...parsed });
+          } else {
+            geminiErr = `${att.model} HTTP ${gRes.status}`;
           }
-        );
-        if (gRes.ok) {
-          const gData = await gRes.json();
-          let txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-          txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-          const parsed = JSON.parse(txt);
-          return NextResponse.json({ ok: true, source: model, ...parsed });
-        } else {
-          geminiErr = `${model} HTTP ${gRes.status}`;
+        } catch (e) {
+          geminiErr = `${att.model} timeout/err`;
         }
       }
     }
 
-    // 2. Fallback A: Free Google Books ISBN lookup
+    // 2. Fallback A: Free OpenLibrary ISBN lookup (fast & covers Indian/International editions)
     if (isbnHint) {
-      const bRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbnHint)}`);
-      if (bRes.ok) {
-        const bData = await bRes.json();
-        const info = bData?.items?.[0]?.volumeInfo;
-        if (info) {
-          return NextResponse.json({
-            ok: true,
-            source: 'google-books-isbn',
-            title: info.title || '',
-            author: (info.authors || []).join(', '),
-            subject: (info.categories || []).join(', '),
-            isbn: isbnHint
-          });
+      try {
+        const oRes = await fetch(
+          `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbnHint)}&format=json&jscmd=data`,
+          { signal: AbortSignal.timeout(2500) }
+        );
+        if (oRes.ok) {
+          const oData = await oRes.json();
+          const oInfo = oData?.[`ISBN:${isbnHint}`];
+          if (oInfo) {
+            return NextResponse.json({
+              ok: true,
+              source: 'openlibrary-isbn',
+              title: oInfo.title || '',
+              author: (oInfo.authors || []).map((a: { name?: string }) => a.name).filter(Boolean).join(', '),
+              subject: (oInfo.subjects || []).slice(0, 3).map((s: { name?: string }) => s.name).filter(Boolean).join(', '),
+              isbn: isbnHint
+            });
+          }
         }
-      }
+      } catch {}
 
-      // 3. Fallback B: Free OpenLibrary ISBN lookup
-      const oRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbnHint)}&format=json&jscmd=data`);
-      if (oRes.ok) {
-        const oData = await oRes.json();
-        const oInfo = oData?.[`ISBN:${isbnHint}`];
-        if (oInfo) {
-          return NextResponse.json({
-            ok: true,
-            source: 'openlibrary-isbn',
-            title: oInfo.title || '',
-            author: (oInfo.authors || []).map((a: { name?: string }) => a.name).filter(Boolean).join(', '),
-            subject: (oInfo.subjects || []).slice(0, 3).map((s: { name?: string }) => s.name).filter(Boolean).join(', '),
-            isbn: isbnHint
-          });
+      // 3. Fallback B: Free Google Books ISBN lookup
+      try {
+        const bRes = await fetch(
+          `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbnHint)}`,
+          { signal: AbortSignal.timeout(2500) }
+        );
+        if (bRes.ok) {
+          const bData = await bRes.json();
+          const info = bData?.items?.[0]?.volumeInfo;
+          if (info) {
+            return NextResponse.json({
+              ok: true,
+              source: 'google-books-isbn',
+              title: info.title || '',
+              author: (info.authors || []).join(', '),
+              subject: (info.categories || []).join(', '),
+              isbn: isbnHint
+            });
+          }
         }
-      }
+      } catch {}
     }
 
     return NextResponse.json({
