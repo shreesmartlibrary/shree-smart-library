@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.kailashatech.library",
-    "sha256_cert_fingerprints": ["8A:3D:54:A5:3C:52:7F:3D:A8:96:E8:96:85:AB:87:5B:A1:D8:73:1B:E4:8D:71:22:03:93:F3:96:A2:47:AB:B7"]
+    "sha256_cert_fingerprints": [
+      "8A:3D:54:A5:3C:52:7F:3D:A8:96:E8:96:85:AB:87:5B:A1:D8:73:1B:E4:8D:71:22:03:93:F3:96:A2:47:AB:B7",
+      "DB:B8:7C:4A:3E:17:AA:E2:69:13:21:92:F0:63:10:C3:7C:C7:26:B5:B4:C9:1D:4E:44:13:EE:C7:87:7A:28:7A"
+    ]
   }
 }]
