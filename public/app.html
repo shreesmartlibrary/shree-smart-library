@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.62</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.65</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2275,8 +2275,8 @@
             <!-- PILL 1: PERSONAL DETAILS (No duplicate Email input) -->
             <div id="srPill1" class="space-y-2.5">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="srName" type="text" required placeholder="Student's Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-                <input id="srFather" type="text" required placeholder="Father's Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srName" name="name" autocomplete="name" type="text" required placeholder="Student's Full Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srFather" name="father_name" autocomplete="off" type="text" required placeholder="Father's Name *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
                 <select id="srGender" required class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-medium">
                   <option value="">Gender *</option>
                   <option value="Male">Male</option>
@@ -2285,8 +2285,8 @@
                 </select>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <input id="srPhone" type="tel" required placeholder="Student's Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
-                <input id="srParentMobile" type="tel" required placeholder="Parent's Emergency Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srPhone" name="tel" autocomplete="tel" inputmode="tel" type="tel" required placeholder="Student's Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
+                <input id="srParentMobile" name="emergency_tel" autocomplete="tel" inputmode="tel" type="tel" required placeholder="Parent's Emergency Mobile *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">
                 <input id="srAadhaar" type="text" maxlength="12" required placeholder="12-Digit Aadhaar *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs" />
@@ -2323,20 +2323,20 @@
             <div id="srPill2" class="hidden space-y-2.5">
               <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Address (Local / PG / Hostel)</p>
-                <input id="srPresAddr" type="text" required placeholder="House / Street / Locality *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <input id="srPresAddr" name="street-address" autocomplete="street-address" type="text" required placeholder="House / Street / Locality *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
                 <div class="grid grid-cols-3 gap-1.5">
-                  <input id="srPresCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                  <input id="srPresState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                  <input id="srPresPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPresCity" name="address-level2" autocomplete="address-level2" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPresState" name="address-level1" autocomplete="address-level1" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPresPin" name="postal-code" autocomplete="postal-code" inputmode="numeric" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
                 </div>
               </div>
               <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Permanent Address (As Per Aadhaar)</p>
-                <input id="srPermAddr" type="text" required placeholder="Village / House / Street *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                <input id="srPermAddr" name="perm-street" autocomplete="street-address" type="text" required placeholder="Village / House / Street *" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
                 <div class="grid grid-cols-3 gap-1.5">
-                  <input id="srPermCity" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                  <input id="srPermState" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
-                  <input id="srPermPin" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPermCity" name="perm-city" autocomplete="address-level2" type="text" required placeholder="City *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPermState" name="perm-state" autocomplete="address-level1" type="text" required placeholder="State *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+                  <input id="srPermPin" name="perm-pin" autocomplete="postal-code" inputmode="numeric" type="text" maxlength="6" pattern="\d{6}" required placeholder="PIN *" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
                 </div>
               </div>
               <div class="flex gap-2">
@@ -2578,18 +2578,26 @@
       <div id="lgStep1" class="space-y-3">
         <div>
           <label for="lgEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Email ID</label>
-          <input id="lgEmail" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+          <input id="lgEmail" name="email" autocomplete="email" inputmode="email" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
         </div>
         <button id="lgSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Login Link / OTP</button>
 
         <div id="lgOtpBox" class="hidden space-y-2 pt-1">
           <div class="flex gap-2">
-            <input id="lgOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <input id="lgOtpCode" name="otp" autocomplete="one-time-code" inputmode="numeric" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
             <button id="lgVerifyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Login</button>
+          </div>
+        </div>
+        <div id="lgDemoPassBox" class="hidden space-y-2 pt-1 rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5">
+          <p class="text-[11px] font-semibold text-indigo-900">🎯 Demo Account Login (Password: Demo@2026)</p>
+          <div class="flex gap-2">
+            <input id="lgDemoPassInput" name="password" autocomplete="current-password" type="password" placeholder="Enter Demo Password" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+            <button id="lgDemoLoginBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Demo Login</button>
           </div>
         </div>
 
         <div class="pt-2 border-t border-slate-100">
+          <button id="lgTryDemoBtn" type="button" class="w-full py-2 px-3 mb-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">🎯 Library Demo (for Library Owners)</button>
           <button id="lgNewStuBtn" type="button" class="w-full py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
             🎓 New Student? Self-Register / Enquiry &rarr;
           </button>
@@ -2615,14 +2623,14 @@
             </select>
           </div>
 
-          <input id="regStuName" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <input id="regStuName" name="name" autocomplete="name" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
           <div class="grid grid-cols-2 gap-2">
-            <input id="regStuMobile" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-            <input id="regStuEmail" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <input id="regStuMobile" name="tel" autocomplete="tel" inputmode="tel" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <input id="regStuEmail" name="email" autocomplete="email" inputmode="email" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
           </div>
           <button id="regSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Email via OTP &amp; Continue &rarr;</button>
           <div id="regOtpBox" class="hidden flex gap-2">
-            <input id="regOtpCode" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
+            <input id="regOtpCode" name="otp" autocomplete="one-time-code" inputmode="numeric" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
             <button id="regVerifyOtpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Proceed</button>
           </div>
           <div id="regExistingChoiceCard" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
@@ -2872,7 +2880,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.62',
+          release: 'v3.65',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -3117,7 +3125,13 @@
         if (error) throw error;
         if (data && data.payload) {
           state = data.payload;
+          const hadDemo = (state.libraries || []).some((l) => l.id === 'lib_demo_gzb');
+          if (typeof ensureDemoLibrarySeeded === 'function') ensureDemoLibrarySeeded();
+          if (!hadDemo && (state.libraries || []).some((l) => l.id === 'lib_demo_gzb')) {
+            await sbClient.from('app_state').upsert({ id: 'saas_platform_v2', payload: state, updated_at: new Date().toISOString() });
+          }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
           document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (typeof stopBookCamera === 'function') stopBookCamera();
@@ -7851,10 +7865,23 @@
         const stf = (ws?.staff || []).find((s) => String(s.email || '').trim().toLowerCase() === em && s.status !== 'Inactive');
         if (stf) return { email: em, role: 'branch', label: stf.name, libId: l.id, staff: stf };
       }
+      const stuMatches = [];
       for (const l of state.libraries) {
         const ws = state.workspaces[l.id];
         const stu = (ws?.students || []).find((s) => String(s.email || '').trim().toLowerCase() === em);
-        if (stu) return { email: em, role: 'student', label: stu.name, libId: l.id, student: stu };
+        if (stu) stuMatches.push({ lib: l, student: stu });
+      }
+      if (stuMatches.length > 1) {
+        return {
+          email: em,
+          role: 'student_multi',
+          label: stuMatches[0].student.name,
+          ownedLibs: stuMatches.map((m) => m.lib),
+          stuMatches
+        };
+      }
+      if (stuMatches.length === 1) {
+        return { email: em, role: 'student', label: stuMatches[0].student.name, libId: stuMatches[0].lib.id, student: stuMatches[0].student };
       }
       return null;
     }
@@ -7939,7 +7966,7 @@
       const multiSel = document.getElementById('lgMultiLibSelect');
       const singleTitle = document.getElementById('lgSingleLibName');
       const badgeEl = document.getElementById('lgSelScreenBadge');
-      if (badgeEl) badgeEl.textContent = match.overallAccess ? 'Overall Platform Admin' : 'Verified Library Owner';
+      if (badgeEl) badgeEl.textContent = match.overallAccess ? 'Overall Platform Admin' : (match.role === 'student_multi' ? 'Switch Library (Existing Student)' : 'Verified Library Owner');
       if (libs.length > 1 && multiWrap && multiSel) {
         multiWrap.classList.remove('hidden');
         multiSel.innerHTML = libs.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
@@ -7978,12 +8005,47 @@
         return;
       }
       pendingLoginMatch = match;
+      const demoEmails = ['demo@demo.com', 'demo.indirapuram@kailashatech.com', 'staff.demo@kailashatech.com', 'rohan.gzb@example.com', 'ananya.gzb@example.com'];
+      if (demoEmails.includes(email)) {
+        document.getElementById('lgOtpBox')?.classList.add('hidden');
+        document.getElementById('lgDemoPassBox')?.classList.remove('hidden');
+        setLgStatus('Demo account detected! Enter Demo Password (Demo@2026) below.');
+        return;
+      }
+      document.getElementById('lgDemoPassBox')?.classList.add('hidden');
       if (sbClient) {
         const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
         if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
       }
       document.getElementById('lgOtpBox')?.classList.remove('hidden');
       setLgStatus(`Login Link / OTP sent to ${email}.`);
+    });
+
+
+    document.getElementById('lgTryDemoBtn')?.addEventListener('click', () => {
+      const emEl = document.getElementById('lgEmail');
+      if (emEl) emEl.value = 'demo@demo.com';
+      const match = resolveEmailAccess('demo@demo.com');
+      pendingLoginMatch = match;
+      document.getElementById('lgOtpBox')?.classList.add('hidden');
+      document.getElementById('lgDemoPassBox')?.classList.remove('hidden');
+      const pEl = document.getElementById('lgDemoPassInput');
+      if (pEl) pEl.value = 'Demo@2026';
+      setLgStatus('Library Demo pre-filled (demo@demo.com / Demo@2026). Click Demo Login!');
+    });
+
+    document.getElementById('lgDemoLoginBtn')?.addEventListener('click', () => {
+      const email = (document.getElementById('lgEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('lgDemoPassInput')?.value || '').trim();
+      const demoEmails = ['demo@demo.com', 'demo.indirapuram@kailashatech.com', 'staff.demo@kailashatech.com', 'rohan.gzb@example.com', 'ananya.gzb@example.com'];
+      if (!demoEmails.includes(email) || pass !== 'Demo@2026') {
+        setLgStatus('Invalid Demo credentials. Use Demo@2026 for demo accounts.', true);
+        return;
+      }
+      const match = resolveEmailAccess(email);
+      if (!match) { setLgStatus('Demo library not found.', true); return; }
+      if (match.role === 'owner') showOwnerSelectScreen(match);
+      else completeLoginSession(match);
     });
 
     document.getElementById('lgVerifyBtn')?.addEventListener('click', async () => {
@@ -7996,7 +8058,7 @@
       }
       const match = pendingLoginMatch || resolveEmailAccess(email);
       if (!match) { setLgStatus('No matching account found.', true); return; }
-      if (match.role === 'super_overall' || match.role === 'owner') {
+      if (match.role === 'super_overall' || match.role === 'owner' || match.role === 'student_multi') {
         showOwnerSelectScreen(match);
       } else {
         completeLoginSession(match);
@@ -8007,6 +8069,18 @@
       if (!pendingLoginMatch) return;
       const libs = pendingLoginMatch.ownedLibs || state.libraries;
       const selLib = libs.length > 1 ? document.getElementById('lgMultiLibSelect')?.value : libs[0]?.id;
+      if (pendingLoginMatch.role === 'student_multi') {
+        const chosen = (pendingLoginMatch.stuMatches || []).find((m) => m.lib.id === selLib) || pendingLoginMatch.stuMatches?.[0];
+        completeLoginSession({
+          email: pendingLoginMatch.email,
+          label: chosen?.student?.name || pendingLoginMatch.label,
+          role: 'student',
+          roleLabel: 'Student',
+          libId: chosen?.lib?.id || selLib,
+          student: chosen?.student
+        }, 'student');
+        return;
+      }
       const mode = document.getElementById('lgOwnerPortalRole')?.value || 'owner';
       completeLoginSession({
         email: pendingLoginMatch.email,
@@ -8022,13 +8096,13 @@
       if (!state.libraries || state.libraries.some((l) => l.id === 'lib_demo_gzb')) return;
       state.libraries.push({
         id: 'lib_demo_gzb', name: 'Kailasha Demo Study Library', ownerName: 'Demo Owner',
-        ownerMobile: '7838811120', ownerEmail: 'demo.indirapuram@kailashatech.com',
+        ownerMobile: '7838811120', ownerEmail: 'demo@demo.com',
         saasPlanId: 'sp_growth', theme: 'Indigo Focus', validTill: futureDate(365), status: 'active'
       });
       state.workspaces['lib_demo_gzb'] = {
         profile: {
           name: 'Kailasha Demo Study Library', ownerName: 'Demo Owner', ownerMobile: '7838811120',
-          ownerEmail: 'demo.indirapuram@kailashatech.com', libraryEmail: 'kailashatech01@gmail.com', libraryPhone: '7838811120',
+          ownerEmail: 'demo@demo.com', libraryEmail: 'kailashatech01@gmail.com', libraryPhone: '7838811120',
           address: 'Plot 548, Nitikhand 1, Indirapuram, Ghaziabad, UP 201301', libCode: 'DEMO01',
           allowPublicDiscovery: true, is24Hours: true, theme: 'Indigo Focus', upiId: 'kailashatech@upi',
           rulesText: DEFAULT_LIBRARY_RULES, profileSaved: true
@@ -8099,6 +8173,9 @@
       completeLoginSession(activeAuthSession);
     } else {
       openMandatoryLoginGate(false);
+      if (new URLSearchParams(window.location.search).get('demo') === '1') {
+        document.getElementById('lgTryDemoBtn')?.click();
+      }
     }
     syncSessionHeaderUi();
     bootCompleted = true;
