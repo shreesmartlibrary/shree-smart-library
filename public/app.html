@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.72</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.73</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2866,8 +2866,8 @@
     function switchOpPill(pillKey) {
       if (!OP_PILL_ORDER.includes(pillKey)) pillKey = 'basic';
       activeOpPill = pillKey;
-      document.querySelectorAll('.op-pill-panel').forEach((p) => p.classList.add('hidden'));
-      document.getElementById('op-pill-' + pillKey)?.classList.remove('hidden');
+      document.querySelectorAll('.op-tab').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('opTab-' + pillKey)?.classList.remove('hidden');
       document.querySelectorAll('.op-pill-btn').forEach((b) => {
         const active = b.getAttribute('data-op-pill') === pillKey;
         b.className = active
@@ -2919,7 +2919,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.72',
+          release: 'v3.73',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -8685,7 +8685,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.72: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.73: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
