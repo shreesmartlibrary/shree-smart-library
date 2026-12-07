@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.71</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.72</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2597,11 +2597,13 @@
 
       <!-- Step 1: Unified Email-Only Login -->
       <div id="lgStep1" class="space-y-3">
-        <div>
-          <label for="lgEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Email ID</label>
-          <input id="lgEmail" name="email" autocomplete="email" inputmode="email" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
-        </div>
-        <button id="lgSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Login Link / OTP</button>
+        <form id="lgEmailForm" autocomplete="on" novalidate class="space-y-3">
+          <div>
+            <label for="lgEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Registered Email ID</label>
+            <input id="lgEmail" name="email" autocomplete="username email" inputmode="email" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+          </div>
+          <button id="lgSendOtpBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Login Link / OTP</button>
+        </form>
 
         <div id="lgOtpBox" class="hidden space-y-2 pt-1">
           <div class="flex gap-2">
@@ -2644,12 +2646,14 @@
             </select>
           </div>
 
-          <input id="regStuName" name="name" autocomplete="name" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="regStuMobile" name="tel" autocomplete="tel" inputmode="tel" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-            <input id="regStuEmail" name="email" autocomplete="email" inputmode="email" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-          </div>
-          <button id="regSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Email via OTP &amp; Continue &rarr;</button>
+          <form id="regGateForm" autocomplete="on" novalidate class="space-y-2.5">
+            <input id="regStuName" name="name" autocomplete="name" type="text" placeholder="Student Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="regStuMobile" name="tel" autocomplete="tel" inputmode="tel" type="tel" placeholder="WhatsApp Mobile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <input id="regStuEmail" name="email" autocomplete="email" inputmode="email" type="email" placeholder="Student Email ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <button id="regSendOtpBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Verify Email via OTP &amp; Continue &rarr;</button>
+          </form>
           <div id="regOtpBox" class="hidden flex gap-2">
             <input id="regOtpCode" name="otp" autocomplete="one-time-code" inputmode="numeric" type="text" maxlength="10" placeholder="Enter Email OTP" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs tracking-widest" />
             <button id="regVerifyOtpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Proceed</button>
@@ -2915,7 +2919,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.71',
+          release: 'v3.72',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -7042,8 +7046,9 @@
       if (rulesEl) rulesEl.textContent = getWorkspace().profile.rulesText || DEFAULT_LIBRARY_RULES;
     }
 
-    document.getElementById('regSendOtpBtn')?.addEventListener('click', async (ev) => {
-      const btn = ev.currentTarget;
+    document.getElementById('regGateForm')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = document.getElementById('regSendOtpBtn');
       const libId = document.getElementById('regLibDropdown')?.value;
       const name = document.getElementById('regStuName')?.value.trim();
       const mobile = document.getElementById('regStuMobile')?.value.trim();
@@ -8491,7 +8496,7 @@
       showToast('Logged out');
     });
 
-    document.getElementById('lgSendOtpBtn')?.addEventListener('click', async () => {
+    document.getElementById('lgEmailForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const lgBtn = document.getElementById('lgSendOtpBtn'); if (lgBtn) lgBtn.disabled = true; setTimeout(() => { if (lgBtn) lgBtn.disabled = false; }, 1200);
       const email = (document.getElementById('lgEmail')?.value || '').trim().toLowerCase();
       if (!email) { setLgStatus('Please enter your Registered Email ID.', true); return; }
       const match = resolveEmailAccess(email);
@@ -8680,7 +8685,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.71: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.72: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
