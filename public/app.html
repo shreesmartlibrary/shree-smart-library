@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.68</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.69</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2901,7 +2901,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.68',
+          release: 'v3.69',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -2940,6 +2940,7 @@
     }
 
     window.addEventListener('error', (ev) => {
+      if (ev.target && ev.target !== window && !ev.error) return;
       recordSystemError('JS Error', ev.error || ev.message, `${ev.filename || ''}:${ev.lineno || 0}:${ev.colno || 0}`);
       if (!bootCompleted) showBootError('KT-ERR-201', ev.error || ev.message);
     });
@@ -2951,6 +2952,7 @@
     const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvYWFmb3N1em90b3Z1b2tiY2JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDQ5NDYsImV4cCI6MjExMTcyMDk0Nn0.uavF2K6FHu3bH99GqVQE_JqCFsPLn1Ye36ZQK3K6raQ';
     let sbClient = null;
     let activeBookCatTab = 'active';
+    let activeBoFeeFilter = 'all';
     let activeIncidentIssueId = null;
     let bkFrontB64 = '';
     let bkBackB64 = '';
@@ -5552,13 +5554,24 @@
         box.className = 'border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-xl p-3 text-xs';
         box.textContent = `${distText} Sending Email OTP to ${email}...`;
         box.classList.remove('hidden');
-        if (sbClient) {
-          const { error } = await sbClient.auth.signInWithOtp({ email });
+        const client = ensureSbClient();
+        if (!client) {
+          box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+          box.textContent = `${distText} Cloud Auth not connected — please refresh page.`;
+          return;
+        }
+        try {
+          const { error } = await client.auth.signInWithOtp({ email });
           if (error) {
-            box.textContent = `${distText} Note: ${error.message}`;
-          } else {
-            box.textContent = `${distText} Email OTP sent to ${email}!`;
+            box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+            box.textContent = `${distText} OTP Error: ${error.message}`;
+            return;
           }
+          box.textContent = `${distText} Email OTP sent to ${email}!`;
+        } catch (err) {
+          box.className = 'border border-rose-200 bg-rose-50 text-rose-800 rounded-xl p-3 text-xs';
+          box.textContent = `${distText} Network Error: ${err?.message || 'Unable to send OTP'}`;
+          return;
         }
         document.getElementById('stOtpVerifyBox').classList.remove('hidden');
       };
@@ -6111,9 +6124,15 @@
       statusEl.className = 'text-[11px] text-emerald-700';
       statusEl.textContent = `Sending Email OTP to ${email}...`;
       statusEl.classList.remove('hidden');
-      if (sbClient) {
-        const { error } = await sbClient.auth.signInWithOtp({ email });
-        statusEl.textContent = error ? `Note: ${error.message}` : `✓ Email OTP sent to ${email}!`;
+      const client = ensureSbClient();
+      if (!client) { statusEl.textContent = 'Cloud Auth not connected — please refresh.'; return; }
+      try {
+        const { error } = await client.auth.signInWithOtp({ email });
+        if (error) { statusEl.textContent = `OTP Error: ${error.message}`; return; }
+        statusEl.textContent = `✓ Email OTP sent to ${email}!`;
+      } catch (err) {
+        statusEl.textContent = `Network Error: ${err?.message || 'Unable to send OTP'}`;
+        return;
       }
       document.getElementById('stuOtpVerifyBox').classList.remove('hidden');
     });
@@ -8610,7 +8629,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.68: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.69: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
@@ -8714,6 +8733,17 @@
       const st = document.getElementById('boCsvStatus');
       if (st) st.textContent = `✓ Imported ${added} students (KYC Pending)`;
       showToast(`Imported ${added} students`);
+    });
+  
+    document.querySelectorAll('.bo-ff-btn[data-fee-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBoFeeFilter = btn.getAttribute('data-fee-filter') || 'all';
+        document.querySelectorAll('.bo-ff-btn[data-fee-filter]').forEach((b) => {
+          const on = b.getAttribute('data-fee-filter') === activeBoFeeFilter;
+          b.className = `bo-ff-btn px-3 py-1 rounded-full text-xs font-semibold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+        });
+        renderBranchOps();
+      });
     });
   </script>
 </body>
