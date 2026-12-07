@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.67</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.68</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2901,7 +2901,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.67',
+          release: 'v3.68',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -3137,11 +3137,18 @@
       }
     }
 
+    function ensureSbClient() {
+      if (!sbClient && window.supabase) {
+        try { sbClient = window.supabase.createClient(SB_URL, SB_KEY); } catch {}
+      }
+      return sbClient;
+    }
+
     async function initSupabase() {
       const badge = document.getElementById('sbBadge');
       try {
         if (!window.supabase) { recordSystemError('KT-ERR-101', 'Supabase SDK missing'); throw new Error('KT-ERR-101'); }
-        sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+        ensureSbClient();
         const { data, error } = await sbClient.from('app_state').select('payload').eq('id', 'saas_platform_v2').maybeSingle();
         if (error) throw error;
         if (data && data.payload) {
@@ -3170,7 +3177,7 @@
         badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } catch (e) {
         recordSystemError(String(e?.message || '').includes('KT-ERR-101') ? 'KT-ERR-101' : 'KT-ERR-102', e);
-        sbClient = null;
+        if (!window.supabase) sbClient = null;
         badge.textContent = 'Local Mode';
         badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
       }
@@ -6965,31 +6972,54 @@
       if (rulesEl) rulesEl.textContent = getWorkspace().profile.rulesText || DEFAULT_LIBRARY_RULES;
     }
 
-    document.getElementById('regSendOtpBtn')?.addEventListener('click', async () => {
+    document.getElementById('regSendOtpBtn')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
       const libId = document.getElementById('regLibDropdown')?.value;
       const name = document.getElementById('regStuName')?.value.trim();
       const mobile = document.getElementById('regStuMobile')?.value.trim();
       const email = document.getElementById('regStuEmail')?.value.trim().toLowerCase();
       if (!libId) { setLgStatus('Please select a library first.', true); return; }
       if (!name || !mobile || !email) { setLgStatus('Enter Name, Mobile, and Email ID.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+      const client = ensureSbClient();
+      if (!client) { setLgStatus('Cloud Auth not connected — please refresh page and check internet.', true); return; }
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+      try {
+        const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
         if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+        document.getElementById('regOtpBox')?.classList.remove('hidden');
+        setLgStatus(`Verification OTP sent to ${email}.`);
+      } catch (err) {
+        setLgStatus('Network/OTP error: ' + (err?.message || 'Unable to send OTP'), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
       }
-      document.getElementById('regOtpBox')?.classList.remove('hidden');
-      setLgStatus(`Verification OTP sent to ${email}.`);
     });
 
-    document.getElementById('regVerifyOtpBtn')?.addEventListener('click', async () => {
+    document.getElementById('regVerifyOtpBtn')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
       const libId = document.getElementById('regLibDropdown')?.value;
       const name = document.getElementById('regStuName')?.value.trim();
       const mobile = document.getElementById('regStuMobile')?.value.trim();
       const email = document.getElementById('regStuEmail')?.value.trim().toLowerCase();
       const token = document.getElementById('regOtpCode')?.value.trim();
       if (!token) { setLgStatus('Enter Email OTP.', true); return; }
-      if (sbClient) {
-        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+      const client = ensureSbClient();
+      if (!client) { setLgStatus('Cloud Auth not connected — please refresh page.', true); return; }
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const { error } = await client.auth.verifyOtp({ email, token, type: 'email' });
         if (error) { setLgStatus('Invalid OTP: ' + error.message, true); return; }
+      } catch (err) {
+        setLgStatus('Verify error: ' + (err?.message || 'Try again'), true);
+        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
       }
       regVerifiedIdentity = { name, mobile, email, libId };
       document.getElementById('lgStatusMsg')?.classList.add('hidden');
@@ -8238,6 +8268,8 @@
       el.textContent = msg;
       el.className = `text-[11px] font-medium rounded-xl px-3 py-2 border ${isErr ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`;
       el.classList.remove('hidden');
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+      if (isErr) showToast(msg);
     }
 
     function resolveEmailAccess(rawEmail) {
@@ -8406,12 +8438,16 @@
         return;
       }
       document.getElementById('lgDemoPassBox')?.classList.add('hidden');
-      if (sbClient) {
-        const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+      const client = ensureSbClient();
+      if (!client) { setLgStatus('Cloud Auth not connected — please refresh page.', true); return; }
+      try {
+        const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
         if (error) { setLgStatus('OTP error: ' + error.message, true); return; }
+        document.getElementById('lgOtpBox')?.classList.remove('hidden');
+        setLgStatus(`Login Link / OTP sent to ${email}.`);
+      } catch (err) {
+        setLgStatus('Network/OTP error: ' + (err?.message || 'Unable to send OTP'), true);
       }
-      document.getElementById('lgOtpBox')?.classList.remove('hidden');
-      setLgStatus(`Login Link / OTP sent to ${email}.`);
     });
 
 
@@ -8574,7 +8610,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.67: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.68: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
