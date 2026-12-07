@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.69</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.70</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2816,6 +2816,20 @@
     </div>
   </div>
 
+  <div id="stuDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 space-y-3 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 id="sdmTitle" class="text-sm font-bold text-slate-900">Student Full Details</h3>
+          <p id="sdmSub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button id="sdmCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">✕</button>
+      </div>
+      <div id="sdmBody" class="space-y-3 text-xs text-slate-700"></div>
+      <div id="sdmActions" class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100"></div>
+    </div>
+  </div>
+
   <div id="policyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
@@ -2901,7 +2915,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.69',
+          release: 'v3.70',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -5108,6 +5122,7 @@
                   <p class="text-[11px] text-slate-600 mt-0.5">${esc(pl ? pl.name : '')} &bull; Aadhaar: <strong>${esc(maskAadhaar(st.aadhaar, isOwner))}</strong> &bull; Due: ${esc(st.nextDue)} &bull; Paid: ₹${st.paid}${st.utr ? ` &bull; UTR: <span class="font-mono">${esc(st.utr)}</span>` : ''}${st.paidAt ? ` (${esc(st.paidAt)})` : ''}${st.customSummary ? ` &bull; ${esc(st.customSummary)}` : ''}</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-bo-view-stu="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-semibold">👁️ View Details</button>
                   ${st.status === 'Pending Cash Approval' ? `<button type="button" data-bo-approve-cash="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">✓ Approve Cash</button>` : ''}
                   ${st.status === 'Pending UPI Verification' ? `<button type="button" data-bo-approve-upi="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">✓ Verify UPI</button><button type="button" data-bo-reject-upi="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-semibold">✗ Reject</button>` : ''}
                   <button type="button" data-bo-renew="${esc(st.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Renew (₹${pl ? pl.price : 0})</button>
@@ -5132,7 +5147,20 @@
             `).join('')
           : '<p class="text-[11px] text-slate-400">No cash handovers submitted yet.</p>';
       }
-      const enqs = ws.enquiries || [];
+      const enqs = (ws.enquiries || []).filter((q) => {
+        const qEm = (q.email || '').trim().toLowerCase();
+        const qPh = (q.phone || '').trim();
+        const qNm = (q.name || '').trim().toLowerCase();
+        return !ws.students.some((st) => {
+          const sEm = (st.email || '').trim().toLowerCase();
+          const sPh = (st.phone || '').trim();
+          const sNm = (st.name || '').trim().toLowerCase();
+          if (qEm && sEm && qEm === sEm) return true;
+          if (qPh && sPh && qPh === sPh) return true;
+          if (!qEm && !qPh && qNm && sNm && qNm === sNm) return true;
+          return false;
+        });
+      });
       document.getElementById('boEnquiriesList').innerHTML = enqs.length
         ? enqs.map((q) => `
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
@@ -6699,8 +6727,17 @@
       activeStudentId = id;
       const regEm = (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase();
       const regPh = document.getElementById('srPhone').value.trim();
+      const regNm = document.getElementById('srName').value.trim().toLowerCase();
       if (ws.enquiries) {
-        ws.enquiries = ws.enquiries.filter((q) => (q.email || '').toLowerCase() !== regEm && q.phone !== regPh);
+        ws.enquiries = ws.enquiries.filter((q) => {
+          const qEm = (q.email || '').trim().toLowerCase();
+          const qPh = (q.phone || '').trim();
+          const qNm = (q.name || '').trim().toLowerCase();
+          if (regEm && qEm === regEm) return false;
+          if (regPh && qPh === regPh) return false;
+          if (!qEm && !qPh && regNm && qNm === regNm) return false;
+          return true;
+        });
       }
       srAppliedCoupon = null;
       saveState();
@@ -8629,7 +8666,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.69: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.70: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
@@ -8744,6 +8781,77 @@
         });
         renderBranchOps();
       });
+    });
+  
+    function openStudentDetailModal(stuId) {
+      const ws = getWorkspace();
+      const st = ws.students.find((x) => x.id === stuId);
+      if (!st) return;
+      const isOwner = !!document.getElementById('boOwnerViewToggle')?.checked;
+      const pl = ws.plans.find((p) => p.id === st.planId);
+      document.getElementById('sdmTitle').textContent = `${st.name} (${st.status})`;
+      document.getElementById('sdmSub').textContent = `${pl ? pl.name : 'Plan'} • ${st.seatNum ? 'Seat #' + st.seatNum : 'Flexible'} • Paid ₹${st.paid || 0}`;
+      const imgOrNone = (src, lbl) => src
+        ? `<a href="${src}" target="_blank" class="block border border-slate-200 rounded-xl p-1.5 bg-slate-50 text-center"><img src="${src}" class="w-full h-28 object-contain rounded-lg bg-white" alt="${lbl}" /><span class="block text-[10px] text-indigo-600 font-semibold mt-1">🔍 ${lbl} (Tap to Zoom)</span></a>`
+        : `<div class="border border-dashed border-slate-200 rounded-xl p-4 text-center text-[10px] text-slate-400">No ${lbl}</div>`;
+      document.getElementById('sdmBody').innerHTML = `
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          ${st.photoDataUrl ? `<img src="${st.photoDataUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-indigo-200 shrink-0" alt="Face" />` : `<div class="w-14 h-14 rounded-full bg-indigo-100 text-indigo-700 font-bold text-base flex items-center justify-center shrink-0">${esc((st.name || 'S').slice(0, 2).toUpperCase())}</div>`}
+          <div class="space-y-0.5 text-[11px]">
+            <p class="font-bold text-slate-900 text-sm">${esc(st.name)} ${st.gender ? `(${esc(st.gender)})` : ''}</p>
+            <p><strong>Father:</strong> ${esc(st.father || '—')} &bull; <strong>Mobile:</strong> ${esc(st.phone || '—')}</p>
+            <p><strong>Emergency:</strong> ${esc(st.parentMobile || '—')} &bull; <strong>Email:</strong> ${esc(st.email || '—')}</p>
+            <p><strong>Exam / College:</strong> ${esc(st.preparingFor || '—')} ${st.college ? '• ' + esc(st.college) : ''}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50"><strong class="block text-slate-800">Local Address</strong><span>${esc(st.presAddr || '—')}</span></div>
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50"><strong class="block text-slate-800">Permanent (Aadhaar)</strong><span>${esc(st.permAddr || '—')}</span></div>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-2.5 text-[11px] flex flex-wrap justify-between gap-2">
+          <span><strong>Aadhaar:</strong> ${esc(maskAadhaar(st.aadhaar, isOwner))}</span>
+          <span><strong>UTR:</strong> <span class="font-mono">${esc(st.utr || '—')}</span></span>
+          <span><strong>Due:</strong> ${esc(st.nextDue || '—')}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          ${imgOrNone(st.aadhaarFrontUrl, 'Aadhaar Front')}
+          ${imgOrNone(st.aadhaarBackUrl, 'Aadhaar Back')}
+          ${imgOrNone(st.upiProofUrl, 'UPI Payment Proof')}
+        </div>
+      `;
+      const actEl = document.getElementById('sdmActions');
+      const waNum = String(st.phone || '').replace(/\D/g, '');
+      actEl.innerHTML = `
+        ${st.status === 'Pending Cash Approval' ? `<button type="button" id="sdmApproveCashBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">✓ Approve Cash</button>` : ''}
+        ${st.status === 'Pending UPI Verification' ? `<button type="button" id="sdmApproveUpiBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">✓ Verify &amp; Approve UPI</button><button type="button" id="sdmRejectUpiBtn" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold">✗ Reject &amp; Release</button>` : ''}
+        <a href="https://wa.me/${waNum.length === 10 ? '91' + waNum : waNum}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a>
+        <button type="button" id="sdmDoneCloseBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Close</button>
+      `;
+      actEl.querySelector('#sdmDoneCloseBtn')?.addEventListener('click', () => document.getElementById('stuDetailModal')?.classList.add('hidden'));
+      actEl.querySelector('#sdmApproveCashBtn')?.addEventListener('click', () => {
+        st.status = 'Active'; logAudit(ws, 'Cash Approved', `${st.name} (₹${st.paid})`); saveState(); renderBranchOps();
+        document.getElementById('stuDetailModal')?.classList.add('hidden');
+        showToast(`Cash approved! ${st.name} is now Active.`);
+      });
+      actEl.querySelector('#sdmApproveUpiBtn')?.addEventListener('click', () => {
+        st.status = 'Active'; logAudit(ws, 'UPI Verified', `${st.name} (UTR: ${st.utr || 'N/A'})`); saveState(); renderBranchOps();
+        document.getElementById('stuDetailModal')?.classList.add('hidden');
+        showToast(`UPI verified! ${st.name} is now Active.`);
+      });
+      actEl.querySelector('#sdmRejectUpiBtn')?.addEventListener('click', () => {
+        st.status = 'Paused'; st.seatNum = null; saveState(); renderBranchOps();
+        document.getElementById('stuDetailModal')?.classList.add('hidden');
+        showToast('UPI rejected & seat released.');
+      });
+      document.getElementById('stuDetailModal')?.classList.remove('hidden');
+    }
+
+    document.getElementById('sdmCloseBtn')?.addEventListener('click', () => {
+      document.getElementById('stuDetailModal')?.classList.add('hidden');
+    });
+    document.getElementById('boStudentsList')?.addEventListener('click', (e) => {
+      const vBtn = e.target.closest('button[data-bo-view-stu]');
+      if (vBtn) openStudentDetailModal(vBtn.getAttribute('data-bo-view-stu'));
     });
   </script>
 </body>
