@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.70</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.71</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -2915,7 +2915,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.70',
+          release: 'v3.71',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -3364,6 +3364,20 @@
       ).join('');
 
       const ws = getWorkspace();
+      if (!Array.isArray(ws.roles)) ws.roles = [];
+      if (!ws.permissions || typeof ws.permissions !== 'object') ws.permissions = {};
+      if (!Array.isArray(ws.staff)) ws.staff = [];
+      if (!Array.isArray(ws.plans)) ws.plans = [];
+      if (!Array.isArray(ws.zones)) ws.zones = [];
+      if (!Array.isArray(ws.slots)) ws.slots = [];
+      if (!Array.isArray(ws.branches)) ws.branches = [];
+      if (!Array.isArray(ws.floors)) ws.floors = [];
+      if (!Array.isArray(ws.students)) ws.students = [];
+      if (!Array.isArray(ws.discounts)) ws.discounts = [];
+      if (!Array.isArray(ws.customFields)) ws.customFields = [];
+      if (!Array.isArray(ws.audit)) ws.audit = [];
+      if (!Array.isArray(ws.enquiries)) ws.enquiries = [];
+      if (!Array.isArray(ws.expenses)) ws.expenses = [];
       const totalSeats = ws.zones.reduce((sum, z) => sum + Number(z.seats || 0), 0);
       document.getElementById('ownKpiBranches').textContent = ws.branches.length;
       document.getElementById('ownKpiZones').textContent = ws.zones.length;
@@ -8666,7 +8680,7 @@
     bootCompleted = true;
     initSupabase();
   
-    // --- v3.70: Unwired Audit Controls & Preview Wiring ---
+    // --- v3.71: Unwired Audit Controls & Preview Wiring ---
     document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
     document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
