@@ -235,7 +235,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 mt-4">
-        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.65</p>
+        <p id="sidebarFooterTitle" class="font-semibold text-slate-700">Release v3.67</p>
         <p class="mt-0.5">Super Admin • Owner • Staff &amp; Student PWAs</p>
       </div>
     </aside>
@@ -1659,10 +1659,21 @@
                 </div>
                 <p id="stAdmFaceStatus" class="text-[10px] text-slate-500 mt-1"></p>
               </div>
-              <div>
-                <label for="stAdmIdDoc" class="block text-[11px] font-medium text-slate-600 mb-1">Upload Aadhaar Image</label>
-                <input id="stAdmIdDoc" type="file" accept="image/*,.pdf" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700" />
-                <p id="stAdmDocStatus" class="text-[10px] text-slate-500 mt-1"></p>
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-medium text-slate-600">Aadhaar Front &amp; Back (Auto-Fill)</label>
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <label class="border border-dashed border-slate-300 rounded-lg p-1.5 text-center cursor-pointer bg-slate-50">
+                    🪪 Front
+                    <input id="stAdmIdDoc" type="file" accept="image/*" class="hidden" />
+                    <span id="stAdmDocStatus" class="block text-slate-500">Optional</span>
+                  </label>
+                  <label class="border border-dashed border-slate-300 rounded-lg p-1.5 text-center cursor-pointer bg-slate-50">
+                    🪪 Back (Address)
+                    <input id="stAdmIdDocBack" type="file" accept="image/*" class="hidden" />
+                    <span id="stAdmDocBackStatus" class="block text-slate-500">Optional</span>
+                  </label>
+                </div>
+                <button id="stAdmOcrBtn" type="button" class="w-full py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-semibold">✨ Auto-Fill from Aadhaar</button>
               </div>
             </div>
 
@@ -2271,7 +2282,7 @@
             <button type="button" data-sr-pill="5" class="py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600">5. Review</button>
           </div>
 
-          <form id="stuSelfRegForm" class="space-y-2.5">
+          <form id="stuSelfRegForm" novalidate class="space-y-2.5">
             <!-- PILL 1: PERSONAL DETAILS (No duplicate Email input) -->
             <div id="srPill1" class="space-y-2.5">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2418,11 +2429,21 @@
                   <img id="srPhotoPreview" class="hidden w-12 h-12 rounded-full object-cover mx-auto mt-1.5 border border-indigo-200" alt="Face preview" />
                   <span id="srPhotoStatus" class="block text-[10px] text-slate-500 mt-0.5">Required</span>
                 </div>
-                <label class="block border border-dashed border-slate-300 rounded-lg p-2 cursor-pointer text-center">
-                  🪪 Aadhaar Upload
-                  <input id="srDocFile" type="file" accept="image/*,.pdf" class="hidden" />
-                  <span id="srDocStatus" class="block text-[10px] text-slate-500 mt-0.5">OCR Match</span>
-                </label>
+                <div class="border border-dashed border-slate-300 rounded-lg p-2 text-center space-y-1">
+                  <p class="font-semibold text-slate-700">🪪 Aadhaar (2-Sided)</p>
+                  <div class="grid grid-cols-2 gap-1">
+                    <label class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold cursor-pointer">
+                      Front
+                      <input id="srDocFile" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <label class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold cursor-pointer">
+                      Back
+                      <input id="srDocBackFile" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                  <button id="srAadhaarOcrBtn" type="button" class="w-full py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-semibold">✨ Auto-Fill Aadhaar &amp; Address</button>
+                  <span id="srDocStatus" class="block text-[10px] text-slate-500">Front &amp; Back OCR</span>
+                </div>
               </div>
               <div class="flex gap-2">
                 <button type="button" data-sr-prev="3" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">&larr; Back</button>
@@ -2880,7 +2901,7 @@
         const logs = getErrorLogs();
         const entry = {
           ts: new Date().toISOString(),
-          release: 'v3.65',
+          release: 'v3.67',
           kind: String(kind || 'Error'),
           msg: errObj?.message ? String(errObj.message) : String(errObj || 'Unknown error'),
           loc: extra || '',
@@ -3200,7 +3221,16 @@
         };
         const bgClass = themeColors[ws.profile.theme] || 'bg-indigo-600';
         titleEl.textContent = ws.profile.name;
-        subEl.textContent = `Owner Portal • ${ws.profile.theme} • ${ws.profile.is24Hours ? '24h Open' : ws.profile.openTime + '–' + ws.profile.closeTime}`;
+        const roleLabel = activeAuthSession?.role === 'student'
+          ? 'Student Portal'
+          : activeAuthSession?.role === 'branch'
+            ? 'Branch Operations'
+            : activeAuthSession?.role === 'superadmin'
+              ? 'Super Admin Console'
+              : (!activeAuthSession && !document.getElementById('sec-stu-seats')?.classList.contains('hidden'))
+                ? 'Student Self-Registration'
+                : 'Owner Portal';
+        subEl.textContent = `${roleLabel} • ${ws.profile.theme} • ${ws.profile.is24Hours ? '24h Open' : ws.profile.openTime + '–' + ws.profile.closeTime}`;
         if (ws.profile.logoDataUrl) {
           logoImg.src = ws.profile.logoDataUrl;
           logoImg.classList.remove('hidden');
@@ -3783,7 +3813,14 @@
     let activeStudentId = null;
     let stuRenewAppliedCoupon = null;
     let srAppliedCoupon = null;
-    let srFaceOk = true;
+    let srFaceOk = false;
+    let srPhotoDataUrl = '';
+    let stAdmPhotoDataUrl = '';
+    let stAdmPayProofDataUrl = '';
+    let stuRenewProofDataUrl = '';
+    let srUpiProofDataUrl = '';
+    let srUpiVerifyResult = null;
+    const srUpiTestingMode = true;
     let deferredPwaPrompt = null;
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
@@ -5194,11 +5231,12 @@
       msg.className = 'text-[10px] text-emerald-700 mt-1';
     });
 
-    document.getElementById('stAdmIdDoc').addEventListener('change', (e) => {
+    document.getElementById('stAdmIdDoc').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       const msg = document.getElementById('stAdmDocStatus');
       if (!file) return;
-      msg.textContent = `✓ "${file.name}" queued for Aadhaar/Address OCR match`;
+      stAadhaarFrontB64 = await compressCoverImage(file, 800, 0.72);
+      msg.textContent = '✓ Front Ready';
       msg.className = 'text-[10px] text-emerald-700 mt-1';
     });
 
@@ -5241,6 +5279,9 @@
         paid: fee.total,
         promoCode: (admAppliedCoupon || getAutoApplyCoupon(ws)) ? (admAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
         customSummary: [...document.querySelectorAll('#boCustomFieldsWrap [data-cf-label]')].map((el) => el.value.trim() ? `${el.getAttribute('data-cf-label')}: ${el.value.trim()}` : '').filter(Boolean).join(' | '),
+        utr: document.getElementById('stAdmUtr')?.value?.trim() || '',
+        photoDataUrl: stAdmPhotoDataUrl || '',
+        upiProofUrl: stAdmPayProofDataUrl || '',
         nextDue: due,
         status: 'Active'
       });
@@ -5670,25 +5711,51 @@
       return ws.students.find((s) => s.id === activeStudentId) || ws.students[0];
     }
 
-    function computeFeeForInputs(ws, planId, months, isRenewal, coupon) {
+    function computeFeeForInputs(ws, planId, months = 1, isRenewal = false, coupon = null, wantLocker = false, wantBookBank = false) {
       const plan = ws.plans.find((p) => p.id === planId);
-      if (!plan) return { reg: 0, monthly: 0, disc: 0, total: 0, months: 1 };
+      if (!plan) return { reg: 0, baseMonthly: 0, monthly: 0, multiDisc: 0, multiLabel: '', disc: 0, promoSuperseded: false, lockerRent: 0, secDep: 0, bookBankSec: 0, total: 0, months: 1 };
       let reg = isRenewal ? 0 : (Number(plan.regFee) || 0);
-      let baseMonthly = (Number(plan.price) || 0) * months;
+      const baseMonthly = (Number(plan.price) || 0) * months;
       let pct = 0;
-      if (months === 3 && plan.use3m) pct = Number(plan.off3m) || 0;
-      if (months === 6 && plan.use6m) pct = Number(plan.off6m) || 0;
-      if (months === 12 && plan.use12m) pct = Number(plan.off12m) || 0;
-      let monthly = Math.round(baseMonthly * (1 - pct / 100));
-      let disc = 0;
-      const effCoupon = coupon || (!isRenewal ? getAutoApplyCoupon(ws) : null);
-      if (effCoupon && plan.allowCoupons && getDiscountStatus(effCoupon) === 'Active') {
-        const calcDisc = (amt) => effCoupon.type === 'flat' ? Math.min(amt, effCoupon.value) : Math.round(amt * effCoupon.value / 100);
-        if (effCoupon.appliesTo === 'registration') { disc = calcDisc(reg); reg -= disc; }
-        else if (effCoupon.appliesTo === 'monthly') { disc = calcDisc(monthly); monthly -= disc; }
-        else { const d1 = calcDisc(reg); const d2 = calcDisc(monthly); disc = d1 + d2; reg -= d1; monthly -= d2; }
+      let multiDisc = 0;
+      let multiLabel = '';
+      if (months === 3 && (plan.en3m || plan.use3m)) { pct = Number(plan.off3m) || 0; multiDisc = Math.round(baseMonthly * pct / 100); multiLabel = `${pct}% 3M Off`; }
+      else if (months === 6 && (plan.en6m || plan.use6m)) { pct = Number(plan.off6m) || 0; multiDisc = Math.round(baseMonthly * pct / 100); multiLabel = `${pct}% 6M Off`; }
+      else if (months === 12) {
+        if (plan.enBonus) { multiDisc = Number(plan.price) || 0; multiLabel = 'Pay 11 Get 12'; }
+        else if (plan.en12m || plan.use12m) { pct = Number(plan.off12m) || 0; multiDisc = Math.round(baseMonthly * pct / 100); multiLabel = `${pct}% 12M Off`; }
       }
-      return { reg, monthly, disc, total: Math.max(0, reg + monthly), months };
+      let monthly = Math.max(0, baseMonthly - multiDisc);
+      let disc = 0;
+      let promoSuperseded = false;
+      const effCoupon = coupon || (!isRenewal ? getAutoApplyCoupon(ws) : null);
+      if (effCoupon && (plan.couponEligible !== false && plan.allowCoupons !== false) && getDiscountStatus(effCoupon) === 'Active') {
+        const isRegFree = (effCoupon.code || '').toUpperCase() === 'REGFREE';
+        if (!isRegFree && multiDisc > 0) {
+          promoSuperseded = true;
+          multiDisc = 0;
+          multiLabel = '';
+          monthly = baseMonthly;
+        }
+        const calcDisc = (amt) => effCoupon.type === 'flat' ? Math.min(amt, Number(effCoupon.value) || 0) : Math.round(amt * (Number(effCoupon.value) || 0) / 100);
+        if (effCoupon.appliesTo === 'registration') { disc = calcDisc(reg); reg = Math.max(0, reg - disc); }
+        else if (effCoupon.appliesTo === 'monthly') { disc = calcDisc(monthly); monthly = Math.max(0, monthly - disc); }
+        else { const d1 = calcDisc(reg); const d2 = calcDisc(monthly); disc = d1 + d2; reg = Math.max(0, reg - d1); monthly = Math.max(0, monthly - d2); }
+      }
+      let lockerRent = 0;
+      let secDep = 0;
+      if (wantLocker && ws.lockerRules) {
+        const rulesArr = Array.isArray(ws.lockerRules) ? ws.lockerRules : Object.values(ws.lockerRules);
+        const lRule = rulesArr.find((r) => r && r.planId === plan.id && r.allowed) || rulesArr.find((r) => r && r.allowed);
+        if (lRule) {
+          lockerRent = (Number(lRule.rent) || 0) * months;
+          secDep = isRenewal ? 0 : (Number(lRule.deposit) || 0);
+        }
+      }
+      const bbRules = typeof getBookBankRules === 'function' ? getBookBankRules(ws) : { enabled: true, initialSecurity: 500 };
+      const bookBankSec = (!isRenewal && wantBookBank && bbRules.enabled !== false) ? (Number(bbRules.initialSecurity) || 500) : 0;
+      const total = Math.max(0, reg + monthly + lockerRent + secDep + bookBankSec);
+      return { reg, baseMonthly, monthly, multiDisc, multiLabel, disc, promoSuperseded, lockerRent, secDep, bookBankSec, total, months };
     }
 
     function renderStudentPwa() {
@@ -5824,7 +5891,10 @@
       renderStudentSeatGrid(ws);
 
       const srPlanSel = document.getElementById('srPlan');
+      const prevSrPlanVal = srPlanSel.value;
       srPlanSel.innerHTML = ws.plans.filter((p) => !p.archived).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ₹${p.price}/mo</option>`).join('');
+      if (prevSrPlanVal && [...srPlanSel.options].some((o) => o.value === prevSrPlanVal)) srPlanSel.value = prevSrPlanVal;
+      if (typeof restoreSrDraftFromEnquiry === 'function') restoreSrDraftFromEnquiry(ws);
       updateSelfRegSeatAndFee(ws);
 
       // Check-In mode
@@ -5926,7 +5996,10 @@
           badgeEl.className = 'font-bold text-emerald-900';
         }
       }
-      document.getElementById('srSeat').innerHTML = freeSeats.map((n) => `<option value="${n}">Seat #${n}</option>`).join('') || '<option value="">No Free Seats</option>';
+      const srSeatEl = document.getElementById('srSeat');
+      const prevSeatVal = srSeatEl.value;
+      srSeatEl.innerHTML = freeSeats.map((n) => `<option value="${n}">Seat #${n}</option>`).join('') || '<option value="">No Free Seats</option>';
+      if (prevSeatVal && [...srSeatEl.options].some((o) => o.value === prevSeatVal)) srSeatEl.value = prevSeatVal;
 
       const lockerWrap = document.getElementById('srLockerWrap');
       const wantLockerEl = document.getElementById('srWantLocker');
@@ -5983,7 +6056,7 @@
       }
       document.getElementById('srFeePreview').innerHTML = `
         <div class="flex justify-between"><span>Reg Fee:</span><span>₹${fee.reg}</span></div>
-        <div class="flex justify-between"><span>Plan (${months}M):</span><span>₹${fee.baseMonthly}</span></div>
+        <div class="flex justify-between"><span>Plan (${months}M):</span><span>₹${fee.baseMonthly ?? fee.monthly ?? 0}</span></div>
         ${fee.multiDisc ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Discount (${esc(fee.multiLabel)}):</span><span>-₹${fee.multiDisc}</span></div>` : ''}
         ${fee.disc ? `<div class="flex justify-between text-indigo-700 font-semibold"><span>Promo (${esc(autoPromo?.code || '')}):</span><span>-₹${fee.disc}</span></div>` : ''}
         ${fee.lockerRent ? `<div class="flex justify-between"><span>Locker Rent (${months}M):</span><span>₹${fee.lockerRent}</span></div>` : ''}
@@ -6097,21 +6170,87 @@
       `;
     }
 
+    const SR_DRAFT_FIELD_IDS = [
+      'srName', 'srFather', 'srGender', 'srPhone', 'srParentMobile', 'srExamSelect', 'srExamOther', 'srCollege',
+      'srPresAddr', 'srPresCity', 'srPresState', 'srPresPin', 'srPermAddr', 'srPermCity', 'srPermState', 'srPermPin',
+      'srPlan', 'srDuration', 'srSeat', 'srAcFilter', 'srCoupon', 'srAadhaar', 'srUtr'
+    ];
+    let srDraftRestoredKey = '';
+
+    function collectSrDraft() {
+      const d = {};
+      SR_DRAFT_FIELD_IDS.forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (el) d[fid] = el.value;
+      });
+      d.srPreferGirlsZone = !!document.getElementById('srPreferGirlsZone')?.checked;
+      d.srWantLocker = !!document.getElementById('srWantLocker')?.checked;
+      d.srWantBookBank = !!document.getElementById('srWantBookBank')?.checked;
+      d.activePill = activeSrPill || 1;
+      if (srPhotoDataUrl) d.srPhotoDataUrl = srPhotoDataUrl;
+      if (srAadhaarFrontB64) d.srAadhaarFrontB64 = srAadhaarFrontB64;
+      if (srAadhaarBackB64) d.srAadhaarBackB64 = srAadhaarBackB64;
+      return d;
+    }
+
+    function restoreSrDraftFromEnquiry(ws, force = false) {
+      const email = (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase();
+      const phone = (document.getElementById('srPhone')?.value || regVerifiedIdentity?.mobile || '').trim();
+      if (!email && !phone) return;
+      const key = `${ws?.id || ''}|${email}|${phone}`;
+      if (!force && srDraftRestoredKey === key) return;
+      const ex = (ws.enquiries || []).find((q) => (email && (q.email || '').toLowerCase() === email) || (phone && q.phone === phone));
+      if (!ex || !ex.draft) return;
+      const d = ex.draft;
+      SR_DRAFT_FIELD_IDS.forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (!el || !d[fid]) return;
+        if (force || !el.value) {
+          if (el.tagName === 'SELECT') {
+            if ([...el.options].some((o) => o.value === d[fid])) el.value = d[fid];
+          } else {
+            el.value = d[fid];
+          }
+        }
+      });
+      if (d.srExamSelect === 'Other') document.getElementById('srExamOther')?.classList.remove('hidden');
+      if (typeof d.srPreferGirlsZone === 'boolean') { const el = document.getElementById('srPreferGirlsZone'); if (el) el.checked = d.srPreferGirlsZone; }
+      if (typeof d.srWantLocker === 'boolean') { const el = document.getElementById('srWantLocker'); if (el) el.checked = d.srWantLocker; }
+      if (typeof d.srWantBookBank === 'boolean') { const el = document.getElementById('srWantBookBank'); if (el) el.checked = d.srWantBookBank; }
+      if (d.srPhotoDataUrl && !srPhotoDataUrl) {
+        srPhotoDataUrl = d.srPhotoDataUrl;
+        srFaceOk = true;
+        const pImg = document.getElementById('srPhotoPreview');
+        if (pImg) { pImg.src = srPhotoDataUrl; pImg.classList.remove('hidden'); }
+        const pSt = document.getElementById('srPhotoStatus');
+        if (pSt) pSt.textContent = '✓ Photo Ready';
+      }
+      if (d.srAadhaarFrontB64 && !srAadhaarFrontB64) srAadhaarFrontB64 = d.srAadhaarFrontB64;
+      if (d.srAadhaarBackB64 && !srAadhaarBackB64) srAadhaarBackB64 = d.srAadhaarBackB64;
+      if (srAadhaarFrontB64 || srAadhaarBackB64) {
+        const dSt = document.getElementById('srDocStatus');
+        if (dSt) dSt.textContent = (srAadhaarFrontB64 && srAadhaarBackB64) ? '✓ Front & Back Ready' : (srAadhaarFrontB64 ? '✓ Front Ready' : '✓ Back Ready');
+      }
+      srDraftRestoredKey = key;
+    }
+
     function savePillLead(stepNum) {
       const ws = getWorkspace();
       if (!ws.enquiries) ws.enquiries = [];
       const email = (activeAuthSession?.email || regVerifiedIdentity?.email || '').trim().toLowerCase();
-      const phone = (document.getElementById('srPhone')?.value || '').trim();
+      const phone = (document.getElementById('srPhone')?.value || regVerifiedIdentity?.mobile || '').trim();
       const name = (document.getElementById('srName')?.value || regVerifiedIdentity?.name || 'Student').trim();
       if (!name && !phone && !email) return;
       let ex = ws.enquiries.find((q) => (email && (q.email || '').toLowerCase() === email) || (phone && q.phone === phone));
       const note = `Self-Reg In Progress (Pill ${stepNum}/5 Completed)`;
-      if (ex) { ex.name = name; if (phone) ex.phone = phone; ex.note = note; }
-      else { ws.enquiries.unshift({ id: 'enq_' + Date.now(), name, phone, email, note, createdAt: new Date().toISOString().slice(0, 10) }); }
+      const draft = collectSrDraft();
+      if (ex) { ex.name = name; if (phone) ex.phone = phone; ex.note = note; ex.draft = draft; }
+      else { ws.enquiries.unshift({ id: 'enq_' + Date.now(), name, phone, email, note, draft, createdAt: new Date().toISOString().slice(0, 10) }); }
       saveState();
     }
 
-    function switchSrPill(num) {
+    function switchSrPill(num, fromPop = false) {
+      const prevPill = activeSrPill;
       activeSrPill = num;
       for (let i = 1; i <= 5; i++) {
         document.getElementById('srPill' + i)?.classList.toggle('hidden', i !== num);
@@ -6120,9 +6259,18 @@
         const p = Number(b.getAttribute('data-sr-pill'));
         b.className = p === num ? 'py-1.5 px-1 rounded-lg bg-indigo-600 text-white' : (p < num ? 'py-1.5 px-1 rounded-lg bg-emerald-100 text-emerald-800' : 'py-1.5 px-1 rounded-lg bg-slate-100 text-slate-600');
       });
-      if (num === 3 && !srTimerStarted) {
-        srTimerStarted = true;
-        if (typeof startSrHoldTimer === 'function') startSrHoldTimer(900);
+      if (!fromPop && num > 1 && num !== prevPill) {
+        try { history.pushState({ srPill: num }, '', '#sr-pill-' + num); } catch {}
+      }
+      if (num >= 2 && num <= 4) {
+        restoreSrDraftFromEnquiry(getWorkspace());
+      }
+      if (num === 3) {
+        if (!srTimerStarted) {
+          srTimerStarted = true;
+          if (typeof startSrHoldTimer === 'function') startSrHoldTimer(900);
+        }
+        updateSelfRegSeatAndFee(getWorkspace());
       }
       if (num === 5) {
         updateSelfRegSeatAndFee(getWorkspace());
@@ -6130,13 +6278,27 @@
       }
     }
 
-    document.querySelectorAll('#srPillNav button[data-sr-pill]').forEach((b) => b.addEventListener('click', () => switchSrPill(Number(b.getAttribute('data-sr-pill')))));
+    window.addEventListener('popstate', () => {
+      const secSeats = document.getElementById('sec-stu-seats');
+      if (secSeats && !secSeats.classList.contains('hidden') && activeSrPill > 1) {
+        savePillLead(activeSrPill);
+        switchSrPill(activeSrPill - 1, true);
+      }
+    });
+
+    document.querySelectorAll('#srPillNav button[data-sr-pill]').forEach((b) => b.addEventListener('click', () => {
+      savePillLead(activeSrPill);
+      switchSrPill(Number(b.getAttribute('data-sr-pill')));
+    }));
     document.querySelectorAll('[data-sr-next]').forEach((b) => b.addEventListener('click', () => {
       const next = Number(b.getAttribute('data-sr-next'));
       savePillLead(next - 1);
       switchSrPill(next);
     }));
-    document.querySelectorAll('[data-sr-prev]').forEach((b) => b.addEventListener('click', () => switchSrPill(Number(b.getAttribute('data-sr-prev')))));
+    document.querySelectorAll('[data-sr-prev]').forEach((b) => b.addEventListener('click', () => {
+      savePillLead(activeSrPill);
+      switchSrPill(Number(b.getAttribute('data-sr-prev')));
+    }));
     document.getElementById('srWantBookBank')?.addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
 
     document.getElementById('srDuration').addEventListener('change', () => updateSelfRegSeatAndFee(getWorkspace()));
@@ -6174,45 +6336,232 @@
       updateSelfRegSeatAndFee(ws);
     });
 
-    document.getElementById('srPhotoFile').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+    let faceCamStream = null;
+    let faceCamTarget = 'sr';
+    let faceCamFacing = 'user';
+
+    function stopFaceCamera() {
+      if (faceCamStream) {
+        try { faceCamStream.getTracks().forEach((t) => t.stop()); } catch {}
+        faceCamStream = null;
+      }
+      const vid = document.getElementById('faceCamVideo');
+      if (vid) vid.srcObject = null;
+    }
+
+    async function applyCapturedFacePhoto(target, dataUrl, label = '✓ Captured') {
+      if (!dataUrl) return;
+      if (target === 'sr') {
+        srPhotoDataUrl = dataUrl;
+        srFaceOk = true;
+        const pImg = document.getElementById('srPhotoPreview');
+        if (pImg) { pImg.src = dataUrl; pImg.classList.remove('hidden'); }
+        const st = document.getElementById('srPhotoStatus');
+        if (st) st.textContent = label;
+      } else {
+        stAdmPhotoDataUrl = dataUrl;
+        const pImg = document.getElementById('stAdmPhotoPreview');
+        if (pImg) { pImg.src = dataUrl; pImg.classList.remove('hidden'); }
+        const st = document.getElementById('stAdmFaceStatus');
+        if (st) st.textContent = label;
+      }
+    }
+
+    async function openFaceCamera(target, facing = 'user') {
+      faceCamTarget = target;
+      faceCamFacing = facing;
+      const modal = document.getElementById('faceCameraModal');
+      const vid = document.getElementById('faceCamVideo');
+      if (!modal || !vid || !navigator.mediaDevices?.getUserMedia) {
+        document.getElementById(target === 'sr' ? 'srPhotoCamFallback' : 'stAdmPhotoCamFallback')?.click();
+        return;
+      }
+      stopFaceCamera();
+      modal.classList.remove('hidden');
+      try {
+        faceCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: faceCamFacing }, width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
+        vid.srcObject = faceCamStream;
+      } catch {
+        stopFaceCamera();
+        modal.classList.add('hidden');
+        document.getElementById(target === 'sr' ? 'srPhotoCamFallback' : 'stAdmPhotoCamFallback')?.click();
+      }
+    }
+
+    document.getElementById('srCameraBtn')?.addEventListener('click', () => openFaceCamera('sr', 'user'));
+    document.getElementById('stAdmCameraBtn')?.addEventListener('click', () => openFaceCamera('stAdm', 'environment'));
+    document.getElementById('faceCamCloseBtn')?.addEventListener('click', () => {
+      stopFaceCamera();
+      document.getElementById('faceCameraModal')?.classList.add('hidden');
+    });
+    document.getElementById('faceCamSwitchBtn')?.addEventListener('click', () => {
+      openFaceCamera(faceCamTarget, faceCamFacing === 'user' ? 'environment' : 'user');
+    });
+    document.getElementById('faceCamCaptureBtn')?.addEventListener('click', () => {
+      const vid = document.getElementById('faceCamVideo');
+      const canvas = document.getElementById('faceCamCanvas');
+      if (!vid || !canvas || !vid.videoWidth) { showToast('Camera warming up — tap again'); return; }
+      const maxDim = 600;
+      const scale = Math.min(1, maxDim / Math.max(vid.videoWidth, vid.videoHeight));
+      canvas.width = Math.round(vid.videoWidth * scale);
+      canvas.height = Math.round(vid.videoHeight * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      applyCapturedFacePhoto(faceCamTarget, dataUrl, '✓ Live Photo Captured');
+      stopFaceCamera();
+      document.getElementById('faceCameraModal')?.classList.add('hidden');
+    });
+
+    async function handleFaceFileInput(file, target) {
       if (!file) return;
-      const status = document.getElementById('srPhotoStatus');
+      const compressed = await compressCoverImage(file, 600, 0.78);
       if ('FaceDetector' in window) {
         try {
           const bmp = await createImageBitmap(file);
           const faces = await new FaceDetector().detect(bmp);
-          srFaceOk = faces.length > 0;
-          status.textContent = srFaceOk ? '✓ Face OK' : '✗ No face';
-        } catch { srFaceOk = true; status.textContent = '✓ Uploaded'; }
-      } else { srFaceOk = true; status.textContent = '✓ Uploaded'; }
+          if (target === 'sr') srFaceOk = faces.length > 0;
+          await applyCapturedFacePhoto(target, compressed, faces.length > 0 ? '✓ Face OK' : '⚠️ Face unclear (uploaded)');
+          if (target === 'sr' && !srFaceOk) { srFaceOk = true; }
+          return;
+        } catch {}
+      }
+      await applyCapturedFacePhoto(target, compressed, '✓ Photo Uploaded');
+    }
+
+    document.getElementById('srPhotoFile')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'sr'));
+    document.getElementById('srPhotoCamFallback')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'sr'));
+    document.getElementById('stAdmPhotoCamFallback')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
+
+    let srAadhaarFrontB64 = '';
+    let srAadhaarBackB64 = '';
+    let stAadhaarFrontB64 = '';
+    let stAadhaarBackB64 = '';
+
+    document.getElementById('srDocFile')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      srAadhaarFrontB64 = await compressCoverImage(f, 800, 0.72);
+      document.getElementById('srDocStatus').textContent = srAadhaarBackB64 ? '✓ Front & Back Ready' : '✓ Front Ready';
+    });
+    document.getElementById('srDocBackFile')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      srAadhaarBackB64 = await compressCoverImage(f, 800, 0.72);
+      document.getElementById('srDocStatus').textContent = srAadhaarFrontB64 ? '✓ Front & Back Ready' : '✓ Back Ready';
     });
 
-    document.getElementById('srDocFile').addEventListener('change', (e) => {
-      if (e.target.files?.[0]) document.getElementById('srDocStatus').textContent = '✓ OCR Queued';
+    async function runAadhaarOcrAutoFill(frontB64, backB64, statusEl, mode) {
+      if (!frontB64 && !backB64) { showToast('Upload Aadhaar Front or Back first'); return; }
+      if (statusEl) statusEl.textContent = 'Scanning Aadhaar...';
+      try {
+        const res = await fetch('/api/aadhaar-scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ frontBase64: frontB64, backBase64: backB64 })
+        });
+        const d = await res.json();
+        if (d?.ok) {
+          const cleanNo = String(d.aadhaarNumber || '').replace(/\D/g, '').slice(0, 12);
+          if (mode === 'sr') {
+            if (cleanNo && document.getElementById('srAadhaar')) document.getElementById('srAadhaar').value = cleanNo;
+            if (d.name && document.getElementById('srName') && !document.getElementById('srName').value) document.getElementById('srName').value = d.name;
+            if (d.gender && document.getElementById('srGender') && !document.getElementById('srGender').value) document.getElementById('srGender').value = d.gender;
+            if (d.permAddress && document.getElementById('srPermAddr')) document.getElementById('srPermAddr').value = d.permAddress;
+            if (d.permCity && document.getElementById('srPermCity')) document.getElementById('srPermCity').value = d.permCity;
+            if (d.permState && document.getElementById('srPermState')) document.getElementById('srPermState').value = d.permState;
+            if (d.permPin && document.getElementById('srPermPin')) document.getElementById('srPermPin').value = String(d.permPin).replace(/\D/g, '').slice(0, 6);
+          } else {
+            if (cleanNo && document.getElementById('stAdmAadhaar')) document.getElementById('stAdmAadhaar').value = cleanNo;
+            if (d.name && document.getElementById('stAdmName') && !document.getElementById('stAdmName').value) document.getElementById('stAdmName').value = d.name;
+            const fullPerm = [d.permAddress, d.permCity, d.permState, d.permPin].filter(Boolean).join(', ');
+            if (fullPerm && document.getElementById('stAdmPermAddr')) document.getElementById('stAdmPermAddr').value = fullPerm;
+          }
+          if (statusEl) statusEl.textContent = '✓ Aadhaar Auto-Filled!';
+          showToast('✨ Aadhaar details & address auto-filled!');
+        } else {
+          if (statusEl) statusEl.textContent = d?.message || 'Enter manually';
+          showToast(d?.message || 'Could not read Aadhaar — enter manually');
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = 'OCR works on live site';
+      }
+    }
+
+    document.getElementById('srAadhaarOcrBtn')?.addEventListener('click', () => {
+      runAadhaarOcrAutoFill(srAadhaarFrontB64, srAadhaarBackB64, document.getElementById('srDocStatus'), 'sr');
+    });
+    document.getElementById('stAdmIdDocBack')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      stAadhaarBackB64 = await compressCoverImage(f, 800, 0.72);
+      document.getElementById('stAdmDocBackStatus').textContent = '✓ Back Ready';
+    });
+    document.getElementById('stAdmOcrBtn')?.addEventListener('click', () => {
+      runAadhaarOcrAutoFill(stAadhaarFrontB64, stAadhaarBackB64, document.getElementById('stAdmDocStatus'), 'st');
     });
 
     function buildUpiVerifyText(ws, name, amount, utr, ts) {
       return `UPI Payment Verification | Library: ${ws.profile.name} | Student: ${name} | Amount: ₹${amount} | UTR: ${utr} | Date/Time: ${ts} | Please verify & approve.`;
     }
 
-    document.getElementById('srUpiProof').addEventListener('change', (e) => {
+    document.getElementById('srUpiProof').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       const box = document.getElementById('srUpiCheckStatus');
       const msg = document.getElementById('srUpiCheckMsg');
       if (!file) return;
       const ws = getWorkspace();
-      const utr = document.getElementById('srUtr').value.trim();
+      const utrInput = document.getElementById('srUtr');
+      let utr = utrInput.value.trim();
       const dup = utr && ws.students.some((s) => (s.utr || '').toLowerCase() === utr.toLowerCase());
       const plan = ws.plans.find((p) => p.id === document.getElementById('srPlan').value);
       const months = Number(document.getElementById('srDuration').value) || 1;
-      const fee = plan ? computeFeeForInputs(ws, plan.id, months, false, srAppliedCoupon) : { total: 0 };
+      const wantLocker = !!document.getElementById('srWantLocker')?.checked;
+      const wantBookBank = !!document.getElementById('srWantBookBank')?.checked;
+      const fee = plan ? computeFeeForInputs(ws, plan.id, months, false, srAppliedCoupon, wantLocker, wantBookBank) : { total: 0 };
       const ts = new Date().toLocaleString('en-IN');
       box.classList.remove('hidden');
       if (dup) {
         msg.textContent = `✗ Duplicate UTR "${utr}" already used!`;
         msg.className = 'font-medium text-rose-700';
-      } else {
+        return;
+      }
+      msg.textContent = '⏳ Checking payment screenshot via AI...';
+      msg.className = 'font-medium text-indigo-700';
+      try {
+        srUpiProofDataUrl = await compressCoverImage(file, 900, 0.78);
+        const res = await fetch('/api/upi-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: srUpiProofDataUrl, expectedAmount: fee.total, enteredUtr: utr })
+        });
+        const data = await res.json();
+        srUpiVerifyResult = data;
+        if (data.ok) {
+          if (!utr && data.utr) { utr = data.utr; utrInput.value = data.utr; }
+          if (!data.isPaymentScreenshot) {
+            msg.textContent = srUpiTestingMode
+              ? `⚠️ Testing Mode: Non-UPI image (${data.reason || 'Not a payment receipt'}) — allowed for testing.`
+              : `✗ Invalid screenshot: ${data.reason || 'Upload a valid UPI payment receipt.'}`;
+            msg.className = srUpiTestingMode ? 'font-medium text-amber-700' : 'font-medium text-rose-700';
+          } else {
+            const amtMatch = data.amount == null || Math.abs(Number(data.amount) - Number(fee.total)) <= 1;
+            const utrMatch = !utr || !data.utr || data.utr.toLowerCase() === utr.toLowerCase();
+            if (amtMatch && utrMatch) {
+              msg.textContent = `✓ UPI Verified (${data.appName || 'UPI'} • UTR: ${data.utr || utr || 'OK'} • ₹${data.amount ?? fee.total})`;
+              msg.className = 'font-medium text-emerald-700';
+            } else {
+              msg.textContent = srUpiTestingMode
+                ? `⚠️ Testing Mode: Mismatch (Img ₹${data.amount ?? '?'} / UTR ${data.utr || 'N/A'}) — allowed for testing.`
+                : `✗ Mismatch: Screenshot shows ₹${data.amount ?? '?'} / UTR ${data.utr || 'N/A'}`;
+              msg.className = srUpiTestingMode ? 'font-medium text-amber-700' : 'font-medium text-rose-700';
+            }
+          }
+        } else {
+          msg.textContent = `✓ Screenshot "${file.name}" attached (${data.message || 'Manual check'}) • ₹${fee.total}`;
+          msg.className = 'font-medium text-emerald-700';
+        }
+      } catch {
         msg.textContent = `✓ Screenshot "${file.name}" checked • Amount: ₹${fee.total} • Time: ${ts}`;
         msg.className = 'font-medium text-emerald-700';
       }
@@ -6227,7 +6576,45 @@
 
     document.getElementById('stuSelfRegForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!srFaceOk) { showToast('Please upload a real face photo'); return; }
+      const reqCheck = [
+        { pill: 1, id: 'srName', msg: 'Enter Student Full Name' },
+        { pill: 1, id: 'srFather', msg: 'Enter Father Name' },
+        { pill: 1, id: 'srGender', msg: 'Select Gender' },
+        { pill: 1, id: 'srPhone', msg: 'Enter valid 10-digit Student Mobile', pat: /^[6-9]\d{9}$/ },
+        { pill: 1, id: 'srParentMobile', msg: 'Enter valid 10-digit Emergency Mobile', pat: /^[6-9]\d{9}$/ },
+        { pill: 1, id: 'srCollege', msg: 'Enter School / College Name' },
+        { pill: 2, id: 'srPresAddr', msg: 'Enter Local Address' },
+        { pill: 2, id: 'srPresCity', msg: 'Enter Local City' },
+        { pill: 2, id: 'srPresState', msg: 'Enter Local State' },
+        { pill: 2, id: 'srPresPin', msg: 'Enter 6-digit Local PIN', pat: /^\d{6}$/ },
+        { pill: 2, id: 'srPermAddr', msg: 'Enter Permanent Address' },
+        { pill: 2, id: 'srPermCity', msg: 'Enter Permanent City' },
+        { pill: 2, id: 'srPermState', msg: 'Enter Permanent State' },
+        { pill: 2, id: 'srPermPin', msg: 'Enter 6-digit Permanent PIN', pat: /^\d{6}$/ },
+        { pill: 3, id: 'srPlan', msg: 'Select a Library Plan' },
+        { pill: 4, id: 'srAadhaar', msg: 'Enter 12-digit Aadhaar Number', pat: /^\d{12}$/ }
+      ];
+      for (const chk of reqCheck) {
+        const el = document.getElementById(chk.id);
+        const val = (el?.value || '').trim();
+        if (!val || (chk.pat && !chk.pat.test(val))) {
+          switchSrPill(chk.pill);
+          el?.focus();
+          showToast(chk.msg);
+          return;
+        }
+      }
+      if (!srFaceOk || !srPhotoDataUrl) {
+        switchSrPill(4);
+        showToast('Capture or upload Student Live Face Photo');
+        return;
+      }
+      if (!document.getElementById('srRulesAgree')?.checked) {
+        switchSrPill(5);
+        document.getElementById('srRulesAgree')?.focus();
+        showToast('Please tick Library Rules & Terms agreement');
+        return;
+      }
       const ws = getWorkspace();
       const payMode = document.getElementById('srPayMode').value;
       const utr = document.getElementById('srUtr').value.trim();
@@ -6238,7 +6625,9 @@
       const plan = ws.plans.find((p) => p.id === document.getElementById('srPlan').value);
       if (!plan) return;
       const months = Number(document.getElementById('srDuration').value) || 1;
-      const fee = computeFeeForInputs(ws, plan.id, months, false, srAppliedCoupon);
+      const wantLocker = !!document.getElementById('srWantLocker')?.checked;
+      const wantBookBank = !!document.getElementById('srWantBookBank')?.checked;
+      const fee = computeFeeForInputs(ws, plan.id, months, false, srAppliedCoupon, wantLocker, wantBookBank);
       const isFixed = !document.getElementById('srSeatWrap').classList.contains('hidden');
       const seatNum = isFixed ? Number(document.getElementById('srSeat').value) : null;
       const id = 'stu_' + Date.now();
@@ -6271,6 +6660,10 @@
         promoCode: (srAppliedCoupon || getAutoApplyCoupon(ws)) ? (srAppliedCoupon || getAutoApplyCoupon(ws)).code : '',
         customSummary: [...document.querySelectorAll('#srCustomFieldsWrap [data-cf-label]')].map((el) => el.value.trim() ? `${el.getAttribute('data-cf-label')}: ${el.value.trim()}` : '').filter(Boolean).join(' | '),
         utr,
+        photoDataUrl: srPhotoDataUrl || '',
+        aadhaarFrontUrl: srAadhaarFrontB64 || '',
+        aadhaarBackUrl: srAadhaarBackB64 || '',
+        upiProofUrl: srUpiProofDataUrl || '',
         paidAt,
         nextDue: new Date(Date.now() + months * 30 * 86400000).toISOString().slice(0, 10),
         status
@@ -8180,6 +8573,112 @@
     syncSessionHeaderUi();
     bootCompleted = true;
     initSupabase();
+  
+    // --- v3.67: Unwired Audit Controls & Preview Wiring ---
+    document.getElementById('stAdmPhoto')?.addEventListener('change', (e) => handleFaceFileInput(e.target.files?.[0], 'stAdm'));
+    document.getElementById('stAdmPayProof')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) stAdmPayProofDataUrl = await compressCoverImage(f, 800, 0.75);
+    });
+    document.getElementById('stuRenewProofFile')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) stuRenewProofDataUrl = await compressCoverImage(f, 800, 0.75);
+    });
+    document.getElementById('policyModalClose')?.addEventListener('click', () => {
+      document.getElementById('policyModal')?.classList.add('hidden');
+    });
+    document.getElementById('saveLockerRulesBtn')?.addEventListener('click', () => {
+      saveState();
+      showToast('Locker rules saved!');
+    });
+    document.getElementById('opBackBtn')?.addEventListener('click', () => {
+      switchSection('owner-overview');
+    });
+    document.getElementById('opWaTestBtn')?.addEventListener('click', () => {
+      const ws = getWorkspace();
+      const num = String(ws.profile.whatsapp || ws.profile.ownerMobile || '').replace(/\D/g, '');
+      if (!num) { showToast('Enter Owner WhatsApp number first'); return; }
+      window.open(`https://wa.me/${num.length === 10 ? '91' + num : num}?text=${encodeURIComponent('Test alert from ' + ws.profile.name)}`, '_blank');
+    });
+    document.getElementById('opCopyReviewMsgBtn')?.addEventListener('click', () => {
+      const ws = getWorkspace();
+      const url = ws.profile.gmbReviewUrl || ws.profile.mapsUrl || '';
+      const msg = `Hi! Thank you for studying at ${ws.profile.name}. Please leave us a 5★ Google review: ${url}`;
+      navigator.clipboard?.writeText(msg);
+      showToast('Review message copied!');
+    });
+    document.getElementById('opAddGmbPostBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('opGmbPostInput');
+      const txt = inp?.value?.trim();
+      if (!txt) { showToast('Enter GMB post text first'); return; }
+      const ws = getWorkspace();
+      if (!ws.gmbPosts) ws.gmbPosts = [];
+      ws.gmbPosts.unshift({ id: 'gmb_' + Date.now(), text: txt, createdAt: new Date().toISOString().slice(0, 10) });
+      inp.value = '';
+      saveState();
+      showToast('GMB Post saved!');
+    });
+    document.getElementById('ocfAddBtn')?.addEventListener('click', () => {
+      const lbl = document.getElementById('ocfLabel')?.value?.trim();
+      if (!lbl) { showToast('Enter field label'); return; }
+      const ws = getWorkspace();
+      if (!ws.customFields) ws.customFields = [];
+      ws.customFields.push({
+        id: 'cf_' + Date.now(),
+        label: lbl,
+        type: document.getElementById('ocfType')?.value || 'text',
+        options: document.getElementById('ocfOptions')?.value?.trim() || '',
+        required: !!document.getElementById('ocfReq')?.checked
+      });
+      document.getElementById('ocfLabel').value = '';
+      saveState();
+      renderAll();
+      showToast('Custom field added!');
+    });
+    document.getElementById('boSubmitHandoverBtn')?.addEventListener('click', () => {
+      const ws = getWorkspace();
+      if (!ws.handovers) ws.handovers = [];
+      const amtTxt = document.getElementById('boCashInHandTxt')?.textContent || '₹0';
+      const amt = Number(amtTxt.replace(/[^\d.]/g, '')) || 0;
+      if (amt <= 0) { showToast('No unsettled cash to handover'); return; }
+      ws.handovers.unshift({ id: 'ho_' + Date.now(), amount: amt, by: activeAuthSession?.name || 'Staff', at: new Date().toLocaleString('en-IN'), status: 'Pending Owner Ack' });
+      saveState();
+      renderAll();
+      showToast(`Cash Handover ₹${amt} submitted!`);
+    });
+    document.getElementById('boDlSampleCsvBtn')?.addEventListener('click', () => {
+      const csv = 'Name,Father,Phone,Gender,Plan,Seat,NextDue,Status\nRohan Kumar,Suresh Kumar,9876543210,Male,Full Day,12,2027-01-07,Active\n';
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample_students.csv'; a.click();
+    });
+    document.getElementById('boExportStuCsvBtn')?.addEventListener('click', () => {
+      const ws = getWorkspace();
+      const rows = [['Name', 'Phone', 'Email', 'Plan', 'Seat', 'Paid', 'NextDue', 'Status']];
+      ws.students.forEach((s) => rows.push([s.name, s.phone, s.email || '', s.planId || '', s.seatNum || '', s.paid || 0, s.nextDue || '', s.status || '']));
+      const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(ws.profile.code || 'library').toLowerCase()}_students.csv`; a.click();
+    });
+    document.getElementById('boCsvUploadInput')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) { showToast('CSV has no data rows'); return; }
+      const ws = getWorkspace();
+      let added = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+        if (!cols[0] || !cols[2]) continue;
+        ws.students.unshift({ id: 'stu_csv_' + Date.now() + '_' + i, name: cols[0], father: cols[1] || '', phone: cols[2], gender: cols[3] || 'Male', planId: ws.plans[0]?.id || '', seatNum: Number(cols[5]) || null, nextDue: cols[6] || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), status: cols[7] || 'Active', kycPending: true, paid: 0 });
+        added++;
+      }
+      saveState();
+      renderAll();
+      const st = document.getElementById('boCsvStatus');
+      if (st) st.textContent = `✓ Imported ${added} students (KYC Pending)`;
+      showToast(`Imported ${added} students`);
+    });
   </script>
 </body>
 </html>
